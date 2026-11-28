@@ -1,14 +1,23 @@
 import { Request, Response } from 'express';
-import config from '../config';
+import { env } from '../config/env';
+import { serverConfig } from '../config/serverConfig';
+import { sendSuccess } from '../utils/response';
 
 export const healthController = {
   getHealth: (_req: Request, res: Response): void => {
-    res.status(200).json({
-      status: 'ok',
-      service: 'Naga Seshu Kumar Portfolio API',
-      environment: config.nodeEnv,
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-    });
+    sendSuccess(
+      res,
+      {
+        apiStatus: 'healthy',
+        serverStatus: 'running',
+        environment: env.NODE_ENV,
+        apiVersion: serverConfig.apiVersion,
+        uptimeSeconds: Math.floor(process.uptime()),
+        service: 'Naga Seshu Kumar Portfolio REST API',
+      },
+      'API health verified successfully'
+    );
   },
 };
+
+export default healthController;

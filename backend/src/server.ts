@@ -1,15 +1,17 @@
 import { createApp } from './app';
-import config from './config';
+import { env } from './config/env';
+import { serverConfig } from './config/serverConfig';
 
 const app = createApp();
 
-const server = app.listen(config.port, () => {
-  console.log(`===============================================`);
-  console.log(`🚀 Seshu Kumar Portfolio API Server Started!`);
-  console.log(`📡 Port:        ${config.port}`);
-  console.log(`🌍 Environment: ${config.nodeEnv}`);
-  console.log(`🔗 Health Check: http://localhost:${config.port}/api/health`);
-  console.log(`===============================================`);
+const server = app.listen(env.PORT, () => {
+  console.log(`=======================================================`);
+  console.log(`🚀 Naga Seshu Kumar Portfolio REST API`);
+  console.log(`📡 Port:              ${env.PORT}`);
+  console.log(`🌍 Environment:       ${env.NODE_ENV}`);
+  console.log(`🔗 API v1 Base:       http://localhost:${env.PORT}${serverConfig.apiPrefix}`);
+  console.log(`🩺 Health Check:      http://localhost:${env.PORT}${serverConfig.apiPrefix}/health`);
+  console.log(`=======================================================`);
 });
 
 // Graceful Shutdown
@@ -19,6 +21,12 @@ const handleShutdown = (signal: string) => {
     console.log('HTTP server closed cleanly. Process exiting.');
     process.exit(0);
   });
+
+  // Force exit after 10s if connections refuse to close
+  setTimeout(() => {
+    console.error('Could not close connections in time, forcefully shutting down');
+    process.exit(1);
+  }, 10000);
 };
 
 process.on('SIGTERM', () => handleShutdown('SIGTERM'));

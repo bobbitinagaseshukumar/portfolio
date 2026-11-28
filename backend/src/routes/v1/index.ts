@@ -1,0 +1,38 @@
+import { Router } from 'express';
+
+import healthRoutes from './healthRoutes';
+import profileRoutes from './profileRoutes';
+import educationRoutes from './educationRoutes';
+import skillsRoutes from './skillsRoutes';
+import projectsRoutes from './projectsRoutes';
+import experienceRoutes from './experienceRoutes';
+import achievementsRoutes from './achievementsRoutes';
+import certificationsRoutes from './certificationsRoutes';
+import resumeRoutes from './resumeRoutes';
+import documentsRoutes from './documentsRoutes';
+import socialLinksRoutes from './socialLinksRoutes';
+import contactRoutes from './contactRoutes';
+import adminRoutes from './adminRoutes';
+import publishingRoutes from './publishingRoutes';
+import settingsRoutes from './settingsRoutes';
+
+const router = Router();
+
+// Mount all v1 sub-resources
+router.use('/', healthRoutes);
+router.use('/', profileRoutes);
+router.use('/', educationRoutes);
+router.use('/', skillsRoutes);
+router.use('/', projectsRoutes);
+router.use('/', experienceRoutes);
+router.use('/', achievementsRoutes);
+router.use('/', certificationsRoutes);
+router.use('/', resumeRoutes);
+router.use('/', documentsRoutes);
+router.use('/', socialLinksRoutes);
+router.use('/', contactRoutes);
+router.use('/admin', adminRoutes);
+router.use('/publishing', publishingRoutes);
+router.use('/', settingsRoutes);
+
+export default router;
