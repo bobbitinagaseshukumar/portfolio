@@ -28,6 +28,7 @@ import { AdminVerifyOtpPage } from './admin/pages/AdminVerifyOtpPage';
 import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
 import { AdminSectionFoundationPage } from './admin/pages/AdminSectionFoundationPage';
 import { AdminProfilePage } from './admin/pages/AdminProfilePage';
+import { AdminEducationPage } from './admin/pages/AdminEducationPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 
@@ -179,24 +180,7 @@ export function App() {
 
             {/* Portfolio Content Management */}
             <Route path="profile" element={<AdminProfilePage />} />
-            <Route
-              path="education"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="education"
-                  title="Academic History"
-                  description="Accredited degree courses, academic scores, and educational institutions."
-                  endpoint="/v1/education"
-                  searchKey="degree"
-                  columns={[
-                    { key: 'degree', header: 'Degree Program', sortable: true },
-                    { key: 'institution', header: 'Institution', sortable: true },
-                    { key: 'period', header: 'Duration Period' },
-                    { key: 'score', header: 'Academic Score' },
-                  ]}
-                />
-              }
-            />
+            <Route path="education" element={<AdminEducationPage />} />
             <Route
               path="skills"
               element={
