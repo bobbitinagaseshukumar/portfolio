@@ -1,0 +1,19 @@
+{
+  "name": "seshu-kumar-portfolio",
+  "version": "1.0.0",
+  "description": "Naga Seshu Kumar - Cinematic 3D Developer Portfolio & Admin CMS",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "dev:all": "concurrently \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
+    "build": "npm run build --workspace=frontend",
+    "start": "npm run start --workspace=backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
