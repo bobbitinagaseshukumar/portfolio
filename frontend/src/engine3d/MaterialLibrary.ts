@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ShaderUtilities } from './shaders/ShaderUtilities';
 
 /**
  * MaterialLibrary:
@@ -103,6 +104,38 @@ export class MaterialLibrary {
       );
     }
     return this.cache.get(key) as THREE.MeshBasicMaterial;
+  }
+
+  public getFresnelShader(color: number = 0x10b981): THREE.ShaderMaterial {
+    const key = `shader_fresnel_${color}`;
+    if (!this.cache.has(key)) {
+      this.cache.set(key, ShaderUtilities.createFresnelMaterial(color));
+    }
+    return this.cache.get(key) as THREE.ShaderMaterial;
+  }
+
+  public getScanlineShader(color: number = 0x34d399): THREE.ShaderMaterial {
+    const key = `shader_scanline_${color}`;
+    if (!this.cache.has(key)) {
+      this.cache.set(key, ShaderUtilities.createScanlineGridMaterial(color));
+    }
+    return this.cache.get(key) as THREE.ShaderMaterial;
+  }
+
+  public getNoiseShader(colorA: number = 0x064e3b, colorB: number = 0x10b981): THREE.ShaderMaterial {
+    const key = `shader_noise_${colorA}_${colorB}`;
+    if (!this.cache.has(key)) {
+      this.cache.set(key, ShaderUtilities.createNoiseGradientMaterial(colorA, colorB));
+    }
+    return this.cache.get(key) as THREE.ShaderMaterial;
+  }
+
+  public updateShaders(time: number) {
+    this.cache.forEach((mat) => {
+      if (mat instanceof THREE.ShaderMaterial && mat.uniforms?.uTime) {
+        mat.uniforms.uTime.value = time;
+      }
+    });
   }
 
   public dispose() {

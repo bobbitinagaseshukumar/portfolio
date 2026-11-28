@@ -19,6 +19,9 @@ import {
   LightingStudioScene,
   PortfolioChaptersScene,
 } from './SceneRegistry';
+import { EnvironmentManager } from './environment/EnvironmentManager';
+import { EnvironmentParticles } from './environment/EnvironmentParticles';
+import { EnvironmentAnimator } from './environment/EnvironmentAnimator';
 import type { QualityConfig } from './types';
 
 export interface EngineInitOptions {
@@ -52,6 +55,9 @@ export class Engine3D {
   public animationManager: AnimationManager;
   public transitionController: TransitionController;
   public sceneManager!: SceneManager;
+  public environmentManager!: EnvironmentManager;
+  public environmentParticles!: EnvironmentParticles;
+  public environmentAnimator!: EnvironmentAnimator;
 
   private isInitialized: boolean = false;
   private unsubscribeQuality?: () => void;
@@ -106,36 +112,46 @@ export class Engine3D {
 
     this.materialLibrary = new MaterialLibrary();
 
-    // 6. PostProcessing
+    // 6. Environment System & Particles
+    this.environmentManager = new EnvironmentManager(this.scene, this.lightingSystem);
+    this.environmentParticles = new EnvironmentParticles();
+    this.scene.add(this.environmentParticles.group);
+    this.environmentAnimator = new EnvironmentAnimator(
+      this.environmentManager,
+      this.environmentParticles,
+      this.materialLibrary
+    );
+
+    // 7. PostProcessing
     this.postProcessing = new PostProcessing(this.renderer);
     this.postProcessing.applyQuality(initialConfig);
 
-    // 7. Pointer & Interaction
+    // 8. Pointer & Interaction
     this.pointerController = new PointerController(window);
     this.interactionManager = new InteractionManager(this.pointerController, this.cameraManager.camera);
 
-    // 8. Scene Manager & Registry
+    // 9. Scene Manager & Registry
     this.sceneManager = new SceneManager(this.scene, this.cameraManager, this);
     this.sceneManager.register(new GeometricShowcaseScene());
     this.sceneManager.register(new ParticleFieldScene());
     this.sceneManager.register(new LightingStudioScene());
     this.sceneManager.register(new PortfolioChaptersScene());
 
-    // 9. Activate default scene
+    // 10. Activate default scene
     this.sceneManager.activate(initialScene);
 
-    // 10. Listen to Quality changes
+    // 11. Listen to Quality changes
     this.unsubscribeQuality = this.performanceManager.subscribe((cfg: QualityConfig) => {
       this.onQualityChange(cfg);
     });
 
-    // 11. Connect animation loop
+    // 12. Connect animation loop
     this.unsubscribeAnimation = this.animationManager.subscribe((delta, elapsed) => {
       this.update(delta, elapsed);
     });
     this.animationManager.start();
 
-    // 12. Handle window resize
+    // 13. Handle window resize
     window.addEventListener('resize', this.onResize);
 
     this.isInitialized = true;
@@ -147,6 +163,7 @@ export class Engine3D {
     this.renderer.shadowMap.enabled = cfg.shadows;
     this.lightingSystem?.applyQuality(cfg);
     this.postProcessing?.applyQuality(cfg);
+    this.environmentParticles?.applyQuality(cfg.particlesCountMultiplier);
   }
 
   private onResize = () => {
@@ -169,10 +186,13 @@ export class Engine3D {
     // 2. Camera transition step
     this.cameraManager.update(delta);
 
-    // 3. Active Scene step
+    // 3. Environment procedural updates & particles
+    this.environmentAnimator?.update(delta, elapsed);
+
+    // 4. Active Scene step
     this.sceneManager.update(delta, elapsed);
 
-    // 4. Render
+    // 5. Render
     this.postProcessing.render(this.scene, this.cameraManager.camera);
   }
 
@@ -189,6 +209,9 @@ export class Engine3D {
     this.animationManager.dispose();
 
     this.sceneManager?.dispose();
+    this.environmentAnimator?.dispose();
+    this.environmentParticles?.dispose();
+    this.environmentManager?.dispose();
     this.materialLibrary?.dispose();
     this.lightingSystem?.dispose();
     this.postProcessing?.dispose();

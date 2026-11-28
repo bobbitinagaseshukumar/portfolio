@@ -5,12 +5,13 @@ export type LightingPreset = 'studio' | 'dramaticCinematic' | 'minimalAmbient' |
 
 /**
  * LightingSystem:
- * Configurable, high-performance lighting presets with shadow maps
- * optimized according to the device's QualityConfig.
+ * Configurable, high-performance lighting presets with shadow maps,
+ * hemisphere atmospheric fill, and quality-tuned shadow resolution.
  */
 export class LightingSystem {
   public group: THREE.Group;
   private ambientLight: THREE.AmbientLight;
+  private hemiLight: THREE.HemisphereLight;
   private directionalLight: THREE.DirectionalLight;
   private rimLight: THREE.PointLight;
   private spotLight: THREE.SpotLight;
@@ -18,8 +19,13 @@ export class LightingSystem {
   constructor() {
     this.group = new THREE.Group();
 
-    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
     this.group.add(this.ambientLight);
+
+    // Natural sky/ground gradient hemisphere fill
+    this.hemiLight = new THREE.HemisphereLight(0x064e3b, 0x020403, 0.4);
+    this.hemiLight.position.set(0, 20, 0);
+    this.group.add(this.hemiLight);
 
     this.directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
     this.directionalLight.position.set(8, 14, 10);
@@ -56,7 +62,10 @@ export class LightingSystem {
     switch (preset) {
       case 'studio':
         this.ambientLight.color.setHex(0xe2e8f0);
-        this.ambientLight.intensity = 0.6;
+        this.ambientLight.intensity = 0.5;
+        this.hemiLight.color.setHex(0x94a3b8);
+        this.hemiLight.groundColor.setHex(0x1e293b);
+        this.hemiLight.intensity = 0.4;
         this.directionalLight.color.setHex(0xffffff);
         this.directionalLight.intensity = 1.3;
         this.rimLight.intensity = 0.5;
@@ -65,7 +74,10 @@ export class LightingSystem {
 
       case 'dramaticCinematic':
         this.ambientLight.color.setHex(0x0a100d);
-        this.ambientLight.intensity = 0.25;
+        this.ambientLight.intensity = 0.2;
+        this.hemiLight.color.setHex(0x064e3b);
+        this.hemiLight.groundColor.setHex(0x020403);
+        this.hemiLight.intensity = 0.3;
         this.directionalLight.color.setHex(0xa7f3d0);
         this.directionalLight.intensity = 1.8;
         this.rimLight.color.setHex(0x059669);
@@ -75,7 +87,8 @@ export class LightingSystem {
 
       case 'minimalAmbient':
         this.ambientLight.color.setHex(0xffffff);
-        this.ambientLight.intensity = 1.0;
+        this.ambientLight.intensity = 0.8;
+        this.hemiLight.intensity = 0.2;
         this.directionalLight.intensity = 0.4;
         this.rimLight.intensity = 0;
         this.spotLight.intensity = 0;
@@ -83,7 +96,10 @@ export class LightingSystem {
 
       case 'neonEmerald':
         this.ambientLight.color.setHex(0x06140d);
-        this.ambientLight.intensity = 0.3;
+        this.ambientLight.intensity = 0.25;
+        this.hemiLight.color.setHex(0x10b981);
+        this.hemiLight.groundColor.setHex(0x041f13);
+        this.hemiLight.intensity = 0.5;
         this.directionalLight.color.setHex(0x34d399);
         this.directionalLight.intensity = 1.5;
         this.rimLight.color.setHex(0x10b981);
