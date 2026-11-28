@@ -1,0 +1,899 @@
+-- ==============================================================================
+-- 01. CORE EXTENSIONS, ENUMS & UTILITY FUNCTIONS
+-- Migration: 20261128000001_core_extensions_enums.sql
+-- ==============================================================================
+
+-- Enable UUID Extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Enum: Content Publishing Status
+DO $$ BEGIN
+  CREATE TYPE content_status AS ENUM ('draft', 'published', 'archived', 'hidden');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Enum: Administrator Role Types
+DO $$ BEGIN
+  CREATE TYPE admin_role_type AS ENUM ('super_admin', 'editor', 'viewer');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Enum: Skill Proficiency Level
+DO $$ BEGIN
+  CREATE TYPE proficiency_level AS ENUM ('beginner', 'intermediate', 'advanced', 'expert');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Enum: Inbound Message Status
+DO $$ BEGIN
+  CREATE TYPE message_status AS ENUM ('unread', 'read', 'archived', 'replied');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Enum: Document Visibility
+DO $$ BEGIN
+  CREATE TYPE document_visibility AS ENUM ('public', 'private', 'restricted');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+-- Utility Function: Automatic updated_at trigger
+CREATE OR REPLACE FUNCTION trigger_set_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+-- ==============================================================================
+-- 02. ADMIN & AUTHORIZATION TABLES
+-- Migration: 20261128000002_admin_auth_tables.sql
+-- ==============================================================================
+
+-- 1. Admin Roles Table
+CREATE TABLE IF NOT EXISTS public.admin_roles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(50) NOT NULL UNIQUE,
+  slug VARCHAR(50) NOT NULL UNIQUE,
+  role_type admin_role_type NOT NULL DEFAULT 'editor',
+  description TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Admin Role Permissions Table
+CREATE TABLE IF NOT EXISTS public.admin_role_permissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role_id UUID NOT NULL REFERENCES public.admin_roles(id) ON DELETE CASCADE,
+  permission_key VARCHAR(100) NOT NULL,
+  resource VARCHAR(50) NOT NULL,
+  action VARCHAR(50) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_role_permission UNIQUE (role_id, permission_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_role_permissions_role_id ON public.admin_role_permissions(role_id);
+
+-- 3. Admin Profiles Table
+CREATE TABLE IF NOT EXISTS public.admin_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email VARCHAR(255) NOT NULL UNIQUE,
+  full_name VARCHAR(100) NOT NULL,
+  avatar_url TEXT,
+  role_id UUID NOT NULL REFERENCES public.admin_roles(id),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  last_login_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_admin_profiles
+BEFORE UPDATE ON public.admin_profiles
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+-- 4. Admin Sessions Table
+CREATE TABLE IF NOT EXISTS public.admin_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id UUID NOT NULL REFERENCES public.admin_profiles(id) ON DELETE CASCADE,
+  session_token_hash VARCHAR(255) NOT NULL UNIQUE,
+  ip_address INET,
+  user_agent TEXT,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_admin_id ON public.admin_sessions(admin_id);
+CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires_at ON public.admin_sessions(expires_at);
+
+-- 5. Admin Audit Logs Table
+CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id UUID REFERENCES public.admin_profiles(id) ON DELETE SET NULL,
+  action VARCHAR(100) NOT NULL,
+  resource_type VARCHAR(100) NOT NULL,
+  resource_id VARCHAR(255),
+  details JSONB DEFAULT '{}'::jsonb,
+  ip_address INET,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON public.admin_audit_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON public.admin_audit_logs(action);
+-- ==============================================================================
+-- 03. PORTFOLIO PROFILE TABLES
+-- Migration: 20261128000003_profile_tables.sql
+-- ==============================================================================
+
+-- 1. Main Profiles Table
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL DEFAULT 'Naga Seshu Kumar',
+  title VARCHAR(150) NOT NULL DEFAULT 'Future Full-Stack Software Engineer & AI/ML Enthusiast',
+  tagline TEXT NOT NULL DEFAULT 'Crafting high-impact digital experiences with code, math, and cinematic engineering.',
+  bio TEXT NOT NULL DEFAULT 'Computer Science and Machine Learning undergraduate at Vignan Lara Institute of Technology & Science (Batch of 2029, CGPA: 9.2).',
+  avatar_url TEXT,
+  email VARCHAR(255) NOT NULL DEFAULT 'nagaseshukumarbobbiti@gmail.com',
+  phone VARCHAR(50),
+  location VARCHAR(100) NOT NULL DEFAULT 'Andhra Pradesh, India',
+  college VARCHAR(255) NOT NULL DEFAULT 'Vignan Lara Institute of Technology & Science',
+  degree VARCHAR(255) NOT NULL DEFAULT 'B.Tech — CSM (Computer Science & Machine Learning)',
+  cgpa NUMERIC(3,2) NOT NULL DEFAULT 9.20 CHECK (cgpa >= 0.00 AND cgpa <= 10.00),
+  graduation_year INTEGER NOT NULL DEFAULT 2029 CHECK (graduation_year >= 2020),
+  github_url TEXT NOT NULL DEFAULT 'https://github.com/bobbitinagaseshukumar',
+  linkedin_url TEXT DEFAULT 'https://linkedin.com',
+  resume_url TEXT,
+  is_published BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_profiles
+BEFORE UPDATE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+-- 2. Profile Social Links Table
+CREATE TABLE IF NOT EXISTS public.profile_social_links (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  platform VARCHAR(50) NOT NULL,
+  url TEXT NOT NULL,
+  icon_key VARCHAR(50) NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  is_visible BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_social_links_profile_id ON public.profile_social_links(profile_id);
+
+-- 3. Profile Contact Details Table
+CREATE TABLE IF NOT EXISTS public.profile_contact_details (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  contact_type VARCHAR(50) NOT NULL,
+  value TEXT NOT NULL,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. Profile Statistics Table
+CREATE TABLE IF NOT EXISTS public.profile_statistics (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  metric_key VARCHAR(50) NOT NULL,
+  metric_value VARCHAR(50) NOT NULL,
+  metric_label VARCHAR(100) NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. Profile Settings Table
+CREATE TABLE IF NOT EXISTS public.profile_settings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID NOT NULL UNIQUE REFERENCES public.profiles(id) ON DELETE CASCADE,
+  enable_hire_me_badge BOOLEAN NOT NULL DEFAULT true,
+  enable_contact_form BOOLEAN NOT NULL DEFAULT true,
+  default_theme VARCHAR(50) NOT NULL DEFAULT 'emerald',
+  custom_css TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- ==============================================================================
+-- 04. EDUCATION & SKILLS TABLES
+-- Migration: 20261128000004_education_skills_tables.sql
+-- ==============================================================================
+
+-- 1. Education Table
+CREATE TABLE IF NOT EXISTS public.education (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  institution VARCHAR(255) NOT NULL DEFAULT 'Vignan Lara Institute of Technology & Science',
+  degree VARCHAR(255) NOT NULL DEFAULT 'B.Tech',
+  field_of_study VARCHAR(255) NOT NULL DEFAULT 'Computer Science and Machine Learning (CSM)',
+  start_date DATE NOT NULL DEFAULT '2025-08-01',
+  end_date DATE DEFAULT '2029-06-30',
+  is_current BOOLEAN NOT NULL DEFAULT true,
+  grade_score VARCHAR(50) NOT NULL DEFAULT 'CGPA: 9.2',
+  description TEXT,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  is_published BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_education
+BEFORE UPDATE ON public.education
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+CREATE INDEX IF NOT EXISTS idx_education_display_order ON public.education(display_order);
+
+-- 2. Education Achievements Table
+CREATE TABLE IF NOT EXISTS public.education_achievements (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  education_id UUID NOT NULL REFERENCES public.education(id) ON DELETE CASCADE,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  date_awarded DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. Education Documents Table
+CREATE TABLE IF NOT EXISTS public.education_documents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  education_id UUID NOT NULL REFERENCES public.education(id) ON DELETE CASCADE,
+  title VARCHAR(255) NOT NULL,
+  file_url TEXT NOT NULL,
+  file_type VARCHAR(50) NOT NULL DEFAULT 'pdf',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. Skill Categories Table
+CREATE TABLE IF NOT EXISTS public.skill_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  description TEXT,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_skill_categories_display_order ON public.skill_categories(display_order);
+
+-- 5. Skills Table
+CREATE TABLE IF NOT EXISTS public.skills (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_id UUID REFERENCES public.skill_categories(id) ON DELETE SET NULL,
+  name VARCHAR(100) NOT NULL,
+  icon_key VARCHAR(50) NOT NULL DEFAULT 'code',
+  description TEXT,
+  proficiency_level proficiency_level NOT NULL DEFAULT 'advanced',
+  percentage INTEGER CHECK (percentage >= 0 AND percentage <= 100),
+  display_order INTEGER NOT NULL DEFAULT 0,
+  is_featured BOOLEAN NOT NULL DEFAULT false,
+  is_published BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_skills
+BEFORE UPDATE ON public.skills
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+CREATE INDEX IF NOT EXISTS idx_skills_category_id ON public.skills(category_id);
+CREATE INDEX IF NOT EXISTS idx_skills_is_published ON public.skills(is_published);
+
+-- 6. Skill Proficiency Table
+CREATE TABLE IF NOT EXISTS public.skill_proficiency (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  skill_id UUID NOT NULL UNIQUE REFERENCES public.skills(id) ON DELETE CASCADE,
+  years_of_experience NUMERIC(3,1) DEFAULT 1.0,
+  self_rating INTEGER CHECK (self_rating >= 1 AND self_rating <= 5),
+  verified_by_assessment BOOLEAN NOT NULL DEFAULT false,
+  notes TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 7. Skill Related Projects (Junction Table)
+CREATE TABLE IF NOT EXISTS public.skill_related_projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  skill_id UUID NOT NULL REFERENCES public.skills(id) ON DELETE CASCADE,
+  project_id UUID NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_skill_project UNIQUE (skill_id, project_id)
+);
+-- ==============================================================================
+-- 05. PROJECTS & TECHNOLOGIES TABLES
+-- Migration: 20261128000005_projects_tech_tables.sql
+-- ==============================================================================
+
+-- 1. Technologies Table
+CREATE TABLE IF NOT EXISTS public.technologies (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  icon_key VARCHAR(50) DEFAULT 'cpu',
+  color VARCHAR(20) DEFAULT '#10b981',
+  category VARCHAR(50) DEFAULT 'General',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Project Categories Table
+CREATE TABLE IF NOT EXISTS public.project_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  description TEXT,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. Projects Table
+CREATE TABLE IF NOT EXISTS public.projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  category_id UUID REFERENCES public.project_categories(id) ON DELETE SET NULL,
+  title VARCHAR(200) NOT NULL,
+  slug VARCHAR(200) NOT NULL UNIQUE,
+  tagline VARCHAR(255),
+  description TEXT NOT NULL,
+  status content_status NOT NULL DEFAULT 'published',
+  github_url TEXT NOT NULL,
+  live_url TEXT,
+  demo_video_url TEXT,
+  is_featured BOOLEAN NOT NULL DEFAULT false,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  published_at TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_projects
+BEFORE UPDATE ON public.projects
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+CREATE INDEX IF NOT EXISTS idx_projects_status ON public.projects(status);
+CREATE INDEX IF NOT EXISTS idx_projects_is_featured ON public.projects(is_featured);
+CREATE INDEX IF NOT EXISTS idx_projects_display_order ON public.projects(display_order);
+
+-- 4. Project Technologies (Junction Table)
+CREATE TABLE IF NOT EXISTS public.project_technologies (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
+  technology_id UUID NOT NULL REFERENCES public.technologies(id) ON DELETE CASCADE,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_project_tech UNIQUE (project_id, technology_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_project_tech_project ON public.project_technologies(project_id);
+
+-- 5. Project Images Table
+CREATE TABLE IF NOT EXISTS public.project_images (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
+  image_url TEXT NOT NULL,
+  alt_text VARCHAR(255),
+  caption TEXT,
+  is_cover BOOLEAN NOT NULL DEFAULT false,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_project_images_project ON public.project_images(project_id);
+
+-- 6. Project Links Table
+CREATE TABLE IF NOT EXISTS public.project_links (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
+  label VARCHAR(50) NOT NULL,
+  url TEXT NOT NULL,
+  icon_key VARCHAR(50) NOT NULL DEFAULT 'external-link',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 7. Project Features Table
+CREATE TABLE IF NOT EXISTS public.project_features (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id UUID NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE,
+  feature_text TEXT NOT NULL,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- ==============================================================================
+-- 06. EXPERIENCE & LEARNING JOURNEY TABLES
+-- Migration: 20261128000006_experience_learning_tables.sql
+-- ==============================================================================
+
+-- 1. Experiences Table
+CREATE TABLE IF NOT EXISTS public.experiences (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  company_name VARCHAR(150) NOT NULL,
+  role_title VARCHAR(150) NOT NULL,
+  employment_type VARCHAR(50) DEFAULT 'Full-time',
+  location VARCHAR(100),
+  start_date DATE NOT NULL,
+  end_date DATE,
+  is_current BOOLEAN NOT NULL DEFAULT false,
+  description TEXT,
+  technologies_used TEXT[] DEFAULT '{}',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  status content_status NOT NULL DEFAULT 'published',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_experiences
+BEFORE UPDATE ON public.experiences
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+CREATE INDEX IF NOT EXISTS idx_experiences_status ON public.experiences(status);
+
+-- 2. Learning Journey Table
+CREATE TABLE IF NOT EXISTS public.learning_journey (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  phase_title VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE,
+  is_ongoing BOOLEAN NOT NULL DEFAULT true,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  status content_status NOT NULL DEFAULT 'published',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_learning_journey
+BEFORE UPDATE ON public.learning_journey
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+-- 3. Learning Topics Table
+CREATE TABLE IF NOT EXISTS public.learning_topics (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  journey_id UUID NOT NULL REFERENCES public.learning_journey(id) ON DELETE CASCADE,
+  topic_name VARCHAR(150) NOT NULL,
+  proficiency_summary TEXT,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. Learning Resources Table
+CREATE TABLE IF NOT EXISTS public.learning_resources (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  topic_id UUID NOT NULL REFERENCES public.learning_topics(id) ON DELETE CASCADE,
+  title VARCHAR(200) NOT NULL,
+  url TEXT NOT NULL,
+  resource_type VARCHAR(50) DEFAULT 'article',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- ==============================================================================
+-- 07. ACHIEVEMENTS & CERTIFICATIONS TABLES
+-- Migration: 20261128000007_achievements_certifications_tables.sql
+-- ==============================================================================
+
+-- 1. Certification Organizations Table
+CREATE TABLE IF NOT EXISTS public.certification_organizations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(150) NOT NULL UNIQUE,
+  website_url TEXT,
+  logo_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Certifications Table
+CREATE TABLE IF NOT EXISTS public.certifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID REFERENCES public.certification_organizations(id) ON DELETE SET NULL,
+  title VARCHAR(200) NOT NULL,
+  credential_id VARCHAR(100),
+  credential_url TEXT,
+  issue_date DATE NOT NULL,
+  expiration_date DATE,
+  does_not_expire BOOLEAN NOT NULL DEFAULT true,
+  description TEXT,
+  status content_status NOT NULL DEFAULT 'published',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_certifications
+BEFORE UPDATE ON public.certifications
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+-- 3. Achievements Table
+CREATE TABLE IF NOT EXISTS public.achievements (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  title VARCHAR(200) NOT NULL,
+  category VARCHAR(50) DEFAULT 'Academic',
+  award_date DATE,
+  description TEXT NOT NULL,
+  issuer VARCHAR(150) NOT NULL DEFAULT 'Vignan Lara Institute of Technology & Science',
+  credential_url TEXT,
+  status content_status NOT NULL DEFAULT 'published',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_achievements
+BEFORE UPDATE ON public.achievements
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+-- 4. Achievement Media Table
+CREATE TABLE IF NOT EXISTS public.achievement_media (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  achievement_id UUID NOT NULL REFERENCES public.achievements(id) ON DELETE CASCADE,
+  media_url TEXT NOT NULL,
+  media_type VARCHAR(50) DEFAULT 'image',
+  caption TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- ==============================================================================
+-- 08. RESUME & DOCUMENTS TABLES
+-- Migration: 20261128000008_resume_documents_tables.sql
+-- ==============================================================================
+
+-- 1. Document Categories Table
+CREATE TABLE IF NOT EXISTS public.document_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  description TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Resume Versions Table
+CREATE TABLE IF NOT EXISTS public.resume_versions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+  version_name VARCHAR(100) NOT NULL,
+  file_url TEXT NOT NULL,
+  file_size_bytes BIGINT,
+  is_active BOOLEAN NOT NULL DEFAULT false,
+  change_notes TEXT,
+  uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_resume_is_active ON public.resume_versions(is_active);
+
+-- 3. Documents Table
+CREATE TABLE IF NOT EXISTS public.documents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_id UUID REFERENCES public.document_categories(id) ON DELETE SET NULL,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  file_url TEXT NOT NULL,
+  file_type VARCHAR(50) NOT NULL DEFAULT 'pdf',
+  file_size_bytes BIGINT,
+  visibility document_visibility NOT NULL DEFAULT 'public',
+  status content_status NOT NULL DEFAULT 'published',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER set_timestamp_documents
+BEFORE UPDATE ON public.documents
+FOR EACH ROW EXECUTE FUNCTION trigger_set_timestamp();
+
+CREATE INDEX IF NOT EXISTS idx_documents_visibility ON public.documents(visibility);
+CREATE INDEX IF NOT EXISTS idx_documents_status ON public.documents(status);
+
+-- 4. Document Access Logs Table
+CREATE TABLE IF NOT EXISTS public.document_access_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  document_id UUID NOT NULL REFERENCES public.documents(id) ON DELETE CASCADE,
+  visitor_ip INET,
+  user_agent TEXT,
+  accessed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_doc_access_logs_doc ON public.document_access_logs(document_id);
+-- ==============================================================================
+-- 09. CONTACT & INQUIRIES TABLES
+-- Migration: 20261128000009_contact_tables.sql
+-- ==============================================================================
+
+-- 1. Contact Message Status Reference Table
+CREATE TABLE IF NOT EXISTS public.contact_message_status (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  status_code VARCHAR(50) NOT NULL UNIQUE,
+  status_label VARCHAR(100) NOT NULL,
+  color_code VARCHAR(20) DEFAULT '#10b981',
+  description TEXT
+);
+
+-- 2. Contact Messages Table
+CREATE TABLE IF NOT EXISTS public.contact_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  subject VARCHAR(200) DEFAULT 'Portfolio Contact Inquiry',
+  message TEXT NOT NULL,
+  status message_status NOT NULL DEFAULT 'unread',
+  admin_notes TEXT,
+  ip_address INET,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  replied_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_contact_messages_status ON public.contact_messages(status);
+CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON public.contact_messages(created_at DESC);
+
+-- 3. Contact Settings Table
+CREATE TABLE IF NOT EXISTS public.contact_settings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  receive_email_notifications BOOLEAN NOT NULL DEFAULT true,
+  notification_email VARCHAR(255) NOT NULL DEFAULT 'nagaseshukumarbobbiti@gmail.com',
+  auto_reply_enabled BOOLEAN NOT NULL DEFAULT false,
+  auto_reply_message TEXT,
+  rate_limit_per_hour INTEGER NOT NULL DEFAULT 15,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- ==============================================================================
+-- 10. WEBSITE CONFIGURATION, MEDIA & PUBLISHING TABLES
+-- Migration: 20261128000010_site_config_publishing_tables.sql
+-- ==============================================================================
+
+-- 1. Site Settings Table
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  site_title VARCHAR(150) NOT NULL DEFAULT 'Naga Seshu Kumar | Cinematic Developer Portfolio',
+  meta_description TEXT NOT NULL DEFAULT 'Personal developer portfolio featuring real-time 3D WebGL scenes, interactive chapters, and modern full-stack architecture.',
+  keywords TEXT[] DEFAULT ARRAY['Naga Seshu Kumar', '3D Portfolio', 'Full-Stack Developer', 'Three.js', 'React', 'Node.js', 'Machine Learning'],
+  theme_color VARCHAR(20) NOT NULL DEFAULT '#050807',
+  active_theme VARCHAR(50) NOT NULL DEFAULT 'emerald',
+  enable_cinematic_intro BOOLEAN NOT NULL DEFAULT true,
+  audio_default_on BOOLEAN NOT NULL DEFAULT true,
+  camera_shake_intensity INTEGER NOT NULL DEFAULT 100 CHECK (camera_shake_intensity >= 0 AND camera_shake_intensity <= 200),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Site Sections Table
+CREATE TABLE IF NOT EXISTS public.site_sections (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  section_key VARCHAR(50) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  display_title VARCHAR(150) NOT NULL,
+  is_enabled BOOLEAN NOT NULL DEFAULT true,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_site_sections_order ON public.site_sections(display_order);
+
+-- 3. Site Navigation Table
+CREATE TABLE IF NOT EXISTS public.site_navigation (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  label VARCHAR(50) NOT NULL,
+  path VARCHAR(100) NOT NULL,
+  section_anchor VARCHAR(50),
+  display_order INTEGER NOT NULL DEFAULT 0,
+  is_visible BOOLEAN NOT NULL DEFAULT true,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. Site Content (Key-Value CMS Elements) Table
+CREATE TABLE IF NOT EXISTS public.site_content (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  section_id UUID REFERENCES public.site_sections(id) ON DELETE CASCADE,
+  content_key VARCHAR(100) NOT NULL UNIQUE,
+  content_type VARCHAR(50) NOT NULL DEFAULT 'text',
+  content_value TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. Media Assets Table
+CREATE TABLE IF NOT EXISTS public.media_assets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  file_name VARCHAR(255) NOT NULL,
+  storage_path TEXT NOT NULL UNIQUE,
+  mime_type VARCHAR(100) NOT NULL,
+  size_bytes BIGINT NOT NULL,
+  alt_text VARCHAR(255),
+  uploaded_by UUID REFERENCES public.admin_profiles(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 6. Content Versions (Audit History) Table
+CREATE TABLE IF NOT EXISTS public.content_versions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  table_name VARCHAR(100) NOT NULL,
+  record_id UUID NOT NULL,
+  previous_data JSONB NOT NULL,
+  changed_by UUID REFERENCES public.admin_profiles(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_content_versions_record ON public.content_versions(table_name, record_id);
+
+-- 7. Publishing History Table
+CREATE TABLE IF NOT EXISTS public.publishing_history (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  version_tag VARCHAR(50) NOT NULL,
+  published_items_count INTEGER NOT NULL DEFAULT 0,
+  published_by UUID REFERENCES public.admin_profiles(id) ON DELETE SET NULL,
+  published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  notes TEXT
+);
+-- ==============================================================================
+-- 11. ROW LEVEL SECURITY (RLS) POLICIES
+-- Migration: 20261128000011_row_level_security.sql
+-- ==============================================================================
+
+-- 1. Enable RLS on all tables
+ALTER TABLE public.admin_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_role_permissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_social_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_contact_details ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_statistics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_settings ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.education ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.education_achievements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.education_documents ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.skill_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skill_proficiency ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skill_related_projects ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.technologies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_technologies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_features ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.experiences ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.learning_journey ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.learning_topics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.learning_resources ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.certification_organizations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.certifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.achievements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.achievement_media ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.document_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.resume_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.document_access_logs ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.contact_message_status ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_settings ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.site_sections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.site_navigation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.site_content ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.media_assets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.content_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.publishing_history ENABLE ROW LEVEL SECURITY;
+
+-- ------------------------------------------------------------------------------
+-- 2. PUBLIC ANONYMOUS ACCESS POLICIES (Read Published Only)
+-- ------------------------------------------------------------------------------
+
+-- Public profile read (only published profiles)
+CREATE POLICY "Public profiles read" ON public.profiles
+FOR SELECT USING (is_published = true);
+
+-- Public social links read
+CREATE POLICY "Public social links read" ON public.profile_social_links
+FOR SELECT USING (is_visible = true);
+
+-- Public education read
+CREATE POLICY "Public education read" ON public.education
+FOR SELECT USING (is_published = true);
+
+-- Public skills read
+CREATE POLICY "Public skill categories read" ON public.skill_categories
+FOR SELECT USING (true);
+
+CREATE POLICY "Public skills read" ON public.skills
+FOR SELECT USING (is_published = true);
+
+CREATE POLICY "Public technologies read" ON public.technologies
+FOR SELECT USING (true);
+
+-- Public projects read (only published projects)
+CREATE POLICY "Public projects read" ON public.projects
+FOR SELECT USING (status = 'published');
+
+CREATE POLICY "Public project categories read" ON public.project_categories
+FOR SELECT USING (true);
+
+CREATE POLICY "Public project technologies read" ON public.project_technologies
+FOR SELECT USING (true);
+
+CREATE POLICY "Public project images read" ON public.project_images
+FOR SELECT USING (true);
+
+CREATE POLICY "Public project links read" ON public.project_links
+FOR SELECT USING (true);
+
+CREATE POLICY "Public project features read" ON public.project_features
+FOR SELECT USING (true);
+
+-- Public experience and learning read (only published)
+CREATE POLICY "Public experiences read" ON public.experiences
+FOR SELECT USING (status = 'published');
+
+CREATE POLICY "Public learning journey read" ON public.learning_journey
+FOR SELECT USING (status = 'published');
+
+CREATE POLICY "Public learning topics read" ON public.learning_topics
+FOR SELECT USING (true);
+
+-- Public achievements and certifications read (only published)
+CREATE POLICY "Public certifications read" ON public.certifications
+FOR SELECT USING (status = 'published');
+
+CREATE POLICY "Public achievements read" ON public.achievements
+FOR SELECT USING (status = 'published');
+
+-- Public resume & document metadata (only public and active)
+CREATE POLICY "Public resume read" ON public.resume_versions
+FOR SELECT USING (is_active = true);
+
+CREATE POLICY "Public documents read" ON public.documents
+FOR SELECT USING (visibility = 'public' AND status = 'published');
+
+-- Public website configuration read (enabled sections only)
+CREATE POLICY "Public site settings read" ON public.site_settings
+FOR SELECT USING (true);
+
+CREATE POLICY "Public site sections read" ON public.site_sections
+FOR SELECT USING (is_enabled = true);
+
+CREATE POLICY "Public site navigation read" ON public.site_navigation
+FOR SELECT USING (is_visible = true);
+
+CREATE POLICY "Public site content read" ON public.site_content
+FOR SELECT USING (true);
+
+-- ------------------------------------------------------------------------------
+-- 3. PUBLIC CONTACT FORM SUBMISSIONS (Insert Only)
+-- ------------------------------------------------------------------------------
+CREATE POLICY "Public contact messages insert" ON public.contact_messages
+FOR INSERT WITH CHECK (
+  name IS NOT NULL AND length(name) >= 2 AND
+  email IS NOT NULL AND length(email) >= 5 AND
+  message IS NOT NULL AND length(message) >= 5
+);
+
+-- Note: Anonymous users CANNOT SELECT, UPDATE, or DELETE contact_messages.
+
+-- ------------------------------------------------------------------------------
+-- 4. SERVICE ROLE & AUTHENTICATED ADMINISTRATOR POLICIES
+-- Service Role bypasses RLS by default in Supabase PostgreSQL.
+-- Authenticated admin policies grant full CRUD to authenticated administrators.
+-- ------------------------------------------------------------------------------
+CREATE POLICY "Admin full access profiles" ON public.profiles FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access education" ON public.education FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access skills" ON public.skills FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access projects" ON public.projects FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access experiences" ON public.experiences FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access achievements" ON public.achievements FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access certifications" ON public.certifications FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access contact messages" ON public.contact_messages FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access site settings" ON public.site_settings FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access site sections" ON public.site_sections FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access admin profiles" ON public.admin_profiles FOR ALL TO authenticated USING (true);
+CREATE POLICY "Admin full access audit logs" ON public.admin_audit_logs FOR ALL TO authenticated USING (true);
