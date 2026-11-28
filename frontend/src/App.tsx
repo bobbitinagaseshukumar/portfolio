@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { HulkCinematic } from './cinematic/HulkCinematic';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -78,10 +78,37 @@ function PortfolioMain({
 }
 
 export function App() {
-  const [showIntro, setShowIntro] = useState(true);
+  const isDirectAdmin = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+  const isDirectEngineTest =
+    typeof window !== 'undefined' &&
+    (window.location.pathname.startsWith('/engine-test') || window.location.pathname.startsWith('/test3d'));
+
+  const [showIntro, setShowIntro] = useState(!isDirectAdmin && !isDirectEngineTest);
   const [replayCount, setReplayCount] = useState(0);
-  const [showAdmin, setShowAdmin] = useState(false);
-  const [showEngineTest, setShowEngineTest] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(isDirectAdmin);
+  const [showEngineTest, setShowEngineTest] = useState(isDirectEngineTest);
+
+  // Synchronize browser history and deep linking
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      if (path.startsWith('/admin')) {
+        setShowAdmin(true);
+        setShowEngineTest(false);
+        setShowIntro(false);
+      } else if (path.startsWith('/engine-test') || path.startsWith('/test3d')) {
+        setShowEngineTest(true);
+        setShowAdmin(false);
+        setShowIntro(false);
+      } else {
+        setShowAdmin(false);
+        setShowEngineTest(false);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const handleIntroComplete = () => {
     setShowIntro(false);
@@ -90,6 +117,34 @@ export function App() {
   const handleReplayIntro = () => {
     setShowIntro(true);
     setReplayCount((prev) => prev + 1);
+  };
+
+  const handleOpenAdmin = () => {
+    setShowAdmin(true);
+    if (!window.location.pathname.startsWith('/admin')) {
+      window.history.pushState(null, '', '/admin/dashboard');
+    }
+  };
+
+  const handleCloseAdmin = () => {
+    setShowAdmin(false);
+    if (window.location.pathname.startsWith('/admin')) {
+      window.history.pushState(null, '', '/');
+    }
+  };
+
+  const handleOpenEngineTest = () => {
+    setShowEngineTest(true);
+    if (!window.location.pathname.startsWith('/engine-test')) {
+      window.history.pushState(null, '', '/engine-test');
+    }
+  };
+
+  const handleCloseEngineTest = () => {
+    setShowEngineTest(false);
+    if (window.location.pathname.startsWith('/engine-test') || window.location.pathname.startsWith('/test3d')) {
+      window.history.pushState(null, '', '/');
+    }
   };
 
   return (
@@ -105,21 +160,21 @@ export function App() {
           /* 2. Public Cinematic Developer Portfolio with Integrated 3D Chapters */
           <PortfolioMain
             onReplayIntro={handleReplayIntro}
-            onOpenAdmin={() => setShowAdmin(true)}
+            onOpenAdmin={handleOpenAdmin}
           />
         )}
 
-        {/* 3. Secure Admin Portal Modal */}
+        {/* 3. Secure Admin Portal Modal & Deep Link Route */}
         {showAdmin && (
           <AdminPortal
-            onClose={() => setShowAdmin(false)}
-            onOpenEngineTest={() => setShowEngineTest(true)}
+            onClose={handleCloseAdmin}
+            onOpenEngineTest={handleOpenEngineTest}
           />
         )}
 
         {/* 4. Development Reusable 3D Engine Test Environment */}
         {showEngineTest && (
-          <EngineTestPage onBackToPortfolio={() => setShowEngineTest(false)} />
+          <EngineTestPage onBackToPortfolio={handleCloseEngineTest} />
         )}
       </div>
     </ChapterProvider>
