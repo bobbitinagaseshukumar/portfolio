@@ -18,9 +18,10 @@ import {
 
 interface AdminPortalProps {
   onClose: () => void;
+  onOpenEngineTest?: () => void;
 }
 
-export const AdminPortal: React.FC<AdminPortalProps> = ({ onClose }) => {
+export const AdminPortal: React.FC<AdminPortalProps> = ({ onClose, onOpenEngineTest }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
@@ -704,6 +705,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onClose }) => {
                   <option value="Low (30 rocks)">Low (30 rocks - mobile lightweight)</option>
                 </select>
               </div>
+
+              {onOpenEngineTest && (
+                <div className="pt-4 border-t border-zinc-900">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenEngineTest();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/90 border border-emerald-500/40 text-emerald-300 font-mono text-xs transition-all shadow-lg cursor-pointer"
+                  >
+                    <span>Launch Reusable 3D Engine Test Environment</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}

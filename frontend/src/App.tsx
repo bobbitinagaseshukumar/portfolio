@@ -9,11 +9,13 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { AdminPortal } from './admin/AdminPortal';
+import { EngineTestPage } from './engine3d/EngineTestPage';
 
 export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [replayCount, setReplayCount] = useState(0);
   const [showAdmin, setShowAdmin] = useState(false);
+  const [showEngineTest, setShowEngineTest] = useState(false);
 
   const handleIntroComplete = () => {
     setShowIntro(false);
@@ -69,7 +71,15 @@ export function App() {
 
       {/* 3. Secure Admin Portal Modal */}
       {showAdmin && (
-        <AdminPortal onClose={() => setShowAdmin(false)} />
+        <AdminPortal
+          onClose={() => setShowAdmin(false)}
+          onOpenEngineTest={() => setShowEngineTest(true)}
+        />
+      )}
+
+      {/* 4. Development Reusable 3D Engine Test Environment */}
+      {showEngineTest && (
+        <EngineTestPage onBackToPortfolio={() => setShowEngineTest(false)} />
       )}
     </div>
   );
