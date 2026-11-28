@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sparkles, ArrowRight, Mail, GraduationCap, Award } from 'lucide-react';
 import { GithubIcon } from './GithubIcon';
+import { useProfile } from '../hooks/useProfile';
 
 interface HeroProps {
   onExploreProjects: () => void;
@@ -13,6 +14,8 @@ export const HeroSection: React.FC<HeroProps> = ({
   onContactClick,
   onReplayIntro,
 }) => {
+  const { profile } = useProfile();
+
   return (
     <section id="hero" className="relative min-h-screen pt-32 pb-20 flex items-center justify-center overflow-hidden">
       {/* Background Glow Orbs */}
@@ -23,24 +26,20 @@ export const HeroSection: React.FC<HeroProps> = ({
         {/* Status Pill */}
         <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-mono tracking-wide mb-8 glow-green animate-bounce">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>B.Tech CSM Student • Aspiring Software Engineer</span>
+          <span>{profile.availabilityStatus}</span>
         </div>
 
         {/* Hero Title */}
         <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tight leading-[1.1] mb-6">
           Hi, I&apos;m{' '}
           <span className="bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400 bg-clip-text text-transparent text-glow">
-            Naga Seshu Kumar
+            {profile.name}
           </span>
         </h1>
 
         {/* Subtitle */}
         <p className="text-lg sm:text-xl text-zinc-400 max-w-3xl leading-relaxed mb-10">
-          Computer Science & Machine Learning undergraduate at{' '}
-          <span className="text-zinc-200 font-semibold">
-            Vignan Lara Institute of Technology & Science
-          </span>{' '}
-          (Batch of 2029). Building scalable web architectures, modern interactive 3D web applications, and problem-solving software.
+          {profile.shortIntro || profile.tagline}
         </p>
 
         {/* CTA Buttons */}
@@ -75,7 +74,7 @@ export const HeroSection: React.FC<HeroProps> = ({
           <div className="p-6 rounded-2xl bg-zinc-950/70 border border-emerald-950/80 backdrop-blur-sm flex flex-col items-center">
             <div className="flex items-center gap-2 text-emerald-400 mb-2">
               <GraduationCap size={20} />
-              <span className="text-2xl font-bold font-mono">9.2</span>
+              <span className="text-2xl font-bold font-mono">{profile.cgpa}</span>
             </div>
             <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">Academic CGPA</span>
           </div>
@@ -83,7 +82,7 @@ export const HeroSection: React.FC<HeroProps> = ({
           <div className="p-6 rounded-2xl bg-zinc-950/70 border border-emerald-950/80 backdrop-blur-sm flex flex-col items-center">
             <div className="flex items-center gap-2 text-emerald-400 mb-2">
               <Award size={20} />
-              <span className="text-2xl font-bold font-mono">2029</span>
+              <span className="text-2xl font-bold font-mono">{profile.graduationYear}</span>
             </div>
             <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">B.Tech CSM Target</span>
           </div>
@@ -91,9 +90,9 @@ export const HeroSection: React.FC<HeroProps> = ({
           <div className="p-6 rounded-2xl bg-zinc-950/70 border border-emerald-950/80 backdrop-blur-sm flex flex-col items-center">
             <div className="flex items-center gap-2 text-emerald-400 mb-2">
               <GithubIcon size={20} />
-              <span className="text-2xl font-bold font-mono">10+</span>
+              <span className="text-2xl font-bold font-mono">{profile.interests?.length || 5}+</span>
             </div>
-            <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">Core Tech Skills</span>
+            <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">Core Tech Pillars</span>
           </div>
         </div>
       </div>

@@ -945,3 +945,25 @@ BEGIN
   RETURN deleted_count;
 END;
 $$ LANGUAGE plpgsql;
+
+
+-- ==============================================================================
+-- 13. PROFILE ENHANCEMENTS & PUBLISHING WORKFLOW
+-- Migration: 20261128000013_profile_enhancements.sql
+-- ==============================================================================
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS short_intro TEXT,
+  ADD COLUMN IF NOT EXISTS about_heading TEXT DEFAULT 'About Me',
+  ADD COLUMN IF NOT EXISTS about_description TEXT,
+  ADD COLUMN IF NOT EXISTS hero_image_url TEXT,
+  ADD COLUMN IF NOT EXISTS background_image_url TEXT,
+  ADD COLUMN IF NOT EXISTS availability_status VARCHAR(50) DEFAULT 'Available for Opportunities',
+  ADD COLUMN IF NOT EXISTS interests TEXT[] DEFAULT ARRAY['Machine Learning', 'Three.js / WebGL', 'Full-Stack Architecture', 'Algorithms & Optimization'],
+  ADD COLUMN IF NOT EXISTS career_objectives TEXT DEFAULT 'Aiming to build scalable, AI-powered applications and immersive real-time 3D web systems.',
+  ADD COLUMN IF NOT EXISTS about_visible BOOLEAN DEFAULT true,
+  ADD COLUMN IF NOT EXISTS is_draft BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS version INTEGER DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ DEFAULT NOW();
+
+CREATE INDEX IF NOT EXISTS idx_profiles_published ON public.profiles(is_published);

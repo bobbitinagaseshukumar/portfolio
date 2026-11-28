@@ -27,6 +27,7 @@ import { AdminLoginPage } from './admin/pages/AdminLoginPage';
 import { AdminVerifyOtpPage } from './admin/pages/AdminVerifyOtpPage';
 import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
 import { AdminSectionFoundationPage } from './admin/pages/AdminSectionFoundationPage';
+import { AdminProfilePage } from './admin/pages/AdminProfilePage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 
@@ -177,25 +178,7 @@ export function App() {
             />
 
             {/* Portfolio Content Management */}
-            <Route
-              path="profile"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="profile"
-                  title="Profile Details"
-                  description="Core personal identity, university credentials, and biography."
-                  endpoint="/v1/profile"
-                  searchKey="name"
-                  columns={[
-                    { key: 'name', header: 'Full Name', sortable: true },
-                    { key: 'degree', header: 'Degree / Major', sortable: true },
-                    { key: 'college', header: 'Institution' },
-                    { key: 'cgpa', header: 'CGPA' },
-                    { key: 'graduationYear', header: 'Graduation Year' },
-                  ]}
-                />
-              }
-            />
+            <Route path="profile" element={<AdminProfilePage />} />
             <Route
               path="education"
               element={

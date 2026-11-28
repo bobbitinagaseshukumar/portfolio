@@ -1,7 +1,14 @@
 import React from 'react';
 import { BookOpen, Cpu, Target, Compass } from 'lucide-react';
+import { useProfile } from '../hooks/useProfile';
 
 export const AboutSection: React.FC = () => {
+  const { profile } = useProfile();
+
+  if (!profile.aboutVisible) {
+    return null;
+  }
+
   return (
     <section id="about" className="py-24 bg-[#070b09] relative border-t border-emerald-950/40">
       <div className="max-w-6xl mx-auto px-6">
@@ -10,25 +17,25 @@ export const AboutSection: React.FC = () => {
             01. Background & Journey
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            About Me
+            {profile.aboutHeading}
           </h2>
           <div className="w-16 h-1 bg-gradient-to-r from-emerald-500 to-green-400 rounded-full mt-4" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           {/* Biography text */}
-          <div className="space-y-6 text-zinc-300 leading-relaxed text-base">
+          <div className="space-y-6 text-zinc-300 leading-relaxed text-base font-sans">
             <p>
-              I am <span className="text-emerald-400 font-semibold">Naga Seshu Kumar</span>, a dedicated student of Computer Science and Machine Learning at <span className="text-zinc-100 font-medium">Vignan Lara Institute of Technology & Science</span>.
+              I am <span className="text-emerald-400 font-semibold">{profile.name}</span>, a dedicated student of {profile.degree} at <span className="text-zinc-100 font-medium">{profile.college}</span>.
             </p>
             <p>
-              My goal is to evolve into a world-class full-stack software engineer and machine learning practitioner. I have built a solid foundation across both low-level algorithmic problem solving and high-level web engineering.
+              {profile.aboutDescription}
             </p>
             <p>
-              Rather than surface-level hype, I believe in deep understanding: writing clean code in Python and Java, architecting resilient backends with Node.js and SQL, creating modern reactive interfaces with React, and pushing creative boundaries using real-time WebGL.
+              {profile.detailedBio || profile.bio}
             </p>
             <p>
-              Currently maintaining an academic CGPA of <span className="text-emerald-400 font-mono font-bold">9.2</span>, I balance rigorous academic principles with active hands-on building.
+              Currently maintaining an academic CGPA of <span className="text-emerald-400 font-mono font-bold">{profile.cgpa}</span>, I balance rigorous academic principles with active hands-on building.
             </p>
           </div>
 
@@ -60,7 +67,7 @@ export const AboutSection: React.FC = () => {
               </div>
               <h3 className="text-lg font-semibold text-white mb-2">Academic Excellence</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                9.2 CGPA at Vignan Lara Institute with proven consistency in core computer science subjects.
+                {profile.cgpa} CGPA at {profile.college} with proven consistency in core computer science subjects.
               </p>
             </div>
 
@@ -68,9 +75,9 @@ export const AboutSection: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-emerald-950 flex items-center justify-center text-emerald-400 mb-4">
                 <Compass size={20} />
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Vision 2029</h3>
+              <h3 className="text-lg font-semibold text-white mb-2">Vision {profile.graduationYear}</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Continuously building production-grade projects, participating in code challenges, and expanding AI capabilities.
+                {profile.careerObjectives}
               </p>
             </div>
           </div>
