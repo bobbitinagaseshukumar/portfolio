@@ -17,6 +17,7 @@ import {
   GeometricShowcaseScene,
   ParticleFieldScene,
   LightingStudioScene,
+  PortfolioChaptersScene,
 } from './SceneRegistry';
 import type { QualityConfig } from './types';
 
@@ -118,6 +119,7 @@ export class Engine3D {
     this.sceneManager.register(new GeometricShowcaseScene());
     this.sceneManager.register(new ParticleFieldScene());
     this.sceneManager.register(new LightingStudioScene());
+    this.sceneManager.register(new PortfolioChaptersScene());
 
     // 9. Activate default scene
     this.sceneManager.activate(initialScene);

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Film, Shield, Menu, X, Code2 } from 'lucide-react';
+import { useChapter } from '../engine3d/chapters/ChapterContext';
 
 interface NavbarProps {
   onReplayIntro: () => void;
@@ -8,20 +9,33 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { activeChapter, navigateToSection } = useChapter();
 
   const navLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Education', href: '#education' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'About', sectionId: 'about', chapterId: 'about' },
+    { label: 'Skills', sectionId: 'skills', chapterId: 'skills' },
+    { label: 'Projects', sectionId: 'projects', chapterId: 'projects' },
+    { label: 'Education', sectionId: 'education', chapterId: 'education' },
+    { label: 'Journey', sectionId: 'learning', chapterId: 'learning' },
+    { label: 'Achievements', sectionId: 'achievements', chapterId: 'achievements' },
+    { label: 'Contact', sectionId: 'contact', chapterId: 'contact' },
   ];
+
+  const handleLinkClick = (e: React.MouseEvent, sectionId: string) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    navigateToSection(sectionId);
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-[#050807]/80 backdrop-blur-md border-b border-emerald-950/60">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         {/* Brand / Logo */}
-        <a href="#" className="flex items-center gap-3 group">
+        <a
+          href="#hero"
+          onClick={(e) => handleLinkClick(e, 'hero')}
+          className="flex items-center gap-3 group"
+        >
           <div className="w-10 h-10 rounded-xl bg-emerald-950/80 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400 group-hover:scale-105 transition-all glow-green">
             <Code2 size={20} />
           </div>
@@ -36,17 +50,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
           </div>
         </a>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-sm font-medium text-zinc-400 hover:text-emerald-400 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop Links with Active Chapter Pill */}
+        <div className="hidden lg:flex items-center gap-6">
+          {navLinks.map((link) => {
+            const isActive = activeChapter.id === link.chapterId;
+            return (
+              <a
+                key={link.label}
+                href={`#${link.sectionId}`}
+                onClick={(e) => handleLinkClick(e, link.sectionId)}
+                className={`text-xs font-mono tracking-wider transition-all px-3 py-1.5 rounded-lg ${
+                  isActive
+                    ? 'text-emerald-300 bg-emerald-950/80 border border-emerald-500/40'
+                    : 'text-zinc-400 hover:text-emerald-400'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </div>
 
         {/* Action Buttons */}
@@ -54,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
           <button
             onClick={onReplayIntro}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/30 hover:border-emerald-400/60 text-emerald-400 text-xs font-semibold tracking-wide transition-all shadow-sm cursor-pointer"
-            title="Watch 3D Hulk Cinematic Ground Smash"
+            title="Watch 3D Intro"
           >
             <Film size={15} />
             <span>3D Intro</span>
@@ -73,7 +95,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
         {/* Mobile Toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-lg bg-zinc-900 border border-emerald-950 text-zinc-300"
+          className="lg:hidden p-2 rounded-lg bg-zinc-900 border border-emerald-950 text-zinc-300"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -82,17 +104,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#060a08] border-b border-emerald-950 px-6 py-6 flex flex-col gap-4">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-base text-zinc-300 hover:text-emerald-400"
-            >
-              {link.label}
-            </a>
-          ))}
+        <div className="lg:hidden bg-[#060a08] border-b border-emerald-950 px-6 py-6 flex flex-col gap-3">
+          {navLinks.map((link) => {
+            const isActive = activeChapter.id === link.chapterId;
+            return (
+              <a
+                key={link.label}
+                href={`#${link.sectionId}`}
+                onClick={(e) => handleLinkClick(e, link.sectionId)}
+                className={`text-sm py-1.5 px-3 rounded-lg font-mono ${
+                  isActive
+                    ? 'text-emerald-300 bg-emerald-950/80 border border-emerald-500/40'
+                    : 'text-zinc-300 hover:text-emerald-400'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
           <div className="pt-4 border-t border-zinc-800/80 flex flex-col gap-3">
             <button
               onClick={() => {

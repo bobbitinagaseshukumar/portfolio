@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import type { SceneLifecycle, CameraPreset } from './types';
 import { MaterialLibrary } from './MaterialLibrary';
 import { ParticleSystem } from './ParticleSystem';
+import { ChapterSceneObjects } from './chapters/ChapterSceneObjects';
+import { ChapterTransitionController } from './chapters/ChapterTransitionController';
+import { ChapterScrollSynchronizer } from './chapters/ChapterScrollSynchronizer';
+import { ChapterRegistry } from './chapters/ChapterRegistry';
 
 /**
  * GeometricShowcaseScene:
@@ -183,3 +187,67 @@ export class LightingStudioScene implements SceneLifecycle {
     this.group.clear();
   }
 }
+
+/**
+ * PortfolioChaptersScene:
+ * Master 3D scene coordinating all 11 portfolio chapters with neutral
+ * geometric objects, reactive transitions, and Lenis scroll synchrony.
+ */
+export class PortfolioChaptersScene implements SceneLifecycle {
+  public name = 'PortfolioChapters';
+  public group: THREE.Group = new THREE.Group();
+  public sceneObjects!: ChapterSceneObjects;
+  public transitionController!: ChapterTransitionController;
+  public scrollSynchronizer!: ChapterScrollSynchronizer;
+
+  public init(scene: THREE.Scene, _camera: THREE.PerspectiveCamera, engine: any) {
+    this.sceneObjects = new ChapterSceneObjects(engine.materialLibrary);
+    this.sceneObjects.getAllObjects().forEach((obj) => {
+      this.group.add(obj);
+    });
+
+    this.transitionController = new ChapterTransitionController(
+      engine.cameraManager,
+      engine.lightingSystem,
+      this.sceneObjects
+    );
+
+    this.scrollSynchronizer = new ChapterScrollSynchronizer(this.transitionController);
+
+    // Initial chapter
+    const initialChapter = ChapterRegistry.getAllChapters()[0];
+    this.transitionController.transitionToChapter(initialChapter, true);
+
+    scene.add(this.group);
+  }
+
+  public update(delta: number, time: number) {
+    this.sceneObjects?.update(delta, time);
+  }
+
+  public activate() {
+    this.group.visible = true;
+  }
+
+  public deactivate() {
+    this.group.visible = false;
+  }
+
+  public getCameraPreset(): CameraPreset {
+    const chapter = this.transitionController?.getCurrentChapter() || ChapterRegistry.getAllChapters()[0];
+    return {
+      name: chapter.name,
+      position: chapter.camera.desktop.position,
+      target: chapter.camera.desktop.target,
+      fov: chapter.camera.desktop.fov,
+    };
+  }
+
+  public dispose() {
+    this.scrollSynchronizer?.dispose();
+    this.transitionController?.dispose();
+    this.sceneObjects?.dispose();
+    this.group.clear();
+  }
+}
+

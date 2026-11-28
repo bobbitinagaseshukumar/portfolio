@@ -8,6 +8,7 @@ interface PortfolioCanvasProps {
   initialScene?: string;
   showDebug?: boolean;
   className?: string;
+  onEngineReady?: (engine: Engine3D) => void;
 }
 
 /**
@@ -19,6 +20,7 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
   initialScene = 'GeometricShowcase',
   showDebug = false,
   className = 'w-full h-full absolute inset-0',
+  onEngineReady,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<Engine3D | null>(null);
@@ -45,12 +47,13 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
     });
 
     setEngine(engineInstance);
+    onEngineReady?.(engineInstance);
 
     return () => {
       engineInstance.dispose();
       setEngine(null);
     };
-  }, [initialScene]);
+  }, [initialScene, onEngineReady]);
 
   if (!hasWebGL || prefersReducedMotion) {
     return <StaticVisualFallback />;
