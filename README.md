@@ -1,85 +1,154 @@
-# Naga Seshu Kumar — Cinematic 3D Developer Portfolio & Admin CMS
+# Naga Seshu Kumar — Cinematic Developer Portfolio
 
-A AAA-grade personal developer portfolio featuring a real-time 3D Hulk ground-smash opening cinematic, physics-driven stone debris, procedural Web Audio sound synthesis, interactive skills/projects/education showcase, and a dedicated multi-factor admin portal.
-
-## 🚀 Key Highlights
-
-- **Real-Time 3D Hulk Ground-Smash Cinematic Intro**:
-  - Live WebGL rendering via Three.js with zero video/GIF dependencies.
-  - Sky entry & high-velocity dive.
-  - Earth-shaking ground smash with dynamic screen flash, trauma-based 6-DOF camera shake, and procedural Web Audio sub-bass impact sound.
-  - 120+ physics-driven stone fragments erupting outward and towards the camera for realistic depth.
-  - Radial glowing green gamma earth fracture cracks.
-  - Hero rise & roar with pulsing gamma veins and radiant emerald eyes.
-  - Seamless camera choreography transitioning into the public portfolio.
-  - Complete controls: Skip intro, Replay intro, Audio mute/unmute toggle.
-
-- **Verified Academic & Personal Profile**:
-  - **Name**: Naga Seshu Kumar
-  - **Degree**: B.Tech — CSM (Computer Science & Machine Learning)
-  - **Institution**: Vignan Lara Institute of Technology & Science
-  - **Graduation Target**: 2029
-  - **Academic Standing**: 9.2 CGPA
-  - **Core Skills**: Python, Java, JavaScript, React, Node.js, SQL, Git, GitHub, Three.js / WebGL.
-
-- **Full-Stack Architecture**:
-  - **Frontend**: React 19 + TypeScript + Vite + Three.js + Tailwind CSS v4 + Lucide Icons.
-  - **Backend**: Express + TypeScript + RESTful endpoints + Supabase integration.
-  - **Database & Auth**: Supabase PostgreSQL with RLS policies and SQL migrations included.
-  - **Admin CMS**: Instant live editor for profile details, education, skills, projects, contact inquiries, and 3D theme settings.
+A personal developer portfolio combining high-performance real-time 3D graphics, smooth scroll-synchronized chapters, a Node.js/Express REST API, and a secure Supabase CMS backend.
 
 ---
 
-## 🛠️ Project Structure
+## 🛠 Technology Stack
 
-```
+### Frontend
+- **Framework:** React 19 + TypeScript
+- **Bundler:** Vite
+- **Styling:** Tailwind CSS v4
+- **3D Graphics:** Three.js, React Three Fiber (`@react-three/fiber`), Drei (`@react-three/drei`)
+- **Animation & Physics:** GSAP, ScrollTrigger, Lenis Smooth Scroll
+- **Routing:** Deep linking & React Router
+
+### Backend
+- **Runtime:** Node.js
+- **Framework:** Express
+- **Language:** TypeScript (`tsc`, `tsx`)
+- **Architecture:** Decoupled REST API (Controller, Service, Middleware layers)
+
+### Cloud & Database
+- **Database:** Supabase Managed PostgreSQL with Row-Level Security (RLS)
+- **Frontend Hosting:** Vercel
+- **Backend Hosting:** Render
+
+---
+
+## 📁 Repository Structure
+
+```text
 portfolio/
-├── frontend/                # React + Vite + Three.js + Tailwind CSS
+├── frontend/                  # React 19 + Vite + Three.js application
+│   ├── public/                # Static assets, 3D models, textures
 │   ├── src/
-│   │   ├── cinematic/      # Real-time 3D Hulk Ground Smash Engine
-│   │   │   ├── HulkCinematic.tsx
-│   │   │   ├── CinematicScene.ts
-│   │   │   ├── ProceduralTitan.ts
-│   │   │   ├── GroundSystem.ts
-│   │   │   ├── DebrisSystem.ts
-│   │   │   ├── ParticleSystem.ts
-│   │   │   ├── CameraRig.ts
-│   │   │   └── AudioSynthesizer.ts
-│   │   ├── components/     # Navbar, Hero, About, Skills, Projects, Education, Contact, Footer
-│   │   ├── admin/          # Admin Portal & CMS Dashboard
-│   │   ├── App.tsx
-│   │   └── main.tsx
-├── backend/                 # Express + TypeScript API
+│   │   ├── admin/             # 3D Admin CMS Portal
+│   │   ├── animations/        # GSAP & ScrollTrigger bindings
+│   │   ├── api/               # Reusable API Client with health check
+│   │   ├── assets/            # Component images and icons
+│   │   ├── components/        # Portfolio UI sections and components
+│   │   ├── config/            # Frontend environment configuration
+│   │   ├── engine3d/          # Real-time 3D rendering engine
+│   │   ├── hooks/             # Custom React hooks (useApi, etc.)
+│   │   ├── layouts/           # Page layouts
+│   │   ├── pages/             # Route pages
+│   │   ├── router/            # App routes and deep linking
+│   │   ├── styles/            # Design tokens and theme constants
+│   │   ├── three/             # Three.js & R3F bridge
+│   │   └── utils/             # Helper formatters and utilities
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+│
+├── backend/                   # Express + TypeScript REST API
 │   ├── src/
-│   │   └── index.ts        # Endpoints for profile, skills, projects, education, messages
-├── database/
-│   └── schema.sql          # Supabase PostgreSQL tables & RLS policies
-└── package.json
+│   │   ├── app.ts             # Express application setup
+│   │   ├── server.ts          # Server entry point with graceful shutdown
+│   │   ├── config/            # Server configuration
+│   │   ├── controllers/       # Route request handlers
+│   │   ├── middleware/        # Request logger, error and 404 handlers
+│   │   ├── routes/            # API route definitions
+│   │   └── services/          # Business logic layer
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── supabase/                  # Database migrations, seed data, and RLS policies
+│   ├── migrations/
+│   ├── seed/
+│   ├── policies/
+│   └── config/
+│
+├── docs/                      # Technical documentation
+│   ├── architecture/
+│   ├── api/
+│   ├── database/
+│   ├── deployment/
+│   ├── security/
+│   └── project-plan/
+│
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
 ```
 
 ---
 
-## 💻 Running Locally
+## 🚀 Getting Started
 
-### 1. Run Frontend
+### Prerequisites
+- Node.js (v18.0.0 or higher recommended)
+- npm (v9.0.0 or higher)
+
+### Installation
+Clone the repository and install all workspace dependencies from the root directory:
 ```bash
+npm install
+```
+
+---
+
+## 💻 Development Commands
+
+### Running Frontend Independently
+```bash
+# Starts Vite dev server at http://localhost:3000
+npm run dev --workspace=frontend
+
+# Or navigate directly:
 cd frontend
-npm install
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to experience the real-time 3D cinematic intro and portfolio.
 
-### 2. Run Backend
+### Running Backend Independently
 ```bash
+# Starts Express server with hot-reload at http://localhost:5000
+npm run dev --workspace=backend
+
+# Or navigate directly:
 cd backend
-npm install
 npm run dev
 ```
-Server runs on [http://localhost:5000](http://localhost:5000).
+
+### Running Both Concurrently
+```bash
+npm run dev:all
+```
 
 ---
 
-## 🔐 Admin Portal Access
+## 🔍 Health Check & Validation
+Once the backend is started, visit:
+```text
+http://localhost:5000/api/health
+```
+Response:
+```json
+{
+  "status": "ok",
+  "service": "Naga Seshu Kumar Portfolio API",
+  "environment": "development",
+  "timestamp": "2026-11-28T21:40:00.000Z",
+  "uptime": 12.34
+}
+```
 
-Click **Admin** in the navigation bar or access `/admin`.
-- **Default Passcode**: `2029` (your graduation year) or `seshukumar`
+---
+
+## 🔒 Git & Branching Strategy
+- `main` or `master`: Production-ready code deployed to Vercel/Render.
+- `feat/*`: Feature branches for new stages or 3D chapters.
+- `fix/*`: Bugfixes.
+- **Commit Conventions:** Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`).

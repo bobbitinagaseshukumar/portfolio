@@ -1,0 +1,138 @@
+/**
+ * Centralized API Client:
+ * Handles HTTP requests with typed responses, custom headers, timeout handling,
+ * and robust error normalization.
+ */
+
+export interface ApiResponse<T> {
+  data: T | null;
+  error: string | null;
+  status: number;
+}
+
+export interface HealthResponse {
+  status: string;
+  timestamp: string;
+  service: string;
+  environment?: string;
+  uptime?: number;
+}
+
+export class ApiError extends Error {
+  public status: number;
+  public details?: any;
+
+  constructor(message: string, status: number = 500, details?: any) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.details = details;
+  }
+}
+
+class ApiClient {
+  private baseURL: string;
+  private defaultTimeout: number;
+
+  constructor() {
+    this.baseURL =
+      (import.meta as any).env?.VITE_API_BASE_URL ||
+      (typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/api` : '/api');
+    this.defaultTimeout = 10000;
+  }
+
+  public setBaseURL(url: string) {
+    this.baseURL = url;
+  }
+
+  public getBaseURL(): string {
+    return this.baseURL;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit & { timeout?: number } = {}
+  ): Promise<T> {
+    const { timeout = this.defaultTimeout, ...customOptions } = options;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    // Support either full URL or relative to baseURL
+    const url = endpoint.startsWith('http') ? endpoint : `${this.baseURL}${cleanEndpoint}`;
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(customOptions.headers as Record<string, string>),
+    };
+
+    try {
+      const response = await fetch(url, {
+        ...customOptions,
+        headers,
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        let errorMessage = `HTTP ${response.status} ${response.statusText}`;
+        let details = null;
+        try {
+          const errorJson = await response.json();
+          errorMessage = errorJson.message || errorJson.error || errorMessage;
+          details = errorJson;
+        } catch {
+          // Response body was not JSON
+        }
+        throw new ApiError(errorMessage, response.status, details);
+      }
+
+      return (await response.json()) as T;
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        throw new ApiError(`Request timeout after ${timeout}ms: ${url}`, 408);
+      }
+      if (err instanceof ApiError) {
+        throw err;
+      }
+      throw new ApiError(err.message || 'Network request failed', 0, err);
+    }
+  }
+
+  public async get<T>(endpoint: string, options?: RequestInit & { timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, { method: 'GET', ...options });
+  }
+
+  public async post<T>(endpoint: string, body?: any, options?: RequestInit & { timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+      ...options,
+    });
+  }
+
+  public async put<T>(endpoint: string, body?: any, options?: RequestInit & { timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'PUT',
+      body: body ? JSON.stringify(body) : undefined,
+      ...options,
+    });
+  }
+
+  public async delete<T>(endpoint: string, options?: RequestInit & { timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, { method: 'DELETE', ...options });
+  }
+
+  /**
+   * Health Check: calls GET /health or /api/health
+   */
+  public async checkHealth(): Promise<HealthResponse> {
+    return this.get<HealthResponse>('/health');
+  }
+}
+
+export const apiClient = new ApiClient();
+export default apiClient;

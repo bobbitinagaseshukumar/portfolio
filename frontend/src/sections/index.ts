@@ -1,0 +1,12 @@
+export { HeroSection } from '../components/HeroSection';
+export { AboutSection } from '../components/AboutSection';
+export { SkillsSection } from '../components/SkillsSection';
+export { ProjectsSection } from '../components/ProjectsSection';
+export { EducationSection } from '../components/EducationSection';
+export { LearningJourneySection } from '../components/LearningJourneySection';
+export { AchievementsSection } from '../components/AchievementsSection';
+export { CertificationsSection } from '../components/CertificationsSection';
+export { ResumeSection } from '../components/ResumeSection';
+export { ContactSection } from '../components/ContactSection';
+export { Footer } from '../components/Footer';
+export { Navbar } from '../components/Navbar';

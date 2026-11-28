@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "Seshu Kumar Portfolio Backend API",
   "private": true,
-  "main": "dist/index.js",
+  "main": "dist/server.js",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "tsx watch src/index.ts"
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
