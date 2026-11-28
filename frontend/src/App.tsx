@@ -29,6 +29,7 @@ import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
 import { AdminSectionFoundationPage } from './admin/pages/AdminSectionFoundationPage';
 import { AdminProfilePage } from './admin/pages/AdminProfilePage';
 import { AdminEducationPage } from './admin/pages/AdminEducationPage';
+import { AdminSkillsPage } from './admin/pages/AdminSkillsPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 
@@ -181,23 +182,7 @@ export function App() {
             {/* Portfolio Content Management */}
             <Route path="profile" element={<AdminProfilePage />} />
             <Route path="education" element={<AdminEducationPage />} />
-            <Route
-              path="skills"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="skills"
-                  title="Technical Skills Matrix"
-                  description="Languages, frameworks, WebGL, algorithms, and technical proficiencies."
-                  endpoint="/v1/skills"
-                  searchKey="name"
-                  columns={[
-                    { key: 'name', header: 'Skill Name', sortable: true },
-                    { key: 'category', header: 'Category', sortable: true },
-                    { key: 'level', header: 'Proficiency Level' },
-                  ]}
-                />
-              }
-            />
+            <Route path="skills" element={<AdminSkillsPage />} />
             <Route
               path="projects"
               element={

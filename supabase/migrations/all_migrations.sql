@@ -1047,3 +1047,63 @@ CREATE POLICY "Admin full access education_achievements" ON public.education_ach
 DROP POLICY IF EXISTS "Admin full access education_documents" ON public.education_documents;
 CREATE POLICY "Admin full access education_documents" ON public.education_documents 
   FOR ALL TO authenticated USING (true);
+
+
+-- ==============================================================================
+-- 15. SKILLS ENHANCEMENTS, CATEGORIES, PROFICIENCY & PROJECT RELATIONS
+-- Migration: 20261128000015_skills_enhancements.sql
+-- ==============================================================================
+ALTER TABLE public.skill_categories
+  ADD COLUMN IF NOT EXISTS icon_key VARCHAR(50) DEFAULT 'code',
+  ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT true;
+
+ALTER TABLE public.skills
+  ADD COLUMN IF NOT EXISTS experience_duration VARCHAR(100),
+  ADD COLUMN IF NOT EXISTS show_proficiency BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT true,
+  ADD COLUMN IF NOT EXISTS is_draft BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS is_archived BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS icon_url TEXT;
+
+CREATE INDEX IF NOT EXISTS idx_skills_is_visible ON public.skills(is_visible);
+CREATE INDEX IF NOT EXISTS idx_skills_is_draft ON public.skills(is_draft);
+CREATE INDEX IF NOT EXISTS idx_skills_is_archived ON public.skills(is_archived);
+CREATE INDEX IF NOT EXISTS idx_skill_categories_is_visible ON public.skill_categories(is_visible);
+
+ALTER TABLE public.skill_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skill_proficiency ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skill_related_projects ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public skills read" ON public.skills;
+DROP POLICY IF EXISTS "Public skill categories read" ON public.skill_categories;
+DROP POLICY IF EXISTS "Public skill related projects read" ON public.skill_related_projects;
+
+CREATE POLICY "Public skills read" ON public.skills
+  FOR SELECT USING (is_published = true AND is_visible = true AND is_archived = false);
+
+CREATE POLICY "Public skill categories read" ON public.skill_categories
+  FOR SELECT USING (is_visible = true);
+
+CREATE POLICY "Public skill related projects read" ON public.skill_related_projects
+  FOR SELECT USING (
+    EXISTS (
+      SELECT 1 FROM public.skills s 
+      WHERE s.id = skill_related_projects.skill_id 
+        AND s.is_published = true 
+        AND s.is_visible = true 
+        AND s.is_archived = false
+    )
+  );
+
+DROP POLICY IF EXISTS "Admin full access skills" ON public.skills;
+CREATE POLICY "Admin full access skills" ON public.skills
+  FOR ALL TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "Admin full access skill_categories" ON public.skill_categories;
+CREATE POLICY "Admin full access skill_categories" ON public.skill_categories
+  FOR ALL TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "Admin full access skill_related_projects" ON public.skill_related_projects;
+CREATE POLICY "Admin full access skill_related_projects" ON public.skill_related_projects
+  FOR ALL TO authenticated USING (true);
