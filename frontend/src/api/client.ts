@@ -61,9 +61,15 @@ class ApiClient {
     // Support either full URL or relative to baseURL
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseURL}${cleanEndpoint}`;
 
+    const token =
+      typeof window !== 'undefined'
+        ? sessionStorage.getItem('portfolio_admin_token') || localStorage.getItem('portfolio_admin_token')
+        : null;
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(customOptions.headers as Record<string, string>),
     };
 
