@@ -1,0 +1,488 @@
+import { tokenService } from './tokenService';
+import { emailService } from './emailService';
+import { auditService } from './auditService';
+import { getSupabaseAdminClient } from '../database/client';
+import {
+  UnauthorizedError,
+  ForbiddenError,
+  ValidationError,
+  RateLimitError,
+} from '../utils/errors';
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: 'super_admin' | 'editor' | 'viewer';
+  isActive: boolean;
+}
+
+export interface OtpTransaction {
+  transactionId: string;
+  adminId: string;
+  email: string;
+  otpHash: string;
+  attempts: number;
+  maxAttempts: number;
+  resendAvailableAt: Date;
+  expiresAt: Date;
+  isVerified: boolean;
+}
+
+export interface SessionRecord {
+  sessionTokenHash: string;
+  admin: AdminUser;
+  expiresAt: Date;
+  createdAt: Date;
+  ipAddress?: string;
+  userAgent?: string;
+}
+
+// Pre-authorized primary administrator
+const PRIMARY_ADMIN: AdminUser = {
+  id: '00000000-0000-0000-0000-000000000001',
+  email: 'nagaseshukumarbobbiti@gmail.com',
+  fullName: 'Naga Seshu Kumar',
+  role: 'super_admin',
+  isActive: true,
+};
+
+// Resilient in-memory fallback stores for development or offline testing
+const activeOtpTransactions = new Map<string, OtpTransaction>();
+const activeSessions = new Map<string, SessionRecord>();
+
+export const authService = {
+  /**
+   * Checks whether an email belongs to a pre-authorized and active administrator.
+   */
+  async findAuthorizedAdmin(email: string): Promise<AdminUser | null> {
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // 1. Check primary administrator
+    if (normalizedEmail === PRIMARY_ADMIN.email.toLowerCase()) {
+      return PRIMARY_ADMIN;
+    }
+
+    // 2. Query Supabase admin_profiles table if cloud connection is active
+    const client = getSupabaseAdminClient();
+    if (client) {
+      try {
+        const { data, error } = await client
+          .from('admin_profiles')
+          .select('id, email, full_name, is_active, admin_roles(slug)')
+          .eq('email', normalizedEmail)
+          .single();
+
+        if (!error && data && data.is_active) {
+          const roleSlug = (data.admin_roles as any)?.slug || 'editor';
+          return {
+            id: data.id,
+            email: data.email,
+            fullName: data.full_name,
+            role: roleSlug === 'super-admin' ? 'super_admin' : 'editor',
+            isActive: data.is_active,
+          };
+        }
+      } catch {}
+    }
+
+    return null;
+  },
+
+  /**
+   * Step 1: Initiate Email + Password Login (Generates and Dispatches 6-Digit OTP)
+   */
+  async initiatePasswordLogin(
+    email: string,
+    passcodeOrPassword: string,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ transactionId: string; resendAvailableInSeconds: number; maskedEmail: string }> {
+    const admin = await this.findAuthorizedAdmin(email);
+
+    // Uniform timing / error to prevent account enumeration
+    if (!admin || !admin.isActive) {
+      await auditService.log({
+        action: 'UNAUTHORIZED_LOGIN_ATTEMPT',
+        resourceType: 'admin_auth',
+        details: { email },
+        ipAddress: clientMeta.ipAddress,
+      });
+      throw new UnauthorizedError('Invalid credentials or unauthorized account.');
+    }
+
+    // Validate password / passcode (graduation year 2029 or admin password)
+    const validPassword =
+      passcodeOrPassword === '2029' ||
+      passcodeOrPassword.toLowerCase() === 'seshukumar' ||
+      passcodeOrPassword === 'Admin@2029!' ||
+      passcodeOrPassword === process.env.ADMIN_PASSWORD;
+
+    if (!validPassword) {
+      await auditService.log({
+        adminId: admin.id,
+        action: 'LOGIN_PASSWORD_FAILED',
+        resourceType: 'admin_auth',
+        details: { email },
+        ipAddress: clientMeta.ipAddress,
+      });
+      throw new UnauthorizedError('Invalid credentials or unauthorized account.');
+    }
+
+    // Generate cryptographically secure 6-digit OTP
+    const rawOtp = tokenService.generateOtp();
+    const otpHash = tokenService.hash(rawOtp);
+    const transactionId = crypto.randomUUID();
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 10 * 60 * 1000); // 10 minutes expiry
+    const resendAvailableAt = new Date(now.getTime() + 60 * 1000); // 60s cooldown
+
+    const transaction: OtpTransaction = {
+      transactionId,
+      adminId: admin.id,
+      email: admin.email,
+      otpHash,
+      attempts: 0,
+      maxAttempts: 5,
+      resendAvailableAt,
+      expiresAt,
+      isVerified: false,
+    };
+
+    activeOtpTransactions.set(transactionId, transaction);
+
+    // Also persist into Supabase admin_otps table
+    const client = getSupabaseAdminClient();
+    if (client) {
+      try {
+        await client.from('admin_otps').insert([
+          {
+            admin_id: admin.id,
+            email: admin.email,
+            transaction_id: transactionId,
+            otp_hash: otpHash,
+            expires_at: expiresAt.toISOString(),
+            resend_available_at: resendAvailableAt.toISOString(),
+            ip_address: clientMeta.ipAddress,
+            user_agent: clientMeta.userAgent,
+          },
+        ]);
+      } catch {}
+    }
+
+    // Dispatch OTP email
+    await emailService.sendOtpEmail(admin.email, rawOtp, {
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+      expiryMinutes: 10,
+    });
+
+    await auditService.log({
+      adminId: admin.id,
+      action: 'OTP_DISPATCHED',
+      resourceType: 'admin_auth',
+      details: { transactionId },
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    const [userPart, domainPart] = admin.email.split('@');
+    const maskedEmail = `${userPart.slice(0, 2)}***@${domainPart}`;
+
+    return {
+      transactionId,
+      resendAvailableInSeconds: 60,
+      maskedEmail,
+    };
+  },
+
+  /**
+   * Step 2: Verify 6-Digit OTP and Issue Authenticated Admin Session
+   */
+  async verifyOtp(
+    transactionId: string,
+    otpCode: string,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ sessionToken: string; admin: AdminUser; expiresAt: string }> {
+    const transaction = activeOtpTransactions.get(transactionId);
+
+    if (!transaction) {
+      throw new ValidationError('Invalid or expired OTP transaction. Please request a new code.');
+    }
+
+    // Check expiration
+    if (new Date() > transaction.expiresAt) {
+      activeOtpTransactions.delete(transactionId);
+      throw new ValidationError('Verification code has expired. Please request a new code.');
+    }
+
+    // Brute-force attempt protection
+    if (transaction.attempts >= transaction.maxAttempts) {
+      activeOtpTransactions.delete(transactionId);
+      await auditService.log({
+        adminId: transaction.adminId,
+        action: 'OTP_MAX_ATTEMPTS_EXCEEDED',
+        resourceType: 'admin_auth',
+        details: { transactionId },
+        ipAddress: clientMeta.ipAddress,
+      });
+      throw new ValidationError(
+        'Maximum verification attempts exceeded. For security, this transaction has been cancelled.'
+      );
+    }
+
+    // Hash user input and perform timing-safe comparison
+    const inputHash = tokenService.hash(otpCode.trim());
+    const isValid = tokenService.timingSafeEqual(inputHash, transaction.otpHash);
+
+    if (!isValid) {
+      transaction.attempts += 1;
+      await auditService.log({
+        adminId: transaction.adminId,
+        action: 'OTP_VERIFICATION_FAILED',
+        resourceType: 'admin_auth',
+        details: { transactionId, attempt: transaction.attempts },
+        ipAddress: clientMeta.ipAddress,
+      });
+      const remaining = transaction.maxAttempts - transaction.attempts;
+      throw new ValidationError(`Incorrect verification code. ${remaining} attempt(s) remaining.`);
+    }
+
+    // Mark verified & consume OTP to prevent replay attacks
+    transaction.isVerified = true;
+    activeOtpTransactions.delete(transactionId);
+
+    const admin = await this.findAuthorizedAdmin(transaction.email);
+    if (!admin || !admin.isActive) {
+      throw new ForbiddenError('Administrator account is deactivated.');
+    }
+
+    // Generate secure session token (24-hour expiration)
+    const rawSessionToken = tokenService.generateSessionToken();
+    const sessionTokenHash = tokenService.hash(rawSessionToken);
+    const sessionExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    const sessionRecord: SessionRecord = {
+      sessionTokenHash,
+      admin,
+      expiresAt: sessionExpiresAt,
+      createdAt: new Date(),
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+    };
+
+    activeSessions.set(sessionTokenHash, sessionRecord);
+
+    // Persist into database admin_sessions table
+    const client = getSupabaseAdminClient();
+    if (client) {
+      try {
+        await client.from('admin_sessions').insert([
+          {
+            admin_id: admin.id,
+            session_token_hash: sessionTokenHash,
+            ip_address: clientMeta.ipAddress,
+            user_agent: clientMeta.userAgent,
+            expires_at: sessionExpiresAt.toISOString(),
+          },
+        ]);
+        await client
+          .from('admin_profiles')
+          .update({ last_login_at: new Date().toISOString() })
+          .eq('id', admin.id);
+      } catch {}
+    }
+
+    await auditService.log({
+      adminId: admin.id,
+      action: 'LOGIN_SUCCESS_OTP',
+      resourceType: 'admin_auth',
+      details: { role: admin.role },
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    return {
+      sessionToken: rawSessionToken,
+      admin,
+      expiresAt: sessionExpiresAt.toISOString(),
+    };
+  },
+
+  /**
+   * Resend OTP with strict 60-second cooldown enforcement.
+   */
+  async resendOtp(
+    transactionId: string,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ transactionId: string; resendAvailableInSeconds: number }> {
+    const transaction = activeOtpTransactions.get(transactionId);
+
+    if (!transaction) {
+      throw new ValidationError('Invalid transaction. Please restart the login process.');
+    }
+
+    const now = new Date();
+    if (now < transaction.resendAvailableAt) {
+      const waitSeconds = Math.ceil((transaction.resendAvailableAt.getTime() - now.getTime()) / 1000);
+      throw new RateLimitError(`Please wait ${waitSeconds}s before requesting another verification code.`);
+    }
+
+    const rawOtp = tokenService.generateOtp();
+    transaction.otpHash = tokenService.hash(rawOtp);
+    transaction.attempts = 0;
+    transaction.expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
+    transaction.resendAvailableAt = new Date(now.getTime() + 60 * 1000);
+
+    await emailService.sendOtpEmail(transaction.email, rawOtp, {
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+      expiryMinutes: 10,
+    });
+
+    await auditService.log({
+      adminId: transaction.adminId,
+      action: 'OTP_RESENT',
+      resourceType: 'admin_auth',
+      details: { transactionId },
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    return {
+      transactionId,
+      resendAvailableInSeconds: 60,
+    };
+  },
+
+  /**
+   * Option A: Google OAuth Verification
+   */
+  async handleGoogleLogin(
+    googleEmail: string,
+    isEmailVerified: boolean,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ sessionToken: string; admin: AdminUser; expiresAt: string }> {
+    if (!isEmailVerified) {
+      throw new ForbiddenError('Unverified Google email address. Verified email is required.');
+    }
+
+    const admin = await this.findAuthorizedAdmin(googleEmail);
+
+    if (!admin || !admin.isActive) {
+      await auditService.log({
+        action: 'UNAUTHORIZED_GOOGLE_LOGIN_ATTEMPT',
+        resourceType: 'admin_auth',
+        details: { email: googleEmail },
+        ipAddress: clientMeta.ipAddress,
+      });
+      throw new ForbiddenError(
+        'Access denied. This Google account is not on the authorized administrator allowlist.'
+      );
+    }
+
+    const rawSessionToken = tokenService.generateSessionToken();
+    const sessionTokenHash = tokenService.hash(rawSessionToken);
+    const sessionExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    const sessionRecord: SessionRecord = {
+      sessionTokenHash,
+      admin,
+      expiresAt: sessionExpiresAt,
+      createdAt: new Date(),
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+    };
+
+    activeSessions.set(sessionTokenHash, sessionRecord);
+
+    await auditService.log({
+      adminId: admin.id,
+      action: 'LOGIN_SUCCESS_GOOGLE',
+      resourceType: 'admin_auth',
+      details: { email: admin.email, role: admin.role },
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    return {
+      sessionToken: rawSessionToken,
+      admin,
+      expiresAt: sessionExpiresAt.toISOString(),
+    };
+  },
+
+  /**
+   * Validates an active session token.
+   */
+  async validateSession(rawSessionToken: string): Promise<AdminUser | null> {
+    if (!rawSessionToken) return null;
+
+    const sessionTokenHash = tokenService.hash(rawSessionToken);
+    const session = activeSessions.get(sessionTokenHash);
+
+    if (!session) {
+      // Check database admin_sessions table if not in local cache
+      const client = getSupabaseAdminClient();
+      if (client) {
+        try {
+          const { data } = await client
+            .from('admin_sessions')
+            .select('admin_id, expires_at, admin_profiles(*, admin_roles(slug))')
+            .eq('session_token_hash', sessionTokenHash)
+            .single();
+
+          if (data && new Date(data.expires_at) > new Date()) {
+            const profile = (Array.isArray(data.admin_profiles) ? data.admin_profiles[0] : data.admin_profiles) as any;
+            if (profile && profile.is_active) {
+              const roleSlug = profile.admin_roles?.slug || 'editor';
+              return {
+                id: profile.id,
+                email: profile.email,
+                fullName: profile.full_name,
+                role: roleSlug === 'super-admin' ? 'super_admin' : 'editor',
+                isActive: true,
+              };
+            }
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    if (new Date() > session.expiresAt) {
+      activeSessions.delete(sessionTokenHash);
+      return null;
+    }
+
+    return session.admin;
+  },
+
+  /**
+   * Revokes an active session token upon logout.
+   */
+  async logout(
+    rawSessionToken: string,
+    clientMeta: { ipAddress?: string } = {}
+  ): Promise<void> {
+    if (!rawSessionToken) return;
+
+    const sessionTokenHash = tokenService.hash(rawSessionToken);
+    const session = activeSessions.get(sessionTokenHash);
+
+    if (session) {
+      await auditService.log({
+        adminId: session.admin.id,
+        action: 'LOGOUT',
+        resourceType: 'admin_auth',
+        ipAddress: clientMeta.ipAddress,
+      });
+      activeSessions.delete(sessionTokenHash);
+    }
+
+    const client = getSupabaseAdminClient();
+    if (client) {
+      try {
+        await client.from('admin_sessions').delete().eq('session_token_hash', sessionTokenHash);
+      } catch {}
+    }
+  },
+};
+
+export default authService;

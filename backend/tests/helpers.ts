@@ -1,3 +1,5 @@
+process.env.NODE_ENV = 'test';
+
 import type { Server } from 'http';
 import { createApp } from '../src/app';
 

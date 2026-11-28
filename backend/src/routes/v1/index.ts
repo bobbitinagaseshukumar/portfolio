@@ -12,6 +12,7 @@ import resumeRoutes from './resumeRoutes';
 import documentsRoutes from './documentsRoutes';
 import socialLinksRoutes from './socialLinksRoutes';
 import contactRoutes from './contactRoutes';
+import authRoutes from './authRoutes';
 import adminRoutes from './adminRoutes';
 import publishingRoutes from './publishingRoutes';
 import settingsRoutes from './settingsRoutes';
@@ -19,6 +20,7 @@ import settingsRoutes from './settingsRoutes';
 const router = Router();
 
 // Mount all v1 sub-resources
+router.use('/auth', authRoutes);
 router.use('/', healthRoutes);
 router.use('/', profileRoutes);
 router.use('/', educationRoutes);
