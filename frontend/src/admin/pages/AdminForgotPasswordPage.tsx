@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Mail, ArrowLeft, Send, CheckCircle2, AlertCircle, Shield } from 'lucide-react';
+import { KeyRound, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const AdminForgotPasswordPage: React.FC = () => {
   const { forgotPassword } = useAuth();
@@ -24,7 +24,9 @@ export const AdminForgotPasswordPage: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await forgotPassword(trimmed);
-      setSuccessMessage(res.message);
+      setSuccessMessage(
+        res.message || "If an account exists for that email, you'll receive password reset instructions shortly."
+      );
       setIsSubmitted(true);
     } catch (err: any) {
       setErrorMessage(err.message || 'Unable to process password recovery request. Please try again.');
@@ -34,129 +36,125 @@ export const AdminForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#040706] text-zinc-100 flex items-center justify-center p-4 relative overflow-hidden selection:bg-emerald-500 selection:text-black">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
+    <div className="min-h-screen bg-white text-[#111827] flex flex-col justify-center py-12 px-4 sm:px-6 selection:bg-[#315EFB] selection:text-white">
+      {/* Top Return Link */}
+      <div className="absolute top-6 left-6">
+        <Link
+          to="/admin/login"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-colors"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to sign in</span>
+        </Link>
       </div>
 
-      <div className="relative z-10 w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex p-3 rounded-2xl bg-zinc-900 border border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-500/5 mb-4">
-            <Shield size={32} />
+      <div className="max-w-md w-full mx-auto">
+        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-9 shadow-sm">
+          
+          {/* Top Visual */}
+          <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] flex items-center justify-center text-[#111827] mx-auto mb-4">
+            <KeyRound size={20} className="text-[#111827]" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            ADMIN PASSWORD RECOVERY
-          </h1>
-          <p className="mt-2 text-xs font-mono text-zinc-400">
-            Enter your registered administrator email to receive password recovery instructions.
-          </p>
-        </div>
 
-        {/* Card */}
-        <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800/80 p-8 shadow-2xl backdrop-blur-xl space-y-6">
+          {/* Heading & Description */}
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold text-[#111827] tracking-tight">
+              Reset your password
+            </h1>
+            <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
+              Enter your registered email address. We&apos;ll send you instructions to securely reset your password.
+            </p>
+          </div>
+
+          {/* Error Message */}
           {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-start gap-3 text-xs font-mono text-rose-300">
-              <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
+            <div className="mb-5 p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-xs text-[#991B1B] flex items-start gap-2.5">
+              <AlertCircle size={16} className="text-[#DC2626] shrink-0 mt-0.5" />
               <p className="flex-1 leading-snug">{errorMessage}</p>
             </div>
           )}
 
           {isSubmitted ? (
-            <div className="space-y-6 text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-emerald-950/60 border border-emerald-500/50 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
-                <CheckCircle2 size={30} />
+            <div className="space-y-5 text-center">
+              <div className="w-12 h-12 mx-auto rounded-full bg-[#F0FDF4] border border-[#86EFAC] flex items-center justify-center text-[#16A34A]">
+                <CheckCircle2 size={24} />
               </div>
-              <div className="space-y-2">
-                <h3 className="text-sm font-bold font-mono text-white">Instructions Dispatched</h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-mono">
+
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-[#111827]">Instructions sent</h3>
+                <p className="text-xs text-[#6B7280] leading-relaxed">
                   {successMessage ||
-                    'If an account exists for this email address, password recovery instructions have been sent.'}
+                    "If an account exists for that email, you'll receive password reset instructions shortly."}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 text-[11px] font-mono text-zinc-400 leading-relaxed text-left">
-                • Recovery links are single-use and expire in 15 minutes.<br />
-                • Remember to check your spam/junk folder if not received shortly.<br />
-                • For security, resetting a password terminates all existing sessions.
+              <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs text-[#6B7280] leading-relaxed text-left space-y-1">
+                <p>• Check your inbox and spam folder for the reset email.</p>
+                <p>• Recovery links are single-use and expire in 15 minutes.</p>
+                <p>• If you don&apos;t receive it, verify your email address and retry.</p>
               </div>
 
               <div className="pt-2">
                 <Link
                   to="/admin/login"
-                  className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold font-mono flex items-center justify-center gap-2 transition-colors"
+                  className="w-full h-11 rounded-xl bg-[#111827] hover:bg-[#252D3A] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <ArrowLeft size={14} />
-                  <span>Return to Sign In</span>
+                  <span>Return to sign in</span>
                 </Link>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium font-mono text-zinc-300">
-                  Registered Administrator Email
+              <div>
+                <label htmlFor="recovery-email" className="block text-xs font-medium text-[#374151] mb-1.5">
+                  Email address
                 </label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@seshukumar.dev"
-                    required
-                    autoComplete="email"
-                    autoFocus
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
-                  />
-                </div>
+                <input
+                  id="recovery-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] placeholder-[#9CA3AF] text-sm focus:outline-none focus:border-[#315EFB] focus:ring-2 focus:ring-[#315EFB]/15 transition-all"
+                />
               </div>
 
               <button
                 type="submit"
-                disabled={isLoading || !email}
-                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono tracking-wide flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                disabled={isLoading}
+                className="w-full h-11 rounded-xl bg-[#111827] hover:bg-[#252D3A] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs mt-2"
               >
                 {isLoading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                    <span>DISPATCHING RECOVERY LINK...</span>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Sending instructions...</span>
                   </>
                 ) : (
                   <>
-                    <span>SEND RECOVERY LINK</span>
-                    <Send size={14} />
+                    <span>Send reset instructions</span>
+                    <ArrowRight size={15} />
                   </>
                 )}
               </button>
-
-              <div className="pt-4 text-center border-t border-zinc-850">
-                <Link
-                  to="/admin/login"
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-500 hover:text-emerald-400 transition-colors"
-                >
-                  <ArrowLeft size={14} />
-                  <span>Back to Sign In</span>
-                </Link>
-              </div>
             </form>
           )}
-        </div>
 
-        {/* Security Notice */}
-        <p className="mt-6 text-center text-[11px] font-mono text-zinc-600">
-          Protected by End-to-End Cryptographic Recovery Tokens • Zero Passwords Stored in Plaintext
-        </p>
+          {/* Bottom Link */}
+          {!isSubmitted && (
+            <div className="mt-6 pt-5 border-t border-[#F1F5F9] text-center">
+              <Link
+                to="/admin/login"
+                className="text-xs font-medium text-[#315EFB] hover:text-[#111827] transition-colors"
+              >
+                Back to sign in
+              </Link>
+            </div>
+          )}
+
+        </div>
       </div>
     </div>
   );

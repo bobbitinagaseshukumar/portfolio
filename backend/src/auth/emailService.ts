@@ -31,50 +31,98 @@ export const emailService = {
    * Generates high-conversion responsive HTML template for admin OTP verification.
    */
   getOtpHtml(toEmail: string, otpCode: string, expiry: number, ip: string, timestamp: string, authMethod: string = 'Password Login'): string {
+    const isGoogle = authMethod.toLowerCase().includes('google');
     return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Admin Verification Code</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Portfolio Admin Verification Code</title>
 </head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #030605; color: #e4e4e7; margin: 0; padding: 40px 20px;">
-  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-    <div style="text-align: center; margin-bottom: 28px;">
-      <h1 style="color: #10b981; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; margin: 0; text-transform: uppercase;">
-        SESHU ADMIN PORTAL
-      </h1>
-      <p style="color: #71717a; font-size: 12px; margin-top: 6px; font-family: monospace;">
-        SECURE IDENTITY VERIFICATION (${authMethod.toUpperCase()})
-      </p>
-    </div>
+<body style="margin: 0; padding: 32px 16px; background-color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+          
+          <!-- Brand Header -->
+          <tr>
+            <td style="padding: 32px 36px 20px 36px; border-bottom: 1px solid #F1F5F9;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; background-color: #111827; color: #FFFFFF; font-weight: 700; font-size: 13px; border-radius: 8px; vertical-align: middle; margin-right: 10px;">NS</span>
+                    <span style="font-size: 14px; font-weight: 700; color: #111827; letter-spacing: 0.3px; vertical-align: middle;">Naga Seshu Kumar</span>
+                    <span style="font-size: 12px; color: #6B7280; vertical-align: middle; margin-left: 6px;">· Admin Portal</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-    <p style="font-size: 14px; line-height: 1.6; color: #d4d4d8;">
-      An administrator sign-in request was initiated via <strong>${authMethod}</strong> for <strong>${toEmail}</strong>.
-      Use the one-time verification code below to authenticate your session:
-    </p>
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 36px 36px 24px 36px;">
+              <h1 style="margin: 0 0 12px 0; font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.3px;">
+                Verify your email address
+              </h1>
+              <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #4B5563;">
+                ${isGoogle ? 'An additional verification step is required to complete your Google sign-in.' : 'Use the verification code below to securely access your portfolio admin dashboard.'}
+              </p>
 
-    <div style="text-align: center; margin: 32px 0;">
-      <div style="display: inline-block; background-color: #041f14; border: 1px solid rgba(16,185,129,0.4); border-radius: 12px; padding: 16px 36px; letter-spacing: 8px; font-size: 32px; font-weight: 800; color: #34d399; font-family: 'Courier New', Courier, monospace;">
-        ${otpCode}
-      </div>
-      <p style="color: #a1a1aa; font-size: 12px; margin-top: 12px; font-family: monospace;">
-        Valid for ${expiry} minutes • Single-use only • Mandatory 2FA
-      </p>
-    </div>
+              <!-- OTP Code Display Card -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 12px; padding: 24px; text-align: center; margin: 28px 0;">
+                <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #6B7280; margin-bottom: 8px;">
+                  One-Time Passcode
+                </div>
+                <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 36px; font-weight: 700; letter-spacing: 10px; color: #111827; padding-left: 10px;">
+                  ${otpCode}
+                </div>
+                <div style="font-size: 13px; color: #6B7280; margin-top: 10px;">
+                  Expires in ${expiry} minutes · Single-use code
+                </div>
+              </div>
 
-    <div style="background-color: #121815; border-left: 3px solid #10b981; padding: 12px 16px; border-radius: 6px; margin-bottom: 24px;">
-      <p style="margin: 0; font-size: 11px; color: #a1a1aa; font-family: monospace;">
-        <strong>Method:</strong> ${authMethod}<br>
-        <strong>Request IP:</strong> ${ip}<br>
-        <strong>Time:</strong> ${timestamp}
-      </p>
-    </div>
+              <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #4B5563;">
+                Enter this code on the verification screen to complete your sign-in.
+              </p>
 
-    <p style="font-size: 12px; color: #71717a; line-height: 1.5; margin: 0; border-top: 1px solid #1f2923; padding-top: 20px;">
-      If you did not initiate this request, someone may be attempting to access your portal. Your account remains protected because physical email access is required.
-    </p>
-  </div>
+              <!-- Request Metadata Strip -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 8px; padding: 12px 16px; margin: 24px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Recipient:</strong> ${toEmail}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Method:</strong> ${authMethod}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Request IP:</strong> ${ip}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 20px;">
+                If you did not attempt to sign in, you can safely ignore this email. Never share this code with anyone.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 20px 36px 28px 36px; background-color: #FAFAFA; border-top: 1px solid #F1F5F9; text-align: center;">
+              <p style="margin: 0; font-size: 12px; color: #9CA3AF; line-height: 1.5;">
+                Protected by multi-factor administrative authentication.<br>
+                © ${new Date().getFullYear()} Naga Seshu Kumar. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
     `;
@@ -86,47 +134,95 @@ export const emailService = {
   getPasswordResetHtml(toEmail: string, resetUrl: string, expiryMinutes: number, ip: string, timestamp: string): string {
     return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Reset Your Admin Password</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Your Portfolio Admin Password</title>
 </head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #030605; color: #e4e4e7; margin: 0; padding: 40px 20px;">
-  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-    <div style="text-align: center; margin-bottom: 28px;">
-      <h1 style="color: #10b981; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; margin: 0; text-transform: uppercase;">
-        SESHU ADMIN PORTAL
-      </h1>
-      <p style="color: #71717a; font-size: 12px; margin-top: 6px; font-family: monospace;">
-        PASSWORD RECOVERY REQUEST
-      </p>
-    </div>
+<body style="margin: 0; padding: 32px 16px; background-color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+          
+          <!-- Brand Header -->
+          <tr>
+            <td style="padding: 32px 36px 20px 36px; border-bottom: 1px solid #F1F5F9;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; background-color: #111827; color: #FFFFFF; font-weight: 700; font-size: 13px; border-radius: 8px; vertical-align: middle; margin-right: 10px;">NS</span>
+                    <span style="font-size: 14px; font-weight: 700; color: #111827; letter-spacing: 0.3px; vertical-align: middle;">Naga Seshu Kumar</span>
+                    <span style="font-size: 12px; color: #6B7280; vertical-align: middle; margin-left: 6px;">· Admin Portal</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-    <p style="font-size: 14px; line-height: 1.6; color: #d4d4d8;">
-      A password recovery request was initiated for your administrator account (<strong>${toEmail}</strong>).
-      Click the secure link below to configure a new administrator password:
-    </p>
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 36px 36px 24px 36px;">
+              <h1 style="margin: 0 0 12px 0; font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.3px;">
+                Password reset requested
+              </h1>
+              <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #4B5563;">
+                We received a request to reset your password for your portfolio admin account (<strong>${toEmail}</strong>).
+              </p>
 
-    <div style="text-align: center; margin: 32px 0;">
-      <a href="${resetUrl}" style="display: inline-block; background-color: #10b981; color: #000000; font-weight: 800; font-size: 14px; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-family: monospace; letter-spacing: 0.5px;">
-        RESET ADMINISTRATOR PASSWORD →
-      </a>
-      <p style="color: #a1a1aa; font-size: 12px; margin-top: 14px; font-family: monospace;">
-        Link expires in ${expiryMinutes} minutes • Single-use link
-      </p>
-    </div>
+              <!-- CTA Button -->
+              <div style="text-align: center; margin: 32px 0;">
+                <a href="${resetUrl}" style="display: inline-block; background-color: #111827; color: #FFFFFF; font-weight: 600; font-size: 14px; padding: 14px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);">
+                  Reset password
+                </a>
+                <p style="color: #6B7280; font-size: 13px; margin: 12px 0 0 0;">
+                  This link expires in ${expiryMinutes} minutes · Single-use link
+                </p>
+              </div>
 
-    <div style="background-color: #121815; border-left: 3px solid #10b981; padding: 12px 16px; border-radius: 6px; margin-bottom: 24px;">
-      <p style="margin: 0; font-size: 11px; color: #a1a1aa; font-family: monospace;">
-        <strong>Request IP:</strong> ${ip}<br>
-        <strong>Time:</strong> ${timestamp}
-      </p>
-    </div>
+              <!-- Fallback Link -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 8px; padding: 14px; margin: 24px 0;">
+                <p style="margin: 0 0 6px 0; font-size: 12px; font-weight: 600; color: #374151;">
+                  Button not working? Copy and paste this URL into your browser:
+                </p>
+                <p style="margin: 0; font-size: 11px; word-break: break-all; color: #315EFB;">
+                  ${resetUrl}
+                </p>
+              </div>
 
-    <p style="font-size: 12px; color: #71717a; line-height: 1.5; margin: 0; border-top: 1px solid #1f2923; padding-top: 20px;">
-      If you did not request this password reset, please ignore this email. Your existing password remains completely secure and unchanged.
-    </p>
-  </div>
+              <!-- Request Metadata Strip -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 8px; padding: 12px 16px; margin: 24px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Request IP:</strong> ${ip}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Time:</strong> ${timestamp}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 20px;">
+                If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 20px 36px 28px 36px; background-color: #FAFAFA; border-top: 1px solid #F1F5F9; text-align: center;">
+              <p style="margin: 0; font-size: 12px; color: #9CA3AF; line-height: 1.5;">
+                Protected by administrative security controls.<br>
+                © ${new Date().getFullYear()} Naga Seshu Kumar. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
     `;
@@ -138,39 +234,78 @@ export const emailService = {
   getPasswordChangedHtml(toEmail: string, ip: string, timestamp: string): string {
     return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Security Alert: Admin Password Updated</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Portfolio Admin Password Has Been Updated</title>
 </head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #030605; color: #e4e4e7; margin: 0; padding: 40px 20px;">
-  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-    <div style="text-align: center; margin-bottom: 28px;">
-      <h1 style="color: #10b981; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; margin: 0; text-transform: uppercase;">
-        SESHU ADMIN PORTAL
-      </h1>
-      <p style="color: #34d399; font-size: 12px; margin-top: 6px; font-family: monospace;">
-        SECURITY ALERT: PASSWORD UPDATED
-      </p>
-    </div>
+<body style="margin: 0; padding: 32px 16px; background-color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+          
+          <!-- Brand Header -->
+          <tr>
+            <td style="padding: 32px 36px 20px 36px; border-bottom: 1px solid #F1F5F9;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="display: inline-block; width: 32px; height: 32px; line-height: 32px; text-align: center; background-color: #111827; color: #FFFFFF; font-weight: 700; font-size: 13px; border-radius: 8px; vertical-align: middle; margin-right: 10px;">NS</span>
+                    <span style="font-size: 14px; font-weight: 700; color: #111827; letter-spacing: 0.3px; vertical-align: middle;">Naga Seshu Kumar</span>
+                    <span style="font-size: 12px; color: #6B7280; vertical-align: middle; margin-left: 6px;">· Admin Portal</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-    <p style="font-size: 14px; line-height: 1.6; color: #d4d4d8;">
-      The administrator password for <strong>${toEmail}</strong> was recently changed.
-      All prior active sessions have been terminated for security.
-    </p>
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 36px 36px 24px 36px;">
+              <h1 style="margin: 0 0 12px 0; font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.3px;">
+                Password updated successfully
+              </h1>
+              <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #4B5563;">
+                The administrator password for your account (<strong>${toEmail}</strong>) has been updated. All previous sessions have been safely invalidated.
+              </p>
 
-    <div style="background-color: #121815; border-left: 3px solid #10b981; padding: 12px 16px; border-radius: 6px; margin: 24px 0;">
-      <p style="margin: 0; font-size: 11px; color: #a1a1aa; font-family: monospace;">
-        <strong>Action:</strong> Password Reset<br>
-        <strong>Request IP:</strong> ${ip}<br>
-        <strong>Time:</strong> ${timestamp}
-      </p>
-    </div>
+              <!-- Request Metadata Strip -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 8px; padding: 12px 16px; margin: 24px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size: 12px; color: #6B7280; line-height: 1.5;">
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Account:</strong> ${toEmail}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Request IP:</strong> ${ip}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 2px 0;"><strong>Time:</strong> ${timestamp}</td>
+                  </tr>
+                </table>
+              </div>
 
-    <p style="font-size: 12px; color: #71717a; line-height: 1.5; margin: 0; border-top: 1px solid #1f2923; padding-top: 20px;">
-      If you did not make this change, please contact your security administrator immediately to lock down account access.
-    </p>
-  </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 20px;">
+                If you did not perform this update, please reset your password immediately to secure your administrator access.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 20px 36px 28px 36px; background-color: #FAFAFA; border-top: 1px solid #F1F5F9; text-align: center;">
+              <p style="margin: 0; font-size: 12px; color: #9CA3AF; line-height: 1.5;">
+                Protected by administrative security controls.<br>
+                © ${new Date().getFullYear()} Naga Seshu Kumar. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
     `;
@@ -324,8 +459,12 @@ export const emailService = {
     const ip = metadata.ipAddress || 'Unknown IP';
     const timestamp = new Date().toUTCString();
 
-    const subject = `[Security Alert] Your Admin Verification Code: ${otpCode}`;
-    const htmlContent = this.getOtpHtml(toEmail, otpCode, expiry, ip, timestamp, (metadata as any).authMethod || 'Password Login');
+    const authMethod = (metadata as any).authMethod || 'Password Login';
+    const isGoogle = authMethod.toLowerCase().includes('google');
+    const subject = isGoogle
+      ? 'Verify Your Portfolio Admin Sign-In'
+      : 'Your Portfolio Admin Verification Code';
+    const htmlContent = this.getOtpHtml(toEmail, otpCode, expiry, ip, timestamp, authMethod);
 
     console.log(`[Admin Security Event] 6-digit OTP code dispatched for ${toEmail}: ${otpCode}`);
 
@@ -388,7 +527,7 @@ export const emailService = {
     const ip = metadata.ipAddress || 'Unknown IP';
     const timestamp = new Date().toUTCString();
 
-    const subject = `[Action Required] Reset Your Admin Password`;
+    const subject = 'Reset Your Portfolio Admin Password';
     const htmlContent = this.getPasswordResetHtml(toEmail, resetUrl, expiry, ip, timestamp);
 
     console.log(`[Admin Security Event] Password reset link dispatched for ${toEmail}: ${resetUrl}`);
@@ -442,7 +581,7 @@ export const emailService = {
     const ip = metadata.ipAddress || 'Unknown IP';
     const timestamp = new Date().toUTCString();
 
-    const subject = `[Security Alert] Your Admin Password Has Been Updated`;
+    const subject = 'Your Portfolio Admin Password Has Been Updated';
     const htmlContent = this.getPasswordChangedHtml(toEmail, ip, timestamp);
 
     const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);

@@ -1,12 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Shield, ArrowRight, Check, X } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, ArrowRight, Check, X } from 'lucide-react';
 
 export const AdminResetPasswordPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') || '';
-  const navigate = useNavigate();
   const { resetPassword } = useAuth();
 
   const [newPassword, setNewPassword] = useState('');
@@ -16,7 +15,6 @@ export const AdminResetPasswordPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
 
   // Password rules validation (Minimum 6 characters, uppercase, special character, match)
   const rules = useMemo(() => {
@@ -43,30 +41,29 @@ export const AdminResetPasswordPage: React.FC = () => {
       return;
     }
 
-    if (newPassword.length < 6) {
+    if (!rules.length) {
       setErrorMessage('Password must be at least 6 characters in length.');
       return;
     }
 
-    if (!/[A-Z]/.test(newPassword)) {
+    if (!rules.uppercase) {
       setErrorMessage('Password must contain at least one uppercase letter (A-Z).');
       return;
     }
 
-    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword)) {
+    if (!rules.special) {
       setErrorMessage('Password must contain at least one special character (!@#$%^&*...).');
       return;
     }
 
-    if (newPassword !== confirmPassword) {
+    if (!rules.matches) {
       setErrorMessage('Passwords do not match. Please verify and try again.');
       return;
     }
 
     setIsLoading(true);
     try {
-      const res = await resetPassword(token, newPassword, confirmPassword);
-      setSuccessMessage(res.message);
+      await resetPassword(token, newPassword, confirmPassword);
       setIsSuccess(true);
     } catch (err: any) {
       setErrorMessage(err.message || 'Unable to reset password. The link may have expired or already been used.');
@@ -76,198 +73,209 @@ export const AdminResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#040706] text-zinc-100 flex items-center justify-center p-4 relative overflow-hidden selection:bg-emerald-500 selection:text-black">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
+    <div className="min-h-screen bg-white text-[#111827] flex flex-col justify-center py-12 px-4 sm:px-6 selection:bg-[#315EFB] selection:text-white">
+      {/* Top Return Link */}
+      <div className="absolute top-6 left-6">
+        <Link
+          to="/admin/login"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-colors"
+        >
+          <span>← Back to sign in</span>
+        </Link>
       </div>
 
-      <div className="relative z-10 w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex p-3 rounded-2xl bg-zinc-900 border border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-500/5 mb-4">
-            <Shield size={32} />
+      <div className="max-w-md w-full mx-auto">
+        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-9 shadow-sm">
+          
+          {/* Top Visual */}
+          <div className="w-12 h-12 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] flex items-center justify-center text-[#111827] mx-auto mb-4">
+            <Lock size={20} className="text-[#111827]" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            CHOOSE NEW PASSWORD
-          </h1>
-          <p className="mt-2 text-xs font-mono text-zinc-400">
-            Secure Administrator Authentication & Access Management
-          </p>
-        </div>
 
-        {/* Card */}
-        <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800/80 p-8 shadow-2xl backdrop-blur-xl space-y-6">
-          {!token ? (
-            <div className="space-y-6 text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-rose-950/60 border border-rose-500/50 flex items-center justify-center text-rose-400">
-                <AlertCircle size={30} />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-sm font-bold font-mono text-white">Invalid or Missing Token</h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-mono">
-                  This password reset link is invalid or has expired. Please request a new recovery link.
-                </p>
-              </div>
-              <Link
-                to="/admin/forgot-password"
-                className="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <span>Request New Recovery Link</span>
-              </Link>
+          {/* Heading & Description */}
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold text-[#111827] tracking-tight">
+              Create a new password
+            </h1>
+            <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
+              Set a secure new password for your administrator account.
+            </p>
+          </div>
+
+          {/* Error Message */}
+          {errorMessage && (
+            <div className="mb-5 p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-xs text-[#991B1B] flex items-start gap-2.5">
+              <AlertCircle size={16} className="text-[#DC2626] shrink-0 mt-0.5" />
+              <p className="flex-1 leading-snug">{errorMessage}</p>
             </div>
-          ) : isSuccess ? (
-            <div className="space-y-6 text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-emerald-950/60 border border-emerald-500/50 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
-                <CheckCircle2 size={30} />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-sm font-bold font-mono text-white">Password Updated Successfully</h3>
-                <p className="text-xs text-zinc-400 leading-relaxed font-mono">
-                  {successMessage || 'Your administrator password has been updated. All prior sessions have been invalidated.'}
-                </p>
+          )}
+
+          {isSuccess ? (
+            <div className="space-y-5 text-center">
+              <div className="w-12 h-12 mx-auto rounded-full bg-[#F0FDF4] border border-[#86EFAC] flex items-center justify-center text-[#16A34A]">
+                <CheckCircle2 size={24} />
               </div>
 
-              <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 text-[11px] font-mono text-zinc-400 leading-relaxed text-left">
-                • You can now sign in using your new credentials.<br />
-                • Remember that password login will still require 2FA email OTP verification.
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-[#111827]">Password updated</h3>
+                <p className="text-xs text-[#6B7280] leading-relaxed">
+                  Your password has been updated successfully. You can now sign in with your new credentials.
+                </p>
               </div>
 
               <div className="pt-2">
-                <button
-                  onClick={() => navigate('/admin/login')}
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                <Link
+                  to="/admin/login"
+                  className="w-full h-11 rounded-xl bg-[#111827] hover:bg-[#252D3A] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
-                  <span>Sign In Now</span>
+                  <span>Return to sign in</span>
                   <ArrowRight size={14} />
-                </button>
+                </Link>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {errorMessage && (
-                <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-start gap-3 text-xs font-mono text-rose-300">
-                  <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
-                  <p className="flex-1 leading-snug">{errorMessage}</p>
-                </div>
-              )}
-
+              
               {/* New Password */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium font-mono text-zinc-300">
-                  New Administrator Password
+              <div>
+                <label htmlFor="new-password" className="block text-xs font-medium text-[#374151] mb-1.5">
+                  New password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                   <input
+                    id="new-password"
                     type={showNewPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Enter new password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 6 characters, uppercase & symbol"
-                    required
-                    autoFocus
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+                    className="w-full h-11 pl-3.5 pr-10 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] placeholder-[#9CA3AF] text-sm focus:outline-none focus:border-[#315EFB] focus:ring-2 focus:ring-[#315EFB]/15 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#111827] transition-colors cursor-pointer"
                   >
-                    {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
 
               {/* Confirm Password */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium font-mono text-zinc-300">
-                  Confirm New Password
+              <div>
+                <label htmlFor="confirm-password" className="block text-xs font-medium text-[#374151] mb-1.5">
+                  Confirm new password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                   <input
+                    id="confirm-password"
                     type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Confirm new password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter new password"
-                    required
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+                    className="w-full h-11 pl-3.5 pr-10 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] placeholder-[#9CA3AF] text-sm focus:outline-none focus:border-[#315EFB] focus:ring-2 focus:ring-[#315EFB]/15 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#111827] transition-colors cursor-pointer"
                   >
-                    {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
 
               {/* Password Requirements Checklist */}
-              <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-850 space-y-1.5 text-[11px] font-mono">
-                <div className="text-zinc-400 font-semibold mb-1">Security Requirements:</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className={`flex items-center gap-1.5 ${rules.length ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    {rules.length ? <Check size={12} /> : <X size={12} />}
-                    <span>6+ characters</span>
-                  </div>
-                  <div className={`flex items-center gap-1.5 ${rules.uppercase ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    {rules.uppercase ? <Check size={12} /> : <X size={12} />}
-                    <span>Uppercase (A-Z)</span>
-                  </div>
-                  <div className={`flex items-center gap-1.5 ${rules.special ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    {rules.special ? <Check size={12} /> : <X size={12} />}
-                    <span>Symbol (!@#$...)</span>
-                  </div>
-                  <div className={`flex items-center gap-1.5 ${rules.matches ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    {rules.matches ? <Check size={12} /> : <X size={12} />}
-                    <span>Passwords match</span>
-                  </div>
+              <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-1.5">
+                <span className="text-[11px] font-semibold text-[#374151] block mb-1">
+                  Password requirements:
+                </span>
+                
+                <div className="flex items-center gap-2 text-xs">
+                  {rules.length ? (
+                    <Check size={13} className="text-[#16A34A] shrink-0" />
+                  ) : (
+                    <X size={13} className="text-[#9CA3AF] shrink-0" />
+                  )}
+                  <span className={rules.length ? 'text-[#16A34A] font-medium' : 'text-[#6B7280]'}>
+                    At least 6 characters in length
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  {rules.uppercase ? (
+                    <Check size={13} className="text-[#16A34A] shrink-0" />
+                  ) : (
+                    <X size={13} className="text-[#9CA3AF] shrink-0" />
+                  )}
+                  <span className={rules.uppercase ? 'text-[#16A34A] font-medium' : 'text-[#6B7280]'}>
+                    Contains an uppercase letter (A-Z)
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  {rules.special ? (
+                    <Check size={13} className="text-[#16A34A] shrink-0" />
+                  ) : (
+                    <X size={13} className="text-[#9CA3AF] shrink-0" />
+                  )}
+                  <span className={rules.special ? 'text-[#16A34A] font-medium' : 'text-[#6B7280]'}>
+                    Contains a special character (!@#$%^&*...)
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  {rules.matches ? (
+                    <Check size={13} className="text-[#16A34A] shrink-0" />
+                  ) : (
+                    <X size={13} className="text-[#9CA3AF] shrink-0" />
+                  )}
+                  <span className={rules.matches ? 'text-[#16A34A] font-medium' : 'text-[#6B7280]'}>
+                    Passwords match
+                  </span>
                 </div>
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isLoading || !allRulesPassed}
-                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono tracking-wide flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full h-11 rounded-xl bg-[#111827] hover:bg-[#252D3A] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs mt-2"
               >
                 {isLoading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                    <span>UPDATING CREDENTIALS...</span>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Updating password...</span>
                   </>
                 ) : (
-                  <span>RESET PASSWORD & INVALIDATE SESSIONS</span>
+                  <>
+                    <span>Update password</span>
+                    <ArrowRight size={15} />
+                  </>
                 )}
               </button>
-
-              <div className="pt-4 text-center border-t border-zinc-850">
-                <Link
-                  to="/admin/login"
-                  className="text-xs font-mono text-zinc-500 hover:text-emerald-400 transition-colors"
-                >
-                  Cancel and Return to Sign In
-                </Link>
-              </div>
             </form>
           )}
-        </div>
 
-        {/* Footer info */}
-        <p className="mt-8 text-center text-[10px] font-mono text-zinc-600 tracking-wider">
-          PROTECTED BY 256-BIT CRYPTOGRAPHIC RESET TOKENS & SINGLE-USE EXPIRY
-        </p>
+          {/* Bottom Link */}
+          {!isSuccess && (
+            <div className="mt-6 pt-5 border-t border-[#F1F5F9] text-center">
+              <Link
+                to="/admin/login"
+                className="text-xs font-medium text-[#315EFB] hover:text-[#111827] transition-colors"
+              >
+                Back to sign in
+              </Link>
+            </div>
+          )}
+
+        </div>
       </div>
     </div>
   );
 };
+
 export default AdminResetPasswordPage;
