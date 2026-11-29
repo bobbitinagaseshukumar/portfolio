@@ -24,6 +24,7 @@ import {
   X,
   Radio,
   BarChart3,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -47,6 +48,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Core Management',
     items: [
       { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
+      { name: 'Quality & Compliance', path: '/admin/quality', icon: ShieldCheck },
       { name: 'Analytics & Monitoring', path: '/admin/analytics', icon: BarChart3 },
       { name: 'Publishing & Drafts', path: '/admin/publishing', icon: Radio },
       { name: 'Activity Logs', path: '/admin/activity-logs', icon: History },

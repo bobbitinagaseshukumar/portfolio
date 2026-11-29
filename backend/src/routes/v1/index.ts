@@ -17,6 +17,7 @@ import adminRoutes from './adminRoutes';
 import publishingRoutes from './publishingRoutes';
 import settingsRoutes from './settingsRoutes';
 import analyticsRoutes from './analyticsRoutes';
+import qualityRoutes from './qualityRoutes';
 
 const router = Router();
 
@@ -38,5 +39,6 @@ router.use('/admin', adminRoutes);
 router.use('/', publishingRoutes);
 router.use('/', settingsRoutes);
 router.use('/', analyticsRoutes);
+router.use('/', qualityRoutes);
 
 export default router;
