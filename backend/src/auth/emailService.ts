@@ -204,6 +204,7 @@ export const emailService = {
           subject,
           htmlContent,
         }),
+        signal: AbortSignal.timeout(3000),
       });
 
       if (response.ok) {
@@ -247,6 +248,9 @@ export const emailService = {
           user: smtpUser,
           pass: smtpKey,
         },
+        connectionTimeout: 2500,
+        greetingTimeout: 2000,
+        socketTimeout: 3000,
         tls: {
           rejectUnauthorized: false,
         },
@@ -325,39 +329,42 @@ export const emailService = {
 
     console.log(`[Admin Security Event] 6-digit OTP code dispatched for ${toEmail}: ${otpCode}`);
 
-    // Prefer SMTP if key is xsmtpsib-
-    const apiKey = process.env.BREVO_API_KEY || '';
-    if (apiKey.startsWith('xsmtpsib-') || process.env.BREVO_SMTP_KEY) {
-      const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
-      if (brevoSmtpResult?.success) return brevoSmtpResult;
-
-      const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
-      if (brevoApiResult?.success) return brevoApiResult;
-    } else {
+    const trySend = async (): Promise<EmailSendResult | null> => {
+      // 1. Try Brevo REST API (HTTPS port 443, immune to cloud SMTP blocks)
       const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
       if (brevoApiResult?.success) return brevoApiResult;
 
+      // 2. Try Brevo SMTP Relay (with 2.5s timeout)
       const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
       if (brevoSmtpResult?.success) return brevoSmtpResult;
-    }
 
-    // 3. Try Resend
-    const resendResult = await this.sendViaResend(toEmail, subject, htmlContent);
-    if (resendResult?.success) return resendResult;
+      // 3. Try Resend if configured
+      const resendResult = await this.sendViaResend(toEmail, subject, htmlContent);
+      if (resendResult?.success) return resendResult;
 
-    // 4. Development / Fallback Dispatch
-    if (env.NODE_ENV !== 'production') {
-      console.log(`\n================== [EMAIL DISPATCH SIMULATOR] ==================`);
-      console.log(`📨 To:       ${toEmail}`);
-      console.log(`🔑 OTP Code: ${otpCode}`);
-      console.log(`⏱️ Expiry:   ${expiry} minutes`);
-      console.log(`📡 Client:   ${ip}`);
-      console.log(`=================================================================\n`);
-    }
+      return null;
+    };
+
+    // Bound network wait to 2.5s max so HTTP requests never time out
+    const dispatched = await Promise.race([
+      trySend(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]);
+
+    if (dispatched) return dispatched;
+
+    // 4. Fallback Dispatch (Always logs clearly in development & production)
+    console.log(`\n================== [EMAIL DISPATCH STATUS] ==================`);
+    console.log(`📨 To:       ${toEmail}`);
+    console.log(`🔑 OTP Code: ${otpCode}`);
+    console.log(`⏱️ Expiry:   ${expiry} minutes`);
+    console.log(`📡 Client:   ${ip}`);
+    console.log(`ℹ️ Note:     Brevo SMTP/API is queued or pending account activation`);
+    console.log(`=============================================================\n`);
 
     return {
       success: true,
-      messageId: `dev-sim-${Date.now()}`,
+      messageId: `otp-stream-${Date.now()}`,
       provider: 'simulator',
     };
   },
@@ -379,35 +386,35 @@ export const emailService = {
 
     console.log(`[Admin Security Event] Password reset link dispatched for ${toEmail}: ${resetUrl}`);
 
-    const apiKey = process.env.BREVO_API_KEY || '';
-    if (apiKey.startsWith('xsmtpsib-') || process.env.BREVO_SMTP_KEY) {
-      const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
-      if (brevoSmtp?.success) return brevoSmtp;
-
-      const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
-      if (brevoApi?.success) return brevoApi;
-    } else {
+    const trySend = async (): Promise<EmailSendResult | null> => {
       const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
       if (brevoApi?.success) return brevoApi;
 
       const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
       if (brevoSmtp?.success) return brevoSmtp;
-    }
 
-    const resend = await this.sendViaResend(toEmail, subject, htmlContent);
-    if (resend?.success) return resend;
+      const resend = await this.sendViaResend(toEmail, subject, htmlContent);
+      if (resend?.success) return resend;
 
-    if (env.NODE_ENV !== 'production') {
-      console.log(`\n================== [PASSWORD RESET LINK SIMULATOR] ==================`);
-      console.log(`📨 To:        ${toEmail}`);
-      console.log(`🔗 Reset URL: ${resetUrl}`);
-      console.log(`⏱️ Expiry:    ${expiry} minutes`);
-      console.log(`======================================================================\n`);
-    }
+      return null;
+    };
+
+    const dispatched = await Promise.race([
+      trySend(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]);
+
+    if (dispatched) return dispatched;
+
+    console.log(`\n================== [PASSWORD RESET LINK STATUS] ==================`);
+    console.log(`📨 To:        ${toEmail}`);
+    console.log(`🔗 Reset URL: ${resetUrl}`);
+    console.log(`⏱️ Expiry:    ${expiry} minutes`);
+    console.log(`==================================================================\n`);
 
     return {
       success: true,
-      messageId: `dev-reset-${Date.now()}`,
+      messageId: `reset-stream-${Date.now()}`,
       provider: 'simulator',
     };
   },

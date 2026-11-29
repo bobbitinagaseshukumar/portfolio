@@ -44,7 +44,7 @@ class ApiClient {
     } else {
       this.baseURL = 'https://portfolio-3v5j.onrender.com/api';
     }
-    this.defaultTimeout = 15000;
+    this.defaultTimeout = 35000;
   }
 
   public setBaseURL(url: string) {
