@@ -29,6 +29,7 @@ import { AdminSkillsPage } from './admin/pages/AdminSkillsPage';
 import { AdminProjectsPage } from './admin/pages/AdminProjectsPage';
 import { AdminExperiencePage } from './admin/pages/AdminExperiencePage';
 import { AdminCertificationsPage } from './admin/pages/AdminCertificationsPage';
+import { AdminResumesPage } from './admin/pages/AdminResumesPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
@@ -190,23 +191,8 @@ export function App() {
               }
             />
             <Route path="certifications" element={<AdminCertificationsPage />} />
-            <Route
-              path="resume"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="resume"
-                  title="Resume & Curriculum Vitae"
-                  description="Curriculum vitae metadata, download URLs, and version control."
-                  endpoint="/v1/resume"
-                  searchKey="title"
-                  columns={[
-                    { key: 'title', header: 'Document Title' },
-                    { key: 'version', header: 'Version Tag' },
-                    { key: 'updatedAt', header: 'Last Updated' },
-                  ]}
-                />
-              }
-            />
+            <Route path="resumes" element={<AdminResumesPage />} />
+            <Route path="resume" element={<AdminResumesPage />} />
             <Route
               path="documents"
               element={
