@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer';
 import { env } from '../config/env';
 
 export interface EmailSendResult {
@@ -5,10 +6,19 @@ export interface EmailSendResult {
   messageId?: string;
   previewUrl?: string;
   error?: string;
+  provider?: string;
 }
 
 let lastDispatchedOtp: string | null = null;
 
+/**
+ * Enterprise Email Dispatch Service
+ * Supports:
+ *  1. Brevo REST API (v3 transactional emails)
+ *  2. Brevo SMTP Relay via Nodemailer (smtp-relay.brevo.com)
+ *  3. Resend API
+ *  4. Development console simulator fallback
+ */
 export const emailService = {
   /**
    * For testing verification: gets the last dispatched OTP code.
@@ -18,21 +28,10 @@ export const emailService = {
   },
 
   /**
-   * Sends an OTP verification email to the pre-authorized administrator.
+   * Generates high-conversion responsive HTML template for admin OTP verification.
    */
-  async sendOtpEmail(
-    toEmail: string,
-    otpCode: string,
-    metadata: { ipAddress?: string; userAgent?: string; expiryMinutes?: number } = {}
-  ): Promise<EmailSendResult> {
-    lastDispatchedOtp = otpCode;
-    const expiry = metadata.expiryMinutes || 10;
-    const ip = metadata.ipAddress || 'Unknown IP';
-    const timestamp = new Date().toUTCString();
-
-    const subject = `[Security Alert] Your Admin Verification Code: ${otpCode}`;
-
-    const htmlContent = `
+  getOtpHtml(toEmail: string, otpCode: string, expiry: number, ip: string, timestamp: string): string {
+    return `
 <!DOCTYPE html>
 <html>
 <head>
@@ -40,7 +39,7 @@ export const emailService = {
   <title>Admin Verification Code</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #030605; color: #e4e4e7; margin: 0; padding: 40px 20px;">
-  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid #10b98133; border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
     <div style="text-align: center; margin-bottom: 28px;">
       <h1 style="color: #10b981; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; margin: 0; text-transform: uppercase;">
         SESHU ADMIN PORTAL
@@ -56,7 +55,7 @@ export const emailService = {
     </p>
 
     <div style="text-align: center; margin: 32px 0;">
-      <div style="display: inline-block; background-color: #041f14; border: 1px solid #10b98166; border-radius: 12px; padding: 16px 36px; letter-spacing: 8px; font-size: 32px; font-weight: 800; color: #34d399; font-family: 'Courier New', Courier, monospace;">
+      <div style="display: inline-block; background-color: #041f14; border: 1px solid rgba(16,185,129,0.4); border-radius: 12px; padding: 16px 36px; letter-spacing: 8px; font-size: 32px; font-weight: 800; color: #34d399; font-family: 'Courier New', Courier, monospace;">
         ${otpCode}
       </div>
       <p style="color: #a1a1aa; font-size: 12px; margin-top: 12px; font-family: monospace;">
@@ -78,36 +77,168 @@ export const emailService = {
 </body>
 </html>
     `;
+  },
 
-    // 1. If Resend or SMTP provider is configured via env, send using production transport
-    const resendApiKey = process.env.RESEND_API_KEY;
-    if (resendApiKey) {
-      try {
-        const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: process.env.EMAIL_FROM || 'admin@seshukumar.dev',
-            to: [toEmail],
-            subject,
-            html: htmlContent,
-          }),
-        });
+  /**
+   * Sends an email using Brevo REST API (v3 transactional emails).
+   */
+  async sendViaBrevoApi(
+    toEmail: string,
+    subject: string,
+    htmlContent: string
+  ): Promise<EmailSendResult | null> {
+    const brevoApiKey = process.env.BREVO_API_KEY;
+    if (!brevoApiKey) return null;
 
-        if (response.ok) {
-          const data = (await response.json()) as any;
-          return { success: true, messageId: data.id };
-        }
-      } catch (err: any) {
-        console.warn('[Email Warning] Resend dispatch failed:', err.message);
+    try {
+      const senderEmail = process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL || 'admin@seshukumar.dev';
+      const senderName = process.env.BREVO_SENDER_NAME || 'Seshu Kumar Portfolio';
+
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': brevoApiKey,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: senderName, email: senderEmail },
+          to: [{ email: toEmail }],
+          subject,
+          htmlContent,
+        }),
+      });
+
+      if (response.ok) {
+        const data = (await response.json()) as any;
+        console.log(`[Brevo API] Email dispatched successfully. Message ID: ${data.messageId}`);
+        return { success: true, messageId: data.messageId, provider: 'brevo_api' };
+      } else {
+        const errData = (await response.json().catch(() => ({}))) as any;
+        console.warn('[Brevo API Warning]', response.status, errData.message || response.statusText);
+        return null;
       }
+    } catch (err: any) {
+      console.warn('[Brevo API Error]', err.message);
+      return null;
     }
+  },
 
-    // 2. Development / Fallback Dispatch:
-    // Securely logs OTP delivery event for local testing and debugging
+  /**
+   * Sends an email using Brevo SMTP Relay via Nodemailer.
+   */
+  async sendViaBrevoSmtp(
+    toEmail: string,
+    subject: string,
+    htmlContent: string
+  ): Promise<EmailSendResult | null> {
+    const smtpKey = process.env.BREVO_SMTP_KEY || process.env.BREVO_API_KEY;
+    const smtpUser = process.env.BREVO_SMTP_USER || process.env.EMAIL_FROM;
+
+    if (!smtpKey || !smtpUser) return null;
+
+    try {
+      const host = process.env.BREVO_SMTP_HOST || 'smtp-relay.brevo.com';
+      const port = parseInt(process.env.BREVO_SMTP_PORT || '587', 10);
+      const isSecure = port === 465;
+
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: isSecure,
+        auth: {
+          user: smtpUser,
+          pass: smtpKey,
+        },
+        tls: {
+          rejectUnauthorized: false,
+        },
+      });
+
+      const senderEmail = process.env.EMAIL_FROM || smtpUser;
+      const senderName = process.env.BREVO_SENDER_NAME || 'Seshu Kumar Portfolio';
+
+      const info = await transporter.sendMail({
+        from: `"${senderName}" <${senderEmail}>`,
+        to: toEmail,
+        subject,
+        html: htmlContent,
+      });
+
+      console.log(`[Brevo SMTP] Email dispatched successfully. Message ID: ${info.messageId}`);
+      return { success: true, messageId: info.messageId, provider: 'brevo_smtp' };
+    } catch (err: any) {
+      console.warn('[Brevo SMTP Warning]', err.message);
+      return null;
+    }
+  },
+
+  /**
+   * Sends an email using Resend API fallback.
+   */
+  async sendViaResend(
+    toEmail: string,
+    subject: string,
+    htmlContent: string
+  ): Promise<EmailSendResult | null> {
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (!resendApiKey) return null;
+
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM || 'admin@seshukumar.dev',
+          to: [toEmail],
+          subject,
+          html: htmlContent,
+        }),
+      });
+
+      if (response.ok) {
+        const data = (await response.json()) as any;
+        console.log(`[Resend API] Email dispatched successfully. Message ID: ${data.id}`);
+        return { success: true, messageId: data.id, provider: 'resend' };
+      }
+    } catch (err: any) {
+      console.warn('[Resend API Error]', err.message);
+    }
+    return null;
+  },
+
+  /**
+   * Sends an OTP verification email to the pre-authorized administrator.
+   */
+  async sendOtpEmail(
+    toEmail: string,
+    otpCode: string,
+    metadata: { ipAddress?: string; userAgent?: string; expiryMinutes?: number } = {}
+  ): Promise<EmailSendResult> {
+    lastDispatchedOtp = otpCode;
+    const expiry = metadata.expiryMinutes || 10;
+    const ip = metadata.ipAddress || 'Unknown IP';
+    const timestamp = new Date().toUTCString();
+
+    const subject = `[Security Alert] Your Admin Verification Code: ${otpCode}`;
+    const htmlContent = this.getOtpHtml(toEmail, otpCode, expiry, ip, timestamp);
+
+    // 1. Try Brevo REST API
+    const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+    if (brevoApiResult?.success) return brevoApiResult;
+
+    // 2. Try Brevo SMTP Relay
+    const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+    if (brevoSmtpResult?.success) return brevoSmtpResult;
+
+    // 3. Try Resend
+    const resendResult = await this.sendViaResend(toEmail, subject, htmlContent);
+    if (resendResult?.success) return resendResult;
+
+    // 4. Development / Fallback Dispatch
     if (env.NODE_ENV !== 'production') {
       console.log(`\n================== [EMAIL DISPATCH SIMULATOR] ==================`);
       console.log(`📨 To:       ${toEmail}`);
@@ -120,7 +251,47 @@ export const emailService = {
     return {
       success: true,
       messageId: `dev-sim-${Date.now()}`,
+      provider: 'simulator',
     };
+  },
+
+  /**
+   * Notifies administrator of a new contact inquiry from the portfolio.
+   */
+  async sendContactNotification(contact: {
+    name: string;
+    email: string;
+    subject?: string;
+    message: string;
+  }): Promise<EmailSendResult> {
+    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || 'nagaseshukumarbobbiti@gmail.com';
+    const subject = `[Portfolio Message] New inquiry from ${contact.name}`;
+
+    const htmlContent = `
+<div style="font-family: sans-serif; background-color: #030605; color: #e4e4e7; padding: 30px;">
+  <div style="max-width: 500px; margin: 0 auto; background: #090e0b; border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 24px;">
+    <h2 style="color: #10b981; margin-top: 0;">New Contact Form Message</h2>
+    <p><strong>From:</strong> ${contact.name} (${contact.email})</p>
+    <p><strong>Subject:</strong> ${contact.subject || 'Portfolio Inquiry'}</p>
+    <div style="background: #121815; padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 3px solid #10b981;">
+      ${contact.message.replace(/\n/g, '<br>')}
+    </div>
+    <p style="font-size: 12px; color: #71717a;">Received via Naga Seshu Kumar Portfolio</p>
+  </div>
+</div>
+    `;
+
+    // Dispatch via available providers
+    const brevoApi = await this.sendViaBrevoApi(adminEmail, subject, htmlContent);
+    if (brevoApi?.success) return brevoApi;
+
+    const brevoSmtp = await this.sendViaBrevoSmtp(adminEmail, subject, htmlContent);
+    if (brevoSmtp?.success) return brevoSmtp;
+
+    const resend = await this.sendViaResend(adminEmail, subject, htmlContent);
+    if (resend?.success) return resend;
+
+    return { success: true, messageId: `dev-contact-${Date.now()}`, provider: 'simulator' };
   },
 };
 

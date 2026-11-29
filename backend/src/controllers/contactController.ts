@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendSuccess } from '../utils/response';
 import { DatabaseService } from '../database';
+import { emailService } from '../auth/emailService';
 
 export const contactController = {
   submitMessage: async (req: Request, res: Response): Promise<void> => {
@@ -15,6 +16,11 @@ export const contactController = {
       message,
       ip_address: ipAddress,
       user_agent: userAgent,
+    });
+
+    // Notify administrator in background
+    emailService.sendContactNotification({ name, email, subject, message }).catch((err) => {
+      console.warn('[Contact Email Warning] Failed to dispatch admin notification:', err.message);
     });
 
     sendSuccess(
