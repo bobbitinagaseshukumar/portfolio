@@ -525,8 +525,16 @@ export const authService = {
       throw new ValidationError('Invalid or missing password recovery token.');
     }
 
-    if (!newPassword || newPassword.length < 12) {
-      throw new ValidationError('Password must be at least 12 characters long.');
+    if (!newPassword || newPassword.length < 6) {
+      throw new ValidationError('Password must be at least 6 characters long.');
+    }
+
+    if (!/[A-Z]/.test(newPassword)) {
+      throw new ValidationError('Password must contain at least one uppercase letter.');
+    }
+
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword)) {
+      throw new ValidationError('Password must contain at least one special character.');
     }
 
     if (newPassword !== confirmPassword) {

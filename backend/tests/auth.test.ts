@@ -443,7 +443,7 @@ describe('Admin Authentication & Security System Tests', () => {
       assert.ok(json.data.message.includes('recovery instructions have been sent'));
     });
 
-    test('POST /api/v1/auth/reset-password rejects passwords shorter than 12 characters', async () => {
+    test('POST /api/v1/auth/reset-password rejects passwords shorter than 6 characters', async () => {
       const res = await fetch(`${testServer.url}/api/v1/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -458,6 +458,40 @@ describe('Admin Authentication & Security System Tests', () => {
       const json = (await res.json()) as any;
       assert.equal(json.success, false);
       assert.equal(json.error.code, 'VALIDATION_ERROR');
+    });
+
+    test('POST /api/v1/auth/reset-password rejects password without uppercase letter', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: 'some-random-token-123456',
+          newPassword: 'pass!1',
+          confirmPassword: 'pass!1',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+      assert.ok(json.message.includes('uppercase'));
+    });
+
+    test('POST /api/v1/auth/reset-password rejects password without special character', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: 'some-random-token-123456',
+          newPassword: 'Password1',
+          confirmPassword: 'Password1',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+      assert.ok(json.message.includes('special character'));
     });
 
     test('POST /api/v1/auth/reset-password rejects mismatched passwords', async () => {

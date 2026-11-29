@@ -75,8 +75,8 @@ router.post(
   validate({
     body: {
       token: [Rules.required('Recovery Token')],
-      newPassword: [Rules.required('New Password'), Rules.minLength('New Password', 12)],
-      confirmPassword: [Rules.required('Confirm Password'), Rules.minLength('Confirm Password', 12)],
+      newPassword: [Rules.required('New Password'), Rules.minLength('New Password', 6)],
+      confirmPassword: [Rules.required('Confirm Password'), Rules.minLength('Confirm Password', 6)],
     },
   }),
   authController.resetPassword

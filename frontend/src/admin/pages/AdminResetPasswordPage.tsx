@@ -18,13 +18,11 @@ export const AdminResetPasswordPage: React.FC = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Password rules validation
+  // Password rules validation (Minimum 6 characters, uppercase, special character, match)
   const rules = useMemo(() => {
     return {
-      length: newPassword.length >= 12,
+      length: newPassword.length >= 6,
       uppercase: /[A-Z]/.test(newPassword),
-      lowercase: /[a-z]/.test(newPassword),
-      number: /[0-9]/.test(newPassword),
       special: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword),
       matches: newPassword.length > 0 && newPassword === confirmPassword,
     };
@@ -33,8 +31,6 @@ export const AdminResetPasswordPage: React.FC = () => {
   const allRulesPassed =
     rules.length &&
     rules.uppercase &&
-    rules.lowercase &&
-    rules.number &&
     rules.special &&
     rules.matches;
 
@@ -47,13 +43,23 @@ export const AdminResetPasswordPage: React.FC = () => {
       return;
     }
 
-    if (newPassword !== confirmPassword) {
-      setErrorMessage('Passwords do not match. Please verify and try again.');
+    if (newPassword.length < 6) {
+      setErrorMessage('Password must be at least 6 characters in length.');
       return;
     }
 
-    if (newPassword.length < 12) {
-      setErrorMessage('Password must be at least 12 characters in length.');
+    if (!/[A-Z]/.test(newPassword)) {
+      setErrorMessage('Password must contain at least one uppercase letter (A-Z).');
+      return;
+    }
+
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword)) {
+      setErrorMessage('Password must contain at least one special character (!@#$%^&*...).');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setErrorMessage('Passwords do not match. Please verify and try again.');
       return;
     }
 
@@ -166,7 +172,7 @@ export const AdminResetPasswordPage: React.FC = () => {
                     type={showNewPassword ? 'text' : 'password'}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimum 12 characters"
+                    placeholder="Minimum 6 characters, uppercase & symbol"
                     required
                     autoFocus
                     className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
@@ -209,22 +215,14 @@ export const AdminResetPasswordPage: React.FC = () => {
               {/* Password Requirements Checklist */}
               <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-850 space-y-1.5 text-[11px] font-mono">
                 <div className="text-zinc-400 font-semibold mb-1">Security Requirements:</div>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   <div className={`flex items-center gap-1.5 ${rules.length ? 'text-emerald-400' : 'text-zinc-500'}`}>
                     {rules.length ? <Check size={12} /> : <X size={12} />}
-                    <span>12+ characters</span>
+                    <span>6+ characters</span>
                   </div>
                   <div className={`flex items-center gap-1.5 ${rules.uppercase ? 'text-emerald-400' : 'text-zinc-500'}`}>
                     {rules.uppercase ? <Check size={12} /> : <X size={12} />}
                     <span>Uppercase (A-Z)</span>
-                  </div>
-                  <div className={`flex items-center gap-1.5 ${rules.lowercase ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    {rules.lowercase ? <Check size={12} /> : <X size={12} />}
-                    <span>Lowercase (a-z)</span>
-                  </div>
-                  <div className={`flex items-center gap-1.5 ${rules.number ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    {rules.number ? <Check size={12} /> : <X size={12} />}
-                    <span>Number (0-9)</span>
                   </div>
                   <div className={`flex items-center gap-1.5 ${rules.special ? 'text-emerald-400' : 'text-zinc-500'}`}>
                     {rules.special ? <Check size={12} /> : <X size={12} />}
