@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { HulkCinematic } from './cinematic/HulkCinematic';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -14,10 +12,7 @@ import { ResumeSection } from './components/ResumeSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { EngineTestPage } from './engine3d/EngineTestPage';
-import { PortfolioCanvas } from './engine3d/PortfolioCanvas';
 import { ChapterProvider, useChapter } from './engine3d/chapters/ChapterContext';
-import type { Engine3D } from './engine3d/Engine3D';
-import type { PortfolioChaptersScene } from './engine3d/SceneRegistry';
 
 // Authentication & Admin Portal
 import { AuthProvider } from './context/AuthContext';
@@ -36,42 +31,31 @@ import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 
 function PortfolioMain({
-  onReplayIntro,
   onOpenAdmin,
 }: {
-  onReplayIntro: () => void;
   onOpenAdmin: () => void;
 }) {
-  const { navigateToSection, setSynchronizer, setEngine } = useChapter();
-
-  const handleEngineReady = (engineInstance: Engine3D) => {
-    setEngine(engineInstance);
-    const activeScene = engineInstance.sceneManager.getActiveScene() as PortfolioChaptersScene | null;
-    if (activeScene && activeScene.scrollSynchronizer) {
-      setSynchronizer(activeScene.scrollSynchronizer);
-    }
-  };
+  const { navigateToSection } = useChapter();
+  const dummyNoop = () => {};
 
   return (
-    <div className="relative min-h-screen">
-      {/* 3D Background Canvas Layer (Fixed, Single Canvas, Behind Content) */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-60">
-        <PortfolioCanvas
-          initialScene="PortfolioChapters"
-          className="w-full h-full"
-          onEngineReady={handleEngineReady}
-        />
+    <div className="relative min-h-screen bg-[#050807]">
+      {/* Sleek, high-performance ambient backdrop without GPU WebGL lag */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute top-1/3 -right-40 w-96 h-96 bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
       </div>
 
       {/* Navigation Header */}
-      <Navbar onReplayIntro={onReplayIntro} onOpenAdmin={onOpenAdmin} />
+      <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
 
-      {/* Scrollable Content Layer (All 11 Chapters in sequence) */}
+      {/* Scrollable Content Layer (All Chapters in sequence) */}
       <main className="relative z-10">
         <HeroSection
           onExploreProjects={() => navigateToSection('projects')}
           onContactClick={() => navigateToSection('contact')}
-          onReplayIntro={onReplayIntro}
+          onReplayIntro={dummyNoop}
         />
         <AboutSection />
         <SkillsSection />
@@ -93,18 +77,7 @@ function PortfolioMain({
 }
 
 function PublicPortfolioPage() {
-  const [showIntro, setShowIntro] = useState(true);
-  const [replayCount, setReplayCount] = useState(0);
   const navigate = useNavigate();
-
-  const handleIntroComplete = () => {
-    setShowIntro(false);
-  };
-
-  const handleReplayIntro = () => {
-    setShowIntro(true);
-    setReplayCount((prev) => prev + 1);
-  };
 
   const handleOpenAdmin = () => {
     navigate('/admin/dashboard');
@@ -113,17 +86,9 @@ function PublicPortfolioPage() {
   return (
     <ChapterProvider>
       <div className="min-h-screen bg-[#050807] text-zinc-100 selection:bg-emerald-500 selection:text-black">
-        {showIntro ? (
-          <HulkCinematic
-            onIntroComplete={handleIntroComplete}
-            replayTrigger={replayCount}
-          />
-        ) : (
-          <PortfolioMain
-            onReplayIntro={handleReplayIntro}
-            onOpenAdmin={handleOpenAdmin}
-          />
-        )}
+        <PortfolioMain
+          onOpenAdmin={handleOpenAdmin}
+        />
       </div>
     </ChapterProvider>
   );
