@@ -4,6 +4,7 @@ import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
+import { ExperienceSection } from './components/ExperienceSection';
 import { EducationSection } from './components/EducationSection';
 import { LearningJourneySection } from './components/LearningJourneySection';
 import { AchievementsSection } from './components/AchievementsSection';
@@ -26,6 +27,7 @@ import { AdminProfilePage } from './admin/pages/AdminProfilePage';
 import { AdminEducationPage } from './admin/pages/AdminEducationPage';
 import { AdminSkillsPage } from './admin/pages/AdminSkillsPage';
 import { AdminProjectsPage } from './admin/pages/AdminProjectsPage';
+import { AdminExperiencePage } from './admin/pages/AdminExperiencePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
@@ -60,6 +62,7 @@ function PortfolioMain({
         <AboutSection />
         <SkillsSection />
         <ProjectsSection />
+        <ExperienceSection />
         <EducationSection />
         <LearningJourneySection />
         <AchievementsSection />
@@ -152,38 +155,7 @@ export function App() {
             <Route path="education" element={<AdminEducationPage />} />
             <Route path="skills" element={<AdminSkillsPage />} />
             <Route path="projects" element={<AdminProjectsPage />} />
-            <Route
-              path="experience"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="experience"
-                  title="Work & Leadership Experience"
-                  description="Internships, student community leadership, and open-source contributions."
-                  searchKey="title"
-                  initialData={[
-                    {
-                      id: 'exp-1',
-                      title: 'Technical Lead & Full-Stack Developer',
-                      organization: 'Student Technical Community',
-                      period: '2025 – Present',
-                      status: 'active',
-                    },
-                    {
-                      id: 'exp-2',
-                      title: 'Open-Source Contributor',
-                      organization: 'Three.js / WebGL Developer Ecosystem',
-                      period: '2024 – Present',
-                      status: 'published',
-                    },
-                  ]}
-                  columns={[
-                    { key: 'title', header: 'Position / Role', sortable: true },
-                    { key: 'organization', header: 'Organization', sortable: true },
-                    { key: 'period', header: 'Duration Period' },
-                  ]}
-                />
-              }
-            />
+            <Route path="experience" element={<AdminExperiencePage />} />
             <Route
               path="achievements"
               element={
