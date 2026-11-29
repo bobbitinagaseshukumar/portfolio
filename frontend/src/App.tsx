@@ -30,6 +30,8 @@ import { AdminSectionFoundationPage } from './admin/pages/AdminSectionFoundation
 import { AdminProfilePage } from './admin/pages/AdminProfilePage';
 import { AdminEducationPage } from './admin/pages/AdminEducationPage';
 import { AdminSkillsPage } from './admin/pages/AdminSkillsPage';
+import { AdminProjectsPage } from './admin/pages/AdminProjectsPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 
@@ -134,6 +136,7 @@ export function App() {
         <Routes>
           {/* 1. Public Developer Portfolio & Real-Time 3D Chapters */}
           <Route path="/" element={<PublicPortfolioPage />} />
+          <Route path="/projects/:slug" element={<ProjectDetailPage />} />
 
           {/* 2. 3D Engine Diagnostics Test Environment */}
           <Route
@@ -183,30 +186,7 @@ export function App() {
             <Route path="profile" element={<AdminProfilePage />} />
             <Route path="education" element={<AdminEducationPage />} />
             <Route path="skills" element={<AdminSkillsPage />} />
-            <Route
-              path="projects"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="projects"
-                  title="Showcase Projects"
-                  description="Portfolio showcase projects, tech stacks, repository links, and live demos."
-                  endpoint="/v1/projects"
-                  searchKey="title"
-                  columns={[
-                    { key: 'title', header: 'Project Title', sortable: true },
-                    { key: 'category', header: 'Category', sortable: true },
-                    {
-                      key: 'technologies',
-                      header: 'Tech Stack',
-                      render: (row) =>
-                        Array.isArray(row.technologies)
-                          ? row.technologies.slice(0, 3).join(', ')
-                          : row.technologies,
-                    },
-                  ]}
-                />
-              }
-            />
+            <Route path="projects" element={<AdminProjectsPage />} />
             <Route
               path="experience"
               element={
