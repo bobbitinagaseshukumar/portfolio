@@ -106,7 +106,7 @@ class ApiClient {
       clearTimeout(timeoutId);
       if (err.name === 'AbortError') {
         throw new ApiError(
-          `Request timeout: The backend server on Render was in hibernation and took longer than ${Math.round(timeout / 1000)}s to wake up. Please wait a few seconds and try again.`,
+          `Request timeout: The server took longer than ${Math.round(timeout / 1000)}s to respond. Please check your connection and try again.`,
           408
         );
       }

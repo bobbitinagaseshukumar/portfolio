@@ -15,7 +15,6 @@ export const AdminLoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isWakingUp, setIsWakingUp] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // If already authenticated, redirect straight to dashboard
@@ -25,23 +24,10 @@ export const AdminLoginPage: React.FC = () => {
     }
   }, [isAuthenticated, navigate]);
 
-  // Pre-warm the backend on page load so Render cold start is resolved before user interaction
+  // Pre-warm the backend on page load so it is ready before user interaction
   useEffect(() => {
     apiClient.get('/v1/health').catch(() => {});
   }, []);
-
-  // Track if request is taking time due to cold start
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    if (isLoading || isGoogleLoading) {
-      timer = setTimeout(() => {
-        setIsWakingUp(true);
-      }, 3500);
-    } else {
-      setIsWakingUp(false);
-    }
-    return () => clearTimeout(timer);
-  }, [isLoading, isGoogleLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,15 +146,6 @@ export const AdminLoginPage: React.FC = () => {
 
         {/* Card Container */}
         <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800/80 p-8 shadow-2xl backdrop-blur-xl space-y-6">
-          {isWakingUp && (
-            <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 flex items-center gap-3 text-xs font-mono text-amber-300 animate-pulse">
-              <RefreshCw size={16} className="text-amber-400 shrink-0 animate-spin" />
-              <p className="flex-1 leading-snug">
-                Backend server is waking up from hibernation (Render cold start)... Please hold on.
-              </p>
-            </div>
-          )}
-
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-2 text-xs font-mono text-rose-300">
               <div className="flex items-start gap-3">
@@ -176,8 +153,6 @@ export const AdminLoginPage: React.FC = () => {
                 <p className="flex-1 leading-snug">{errorMessage}</p>
               </div>
               {(errorMessage.toLowerCase().includes('timeout') ||
-                errorMessage.toLowerCase().includes('render') ||
-                errorMessage.toLowerCase().includes('hibernation') ||
                 errorMessage.toLowerCase().includes('network')) && (
                 <div className="pt-1 flex items-center justify-end">
                   <button
@@ -189,7 +164,7 @@ export const AdminLoginPage: React.FC = () => {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono transition-colors cursor-pointer"
                   >
                     <RefreshCw size={12} />
-                    <span>Retry Sign In (Server is Awake)</span>
+                    <span>Retry Sign In</span>
                   </button>
                 </div>
               )}

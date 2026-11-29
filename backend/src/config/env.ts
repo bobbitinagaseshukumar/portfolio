@@ -6,6 +6,7 @@ export interface EnvironmentConfig {
   PORT: number;
   FRONTEND_URL: string;
   BACKEND_URL: string;
+  DATABASE_URL: string;
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
@@ -25,13 +26,17 @@ function validateEnvironment(): EnvironmentConfig {
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
   const backendUrl = process.env.BACKEND_URL || `http://localhost:${port || 5000}`;
 
+  const defaultDatabaseUrl =
+    'postgresql://neondb_owner:npg_aPKJIgU7yq2D@ep-broad-breeze-be8jyg0g-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require';
+  const databaseUrl = process.env.DATABASE_URL || defaultDatabaseUrl;
+
   const supabaseUrl = process.env.SUPABASE_URL || '';
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
   const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
   // Log configuration status in development
   if (nodeEnv !== 'test') {
-    const dbStatus = supabaseUrl ? 'Configured' : 'Local Fallback';
+    const dbStatus = databaseUrl ? 'PostgreSQL Configured' : (supabaseUrl ? 'Supabase Configured' : 'Local Fallback');
     console.log(`[Env Init] Mode: ${nodeEnv} | Port: ${port} | DB: ${dbStatus}`);
   }
 
@@ -40,6 +45,7 @@ function validateEnvironment(): EnvironmentConfig {
     PORT: port || 5000,
     FRONTEND_URL: frontendUrl,
     BACKEND_URL: backendUrl,
+    DATABASE_URL: databaseUrl,
     SUPABASE_URL: supabaseUrl,
     SUPABASE_ANON_KEY: supabaseAnonKey,
     SUPABASE_SERVICE_ROLE_KEY: supabaseServiceRoleKey,

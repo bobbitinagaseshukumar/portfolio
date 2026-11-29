@@ -1,8 +1,52 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { Pool, QueryResult, QueryResultRow } from 'pg';
 import { env } from '../config/env';
 
 let publicClient: SupabaseClient | null = null;
 let adminClient: SupabaseClient | null = null;
+let pgPool: Pool | null = null;
+
+/**
+ * Returns a PostgreSQL connection pool for direct relational queries.
+ */
+export const getPgPool = (): Pool | null => {
+  if (!env.DATABASE_URL) {
+    return null;
+  }
+
+  if (!pgPool) {
+    pgPool = new Pool({
+      connectionString: env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+    });
+
+    pgPool.on('error', (err) => {
+      console.warn('[PgPool Warning]:', err.message);
+    });
+  }
+
+  return pgPool;
+};
+
+/**
+ * Executes a parameterized SQL query with automatic error handling.
+ */
+export const queryPg = async <T extends QueryResultRow = any>(
+  text: string,
+  params: any[] = []
+): Promise<QueryResult<T> | null> => {
+  const pool = getPgPool();
+  if (!pool) return null;
+  try {
+    return await pool.query<T>(text, params);
+  } catch (err: any) {
+    console.warn(`[queryPg Error] Query failed: "${text.slice(0, 80)}...":`, err.message);
+    return null;
+  }
+};
 
 /**
  * Returns the public anonymous Supabase client.
