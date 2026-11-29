@@ -2,10 +2,11 @@ import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/errors';
 import { sendError } from '../utils/response';
 import { env } from '../config/env';
+import { analyticsService } from '../services/analyticsService';
 
 export const errorHandler = (
   err: any,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void => {
@@ -34,6 +35,28 @@ export const errorHandler = (
       message = err.message || message;
       details = { stack: err.stack };
     }
+  }
+
+  // Asynchronously record system error without blocking client error response
+  if (statusCode >= 400) {
+    const errorType =
+      statusCode >= 500
+        ? 'BACKEND_EXCEPTION'
+        : errorCode === 'AUTH_ERROR' || errorCode === 'UNAUTHORIZED'
+        ? 'AUTH_FAILURE'
+        : 'API_FAILURE';
+
+    analyticsService
+      .recordSystemError({
+        errorType,
+        message,
+        stackTrace: err.stack,
+        route: req.originalUrl?.split('?')[0] || req.path || '/unknown',
+        method: req.method,
+        statusCode,
+        metadata: { errorCode },
+      })
+      .catch(() => {});
   }
 
   if (env.NODE_ENV !== 'test') {

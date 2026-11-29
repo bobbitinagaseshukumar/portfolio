@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -37,6 +38,8 @@ import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 import { AdminPublishingPage } from './admin/pages/AdminPublishingPage';
+import { AdminAnalyticsPage } from './admin/pages/AdminAnalyticsPage';
+import { analyticsTracker } from './services/analyticsTracker';
 
 function PortfolioMain({
   onOpenAdmin,
@@ -104,6 +107,10 @@ function PublicPortfolioPage() {
 }
 
 export function App() {
+  useEffect(() => {
+    analyticsTracker.init();
+  }, []);
+
   return (
     <BrowserRouter>
       <AuthProvider>
@@ -140,6 +147,7 @@ export function App() {
           >
             {/* Core Management */}
             <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="analytics" element={<AdminAnalyticsPage />} />
             <Route path="publishing" element={<AdminPublishingPage />} />
             <Route path="activity-logs" element={<AdminActivityLogsPage />} />
             <Route

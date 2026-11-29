@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useResumes } from '../hooks/useResumes';
 import { resumeService, type ResumeItem } from '../services/resumeService';
+import { analyticsTracker } from '../services/analyticsTracker';
 
 export const ResumeSection: React.FC = () => {
   const { resumes, defaultResume, loading } = useResumes(false);
@@ -146,6 +147,13 @@ export const ResumeSection: React.FC = () => {
               <a
                 href={resumeService.getDownloadUrl(activeResume.id)}
                 download={activeResume.file_name}
+                onClick={() =>
+                  analyticsTracker.trackDocumentDownload(
+                    activeResume.id,
+                    activeResume.title,
+                    'resume'
+                  )
+                }
                 className="flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-sm transition-all glow-green cursor-pointer shadow-lg hover:scale-105"
               >
                 <Download size={16} />
@@ -153,7 +161,14 @@ export const ResumeSection: React.FC = () => {
               </a>
 
               <button
-                onClick={() => setPreviewResume(activeResume)}
+                onClick={() => {
+                  analyticsTracker.trackDocumentPreview(
+                    activeResume.id,
+                    activeResume.title,
+                    'resume'
+                  );
+                  setPreviewResume(activeResume);
+                }}
                 className="flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 hover:border-emerald-500/40 text-zinc-200 text-xs font-semibold transition-all cursor-pointer"
               >
                 <Eye size={15} className="text-emerald-400" />

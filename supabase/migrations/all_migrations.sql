@@ -2148,3 +2148,171 @@ BEGIN
     CREATE POLICY "Admin full access scheduled publications" ON public.scheduled_publications FOR ALL TO authenticated USING (true) WITH CHECK (true);
   END IF;
 END $$;
+
+
+-- ==============================================================================
+-- Migration: 20261129000024_analytics_and_monitoring.sql
+-- Website Analytics, Visitor Insights, Performance Monitoring, Error Tracking & Alerts
+-- ==============================================================================
+
+-- 1. Analytics Events Table (Normalized, indexed, privacy-conscious)
+CREATE TABLE IF NOT EXISTS public.analytics_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id VARCHAR(128) NOT NULL,
+  visitor_id VARCHAR(128) NOT NULL,
+  event_type VARCHAR(64) NOT NULL,
+  entity_type VARCHAR(64) DEFAULT NULL,
+  entity_id VARCHAR(128) DEFAULT NULL,
+  entity_title VARCHAR(255) DEFAULT NULL,
+  path VARCHAR(512) NOT NULL,
+  referrer VARCHAR(1024) DEFAULT NULL,
+  traffic_source VARCHAR(64) DEFAULT 'direct',
+  device_type VARCHAR(32) DEFAULT 'desktop',
+  browser VARCHAR(64) DEFAULT 'unknown',
+  os VARCHAR(64) DEFAULT 'unknown',
+  duration_seconds INT DEFAULT 0,
+  metadata JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_analytics_created_at ON public.analytics_events(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_analytics_event_type ON public.analytics_events(event_type);
+CREATE INDEX IF NOT EXISTS idx_analytics_session ON public.analytics_events(session_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_visitor ON public.analytics_events(visitor_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_entity ON public.analytics_events(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_source ON public.analytics_events(traffic_source);
+CREATE INDEX IF NOT EXISTS idx_analytics_path ON public.analytics_events(path);
+
+-- 2. Performance Metrics Table
+CREATE TABLE IF NOT EXISTS public.performance_metrics (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id VARCHAR(128) DEFAULT NULL,
+  metric_type VARCHAR(64) NOT NULL,
+  value NUMERIC(10, 2) NOT NULL,
+  rating VARCHAR(32) DEFAULT 'good',
+  route VARCHAR(512) NOT NULL,
+  device_type VARCHAR(32) DEFAULT 'desktop',
+  metadata JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_perf_created_at ON public.performance_metrics(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_perf_metric_type ON public.performance_metrics(metric_type);
+CREATE INDEX IF NOT EXISTS idx_perf_route ON public.performance_metrics(route);
+
+-- 3. System Errors Table
+CREATE TABLE IF NOT EXISTS public.system_errors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  error_type VARCHAR(64) NOT NULL,
+  message TEXT NOT NULL,
+  stack_trace TEXT DEFAULT NULL,
+  route VARCHAR(512) NOT NULL,
+  method VARCHAR(16) DEFAULT 'GET',
+  status_code INT DEFAULT 500,
+  severity VARCHAR(32) DEFAULT 'error',
+  frequency INT DEFAULT 1,
+  status VARCHAR(32) DEFAULT 'unresolved',
+  resolved_at TIMESTAMPTZ DEFAULT NULL,
+  resolved_by VARCHAR(255) DEFAULT NULL,
+  resolution_notes TEXT DEFAULT NULL,
+  metadata JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_errors_created_at ON public.system_errors(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_errors_status ON public.system_errors(status);
+CREATE INDEX IF NOT EXISTS idx_errors_type_severity ON public.system_errors(error_type, severity);
+CREATE INDEX IF NOT EXISTS idx_errors_route ON public.system_errors(route);
+
+-- 4. Analytics Settings & Privacy Controls
+CREATE TABLE IF NOT EXISTS public.analytics_settings (
+  id VARCHAR(64) PRIMARY KEY DEFAULT 'primary_settings',
+  is_enabled BOOLEAN DEFAULT true,
+  anonymize_ip BOOLEAN DEFAULT true,
+  exclude_admin_traffic BOOLEAN DEFAULT true,
+  retention_days INT DEFAULT 90,
+  excluded_routes TEXT[] DEFAULT ARRAY['/admin', '/admin/*']::TEXT[],
+  excluded_events TEXT[] DEFAULT ARRAY[]::TEXT[],
+  alert_repeated_api_failures_threshold INT DEFAULT 10,
+  alert_slow_api_threshold_ms INT DEFAULT 3000,
+  alert_high_error_frequency_threshold INT DEFAULT 25,
+  alert_failed_publishing_threshold INT DEFAULT 3,
+  alert_storage_upload_threshold INT DEFAULT 5,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO public.analytics_settings (
+  id, is_enabled, anonymize_ip, exclude_admin_traffic, retention_days,
+  excluded_routes, excluded_events, alert_repeated_api_failures_threshold,
+  alert_slow_api_threshold_ms, alert_high_error_frequency_threshold,
+  alert_failed_publishing_threshold, alert_storage_upload_threshold
+) VALUES (
+  'primary_settings', true, true, true, 90,
+  ARRAY['/admin', '/admin/*'], ARRAY[]::TEXT[], 10,
+  3000, 25, 3, 5
+) ON CONFLICT (id) DO NOTHING;
+
+-- 5. Monitoring Alerts Table
+CREATE TABLE IF NOT EXISTS public.monitoring_alerts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  alert_type VARCHAR(64) NOT NULL,
+  severity VARCHAR(32) DEFAULT 'warning',
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  metric_value NUMERIC(10, 2) DEFAULT NULL,
+  threshold_value NUMERIC(10, 2) DEFAULT NULL,
+  status VARCHAR(32) DEFAULT 'active',
+  acknowledged_at TIMESTAMPTZ DEFAULT NULL,
+  resolved_at TIMESTAMPTZ DEFAULT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_alerts_created_at ON public.monitoring_alerts(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_alerts_status ON public.monitoring_alerts(status);
+
+-- 6. Enable Row Level Security (RLS)
+ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.performance_metrics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.system_errors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.analytics_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.monitoring_alerts ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public can insert analytics events' AND tablename = 'analytics_events') THEN
+    CREATE POLICY "Public can insert analytics events" ON public.analytics_events FOR INSERT WITH CHECK (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Admins can view and manage analytics events' AND tablename = 'analytics_events') THEN
+    CREATE POLICY "Admins can view and manage analytics events" ON public.analytics_events FOR ALL USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public can insert performance metrics' AND tablename = 'performance_metrics') THEN
+    CREATE POLICY "Public can insert performance metrics" ON public.performance_metrics FOR INSERT WITH CHECK (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Admins can view performance metrics' AND tablename = 'performance_metrics') THEN
+    CREATE POLICY "Admins can view performance metrics" ON public.performance_metrics FOR ALL USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public can insert system errors' AND tablename = 'system_errors') THEN
+    CREATE POLICY "Public can insert system errors" ON public.system_errors FOR INSERT WITH CHECK (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Admins can view and manage system errors' AND tablename = 'system_errors') THEN
+    CREATE POLICY "Admins can view and manage system errors" ON public.system_errors FOR ALL USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Anyone can view analytics public state' AND tablename = 'analytics_settings') THEN
+    CREATE POLICY "Anyone can view analytics public state" ON public.analytics_settings FOR SELECT USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Admins can update analytics settings' AND tablename = 'analytics_settings') THEN
+    CREATE POLICY "Admins can update analytics settings" ON public.analytics_settings FOR ALL USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Admins can view and manage monitoring alerts' AND tablename = 'monitoring_alerts') THEN
+    CREATE POLICY "Admins can view and manage monitoring alerts" ON public.monitoring_alerts FOR ALL USING (true);
+  END IF;
+END $$;

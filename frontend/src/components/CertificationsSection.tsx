@@ -11,6 +11,7 @@ import {
 import { useCertifications } from '../hooks/useCertifications';
 import type { CertificationRecord } from '../services/certificationsService';
 import TechIcon from './TechIcon';
+import { analyticsTracker } from '../services/analyticsTracker';
 
 export const CertificationsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -139,7 +140,10 @@ export const CertificationsSection: React.FC = () => {
                   <div className="flex items-center gap-2">
                     {c.certificate_image_url && (
                       <button
-                        onClick={() => setPreviewCert(c)}
+                        onClick={() => {
+                          analyticsTracker.trackDocumentPreview(c.id, c.title, 'certificate');
+                          setPreviewCert(c);
+                        }}
                         className="p-1.5 text-zinc-400 hover:text-white rounded bg-zinc-900 hover:bg-zinc-800 transition-colors"
                         title="View Certificate Document"
                       >
@@ -151,6 +155,7 @@ export const CertificationsSection: React.FC = () => {
                         href={c.credential_url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => analyticsTracker.trackExternalLink(c.credential_url!, 'certificate_verify')}
                         className="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white text-[11px] font-semibold inline-flex items-center gap-1 border border-emerald-500/30 transition-all"
                       >
                         Verify <ExternalLink size={11} />

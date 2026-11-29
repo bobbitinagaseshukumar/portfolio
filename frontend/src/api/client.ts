@@ -137,6 +137,14 @@ class ApiClient {
     });
   }
 
+  public async patch<T>(endpoint: string, body?: any, options?: RequestInit & { timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+      ...options,
+    });
+  }
+
   public async delete<T>(endpoint: string, options?: RequestInit & { timeout?: number }): Promise<T> {
     return this.request<T>(endpoint, { method: 'DELETE', ...options });
   }

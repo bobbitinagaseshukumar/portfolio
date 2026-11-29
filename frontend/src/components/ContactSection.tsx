@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { GithubIcon } from './GithubIcon';
 import confetti from 'canvas-confetti';
+import { analyticsTracker } from '../services/analyticsTracker';
 
 export const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -17,6 +18,7 @@ export const ContactSection: React.FC = () => {
     }
 
     setStatus('loading');
+    analyticsTracker.trackContactAction('submit');
 
     try {
       // Send to backend endpoint
@@ -87,6 +89,7 @@ export const ContactSection: React.FC = () => {
             <div className="space-y-4">
               <a
                 href="mailto:nagaseshukumarbobbiti@gmail.com"
+                onClick={() => analyticsTracker.trackContactAction('email_click')}
                 className="flex items-center gap-4 p-4 rounded-xl bg-zinc-950/80 border border-emerald-950/80 hover:border-emerald-500/40 transition-colors group"
               >
                 <div className="w-12 h-12 rounded-lg bg-emerald-950/80 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
@@ -116,6 +119,7 @@ export const ContactSection: React.FC = () => {
                 href="https://github.com/bobbitinagaseshukumar"
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => analyticsTracker.trackContactAction('social_click', 'GitHub')}
                 className="flex items-center gap-4 p-4 rounded-xl bg-zinc-950/80 border border-emerald-950/80 hover:border-emerald-500/40 transition-colors group"
               >
                 <div className="w-12 h-12 rounded-lg bg-emerald-950/80 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">

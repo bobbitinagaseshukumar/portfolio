@@ -4,6 +4,7 @@ import { ExternalLink, ArrowRight, FolderKanban, Star } from 'lucide-react';
 import { GithubIcon } from './GithubIcon';
 import TechIcon from './TechIcon';
 import { useProjects } from '../hooks/useProjects';
+import { analyticsTracker } from '../services/analyticsTracker';
 
 export const ProjectsSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -133,7 +134,16 @@ export const ProjectsSection: React.FC = () => {
 
                     {/* Title */}
                     <h3 className="text-xl font-bold text-white mb-2 group-hover:text-emerald-300 transition-colors">
-                      <Link to={`/projects/${p.slug || p.id}`}>
+                      <Link
+                        to={`/projects/${p.slug || p.id}`}
+                        onClick={() =>
+                          analyticsTracker.trackProjectInteraction(
+                            p.id || p.slug,
+                            p.title,
+                            'click'
+                          )
+                        }
+                      >
                         {p.title}
                       </Link>
                     </h3>
