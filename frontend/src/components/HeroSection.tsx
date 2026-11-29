@@ -1,99 +1,169 @@
 import React from 'react';
-import { Sparkles, ArrowRight, Mail, GraduationCap, Award } from 'lucide-react';
-import { GithubIcon } from './GithubIcon';
+import { ArrowRight, Download, MapPin, GraduationCap, CheckCircle2 } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
+import { useResumes } from '../hooks/useResumes';
 
 interface HeroProps {
   onExploreProjects: () => void;
   onContactClick: () => void;
-  onReplayIntro: () => void;
+  onReplayIntro?: () => void;
 }
 
 export const HeroSection: React.FC<HeroProps> = ({
   onExploreProjects,
   onContactClick,
-  onReplayIntro,
 }) => {
   const { profile } = useProfile();
+  const { defaultResume } = useResumes();
+
+  const handleDownloadResume = () => {
+    if (defaultResume?.file_url) {
+      window.open(defaultResume.file_url, '_blank');
+    } else {
+      const resumeElement = document.getElementById('resume');
+      if (resumeElement) {
+        resumeElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
 
   return (
-    <section id="hero" className="relative min-h-screen pt-32 pb-20 flex items-center justify-center overflow-hidden">
-      {/* Background Glow Orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/3 left-1/4 w-[350px] h-[350px] bg-green-500/8 rounded-full blur-[100px] pointer-events-none" />
+    <section id="hero" className="relative min-h-[90vh] pt-36 pb-20 flex items-center bg-white overflow-hidden">
+      {/* Subtle background grid pattern */}
+      <div
+        className="absolute inset-0 opacity-[0.4] pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(#E8E8E8 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
 
-      <div className="max-w-5xl mx-auto px-6 relative z-10 flex flex-col items-center text-center">
-        {/* Status Pill */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-mono tracking-wide mb-8 glow-green animate-bounce">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>{profile.availabilityStatus}</span>
-        </div>
-
-        {/* Hero Title */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tight leading-[1.1] mb-6">
-          Hi, I&apos;m{' '}
-          <span className="bg-gradient-to-r from-emerald-400 via-green-300 to-teal-400 bg-clip-text text-transparent text-glow">
-            {profile.name}
-          </span>
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-lg sm:text-xl text-zinc-400 max-w-3xl leading-relaxed mb-10">
-          {profile.shortIntro || profile.tagline}
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
-          <button
-            onClick={onExploreProjects}
-            className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-sm shadow-lg hover:scale-105 transition-all glow-green cursor-pointer"
-          >
-            <span>Explore Projects</span>
-            <ArrowRight size={16} />
-          </button>
-
-          <button
-            onClick={onContactClick}
-            className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-emerald-500/30 hover:border-emerald-400 text-zinc-200 font-semibold text-sm hover:scale-105 transition-all cursor-pointer"
-          >
-            <Mail size={16} className="text-emerald-400" />
-            <span>Get in Touch</span>
-          </button>
-
-          <button
-            onClick={onReplayIntro}
-            className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/20 text-emerald-300 font-semibold text-sm transition-all cursor-pointer"
-          >
-            <Sparkles size={16} className="text-emerald-400" />
-            <span>Replay 3D Intro</span>
-          </button>
-        </div>
-
-        {/* Academic Proof Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-3xl">
-          <div className="p-6 rounded-2xl bg-zinc-950/70 border border-emerald-950/80 backdrop-blur-sm flex flex-col items-center">
-            <div className="flex items-center gap-2 text-emerald-400 mb-2">
-              <GraduationCap size={20} />
-              <span className="text-2xl font-bold font-mono">{profile.cgpa}</span>
+      <div className="max-w-6xl mx-auto px-6 relative z-10 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          
+          {/* Left Column (approx 58% -> 7 cols) */}
+          <div className="lg:col-span-7 flex flex-col items-start text-left">
+            {/* Top Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7F8FA] border border-[#E8E8E8] text-xs font-mono tracking-wider text-[#606060] uppercase mb-6">
+              <span className="w-2 h-2 rounded-full bg-[#315EFB]" />
+              <span>Full Stack Developer · Student Developer</span>
             </div>
-            <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">Academic CGPA</span>
+
+            {/* Main Heading */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#111111] tracking-tight leading-[1.1] mb-5">
+              Hi, I&apos;m <span className="text-[#111111] underline decoration-[#315EFB] decoration-wavy decoration-2 underline-offset-8">{profile.name}</span>.
+            </h1>
+
+            {/* Subtext */}
+            <p className="text-lg sm:text-xl font-medium text-[#606060] leading-relaxed mb-4">
+              I build modern web experiences with clean design, powerful technology, and thoughtful interactions.
+            </p>
+
+            {/* Editorial Bio */}
+            <p className="text-sm sm:text-base text-[#8A8A8A] leading-relaxed mb-8 max-w-xl">
+              {profile.shortIntro ||
+                'Computer Science & Machine Learning undergraduate with a passion for building robust full-stack applications, scalable backend architectures, and elegant user interfaces.'}
+            </p>
+
+            {/* Action Buttons */}
+            <div className="flex flex-wrap items-center gap-3.5 mb-10 w-full sm:w-auto">
+              <button
+                onClick={onExploreProjects}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#111111] hover:bg-[#315EFB] text-white font-medium text-sm transition-all duration-200 shadow-sm cursor-pointer"
+              >
+                <span>Explore My Projects</span>
+                <ArrowRight size={16} />
+              </button>
+
+              <button
+                onClick={handleDownloadResume}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-[#F7F8FA] border border-[#E8E8E8] text-[#111111] font-medium text-sm transition-all duration-200 cursor-pointer shadow-xs"
+              >
+                <Download size={15} className="text-[#606060]" />
+                <span>Download Resume</span>
+              </button>
+
+              <button
+                onClick={onContactClick}
+                className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-[#111111] hover:text-[#315EFB] transition-colors cursor-pointer ml-1"
+              >
+                <span>Contact Me</span>
+                <span className="text-base">→</span>
+              </button>
+            </div>
+
+            {/* Bottom Horizontal Info Strip */}
+            <div className="w-full bg-[#F7F8FA] border border-[#E8E8E8] rounded-xl p-3.5 px-5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#606060]">
+              <div className="flex items-center gap-2">
+                <MapPin size={14} className="text-[#8A8A8A]" />
+                <span>{profile.location || 'Guntur, AP, India'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <GraduationCap size={14} className="text-[#8A8A8A]" />
+                <span>B.Tech CSM (CGPA {profile.cgpa || '9.2'})</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="text-[#111111] font-medium">{profile.availabilityStatus || 'Available for Projects'}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-zinc-950/70 border border-emerald-950/80 backdrop-blur-sm flex flex-col items-center">
-            <div className="flex items-center gap-2 text-emerald-400 mb-2">
-              <Award size={20} />
-              <span className="text-2xl font-bold font-mono">{profile.graduationYear}</span>
+          {/* Right Column (approx 42% -> 5 cols) Showcase Card */}
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-md rounded-2xl bg-[#F7F8FA] border border-[#E8E8E8] p-6 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md">
+              {/* Card Header */}
+              <div className="flex items-center justify-between pb-4 border-b border-[#E8E8E8] mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-white border border-[#E8E8E8] flex items-center justify-center text-sm font-bold text-[#111111] shadow-xs">
+                    NS
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-[#111111]">Naga Seshu Kumar</h3>
+                    <p className="text-xs text-[#8A8A8A] font-mono">Full Stack Engineer</p>
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EBF0FF] text-[#315EFB] text-[11px] font-mono font-medium">
+                  <CheckCircle2 size={12} />
+                  <span>Verified</span>
+                </div>
+              </div>
+
+              {/* Card Interactive Code / Technical Composition */}
+              <div className="rounded-xl bg-white border border-[#E8E8E8] p-4 text-xs font-mono text-[#606060] mb-5 shadow-inner space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-[#8A8A8A] border-b border-[#F1F3F6] pb-2">
+                  <span>developer.profile.ts</span>
+                  <span className="text-emerald-600 font-bold">● Active 2026</span>
+                </div>
+                <div className="pt-1 space-y-1 text-[11px] leading-relaxed">
+                  <p><span className="text-[#315EFB]">const</span> engineer = &#123;</p>
+                  <p className="pl-4">name: <span className="text-[#111111]">&apos;Naga Seshu Kumar&apos;</span>,</p>
+                  <p className="pl-4">education: <span className="text-[#111111]">&apos;B.Tech CSM @ Vignan&apos;</span>,</p>
+                  <p className="pl-4">cgpa: <span className="text-[#315EFB]">9.2</span>,</p>
+                  <p className="pl-4">stack: [<span className="text-[#111111]">&apos;React&apos;</span>, <span className="text-[#111111]">&apos;Node.js&apos;</span>, <span className="text-[#111111]">&apos;PostgreSQL&apos;</span>],</p>
+                  <p className="pl-4">status: <span className="text-emerald-600">&apos;Open for Opportunities&apos;</span></p>
+                  <p>&#125;;</p>
+                </div>
+              </div>
+
+              {/* Quick Metrics in Card */}
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-3 rounded-xl bg-white border border-[#E8E8E8]">
+                  <span className="block text-lg font-bold text-[#111111] font-mono">9.2</span>
+                  <span className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">CGPA</span>
+                </div>
+                <div className="p-3 rounded-xl bg-white border border-[#E8E8E8]">
+                  <span className="block text-lg font-bold text-[#111111] font-mono">2029</span>
+                  <span className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">Graduation</span>
+                </div>
+                <div className="p-3 rounded-xl bg-white border border-[#E8E8E8]">
+                  <span className="block text-lg font-bold text-[#315EFB] font-mono">15+</span>
+                  <span className="text-[10px] uppercase tracking-wider text-[#8A8A8A]">Technologies</span>
+                </div>
+              </div>
             </div>
-            <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">B.Tech CSM Target</span>
           </div>
 
-          <div className="p-6 rounded-2xl bg-zinc-950/70 border border-emerald-950/80 backdrop-blur-sm flex flex-col items-center">
-            <div className="flex items-center gap-2 text-emerald-400 mb-2">
-              <GithubIcon size={20} />
-              <span className="text-2xl font-bold font-mono">{profile.interests?.length || 5}+</span>
-            </div>
-            <span className="text-xs uppercase tracking-wider text-zinc-400 font-medium">Core Tech Pillars</span>
-          </div>
         </div>
       </div>
     </section>

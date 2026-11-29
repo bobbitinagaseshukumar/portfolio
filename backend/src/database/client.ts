@@ -1,3 +1,8 @@
+import dns from 'dns';
+try {
+  dns.setDefaultResultOrder('ipv4first');
+} catch {}
+
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Pool, QueryResult, QueryResultRow } from 'pg';
 import { env } from '../config/env';

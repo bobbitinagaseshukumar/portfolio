@@ -6,49 +6,55 @@ export const AchievementsSection: React.FC = () => {
     {
       title: 'Top Academic Standing — 9.2 CGPA',
       subtitle: 'Vignan Lara Institute of Technology & Science',
-      desc: 'Consistent first-class performance in computer science, mathematics, and machine learning coursework.',
-      icon: <Award size={20} className="text-emerald-400" />,
+      desc: 'Consistent first-class performance across computer science foundations, algorithm analysis, and machine learning coursework.',
+      icon: <Award size={22} className="text-[#315EFB]" />,
     },
     {
       title: 'Active Technical Problem Solver',
       subtitle: 'Competitive Coding & DSA',
-      desc: 'Continuous problem-solving on algorithmic platforms, applying object-oriented design and optimization.',
-      icon: <Trophy size={20} className="text-emerald-400" />,
+      desc: 'Regular computational problem solving across data structures and algorithmic challenges with high runtime efficiency.',
+      icon: <Trophy size={22} className="text-[#315EFB]" />,
     },
     {
-      title: 'Full-Stack Portfolio Engineering',
-      subtitle: 'Creative Web Technology',
-      desc: 'Self-architected 3D WebGL engine foundation, real-time audio synthesis, and custom admin CMS.',
-      icon: <Star size={20} className="text-emerald-400" />,
+      title: 'Full-Stack Cloud Engineering',
+      subtitle: 'Modern Web Architecture',
+      desc: 'Architecting scalable cloud backends, secure multi-factor authentication, PostgreSQL databases, and reactive frontend experiences.',
+      icon: <Star size={22} className="text-[#315EFB]" />,
     },
   ];
 
   return (
-    <section id="achievements" className="py-24 bg-[#070b09] relative border-t border-emerald-950/40">
+    <section id="achievements" className="py-24 bg-[#F7F8FA] border-t border-[#E8E8E8] relative">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col items-center text-center mb-16">
-          <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 mb-2">
-            07. Verified Milestones
+        
+        {/* Section Header */}
+        <div className="max-w-2xl mb-16 text-left">
+          <span className="text-xs uppercase font-mono tracking-widest text-[#8A8A8A] block mb-2">
+            Milestones
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Academic Achievements
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] tracking-tight">
+            Achievements & milestones.
           </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-emerald-500 to-green-400 rounded-full mt-4" />
+          <div className="w-12 h-0.5 bg-[#315EFB] mt-4 mb-3" />
+          <p className="text-base text-[#606060]">
+            Recognitions, academic honors, and engineering accomplishments.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* 3-Column Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {achievements.map((item) => (
             <div
               key={item.title}
-              className="p-8 rounded-2xl bg-zinc-950/90 border border-emerald-950/80 hover:border-emerald-500/40 transition-all shadow-xl flex flex-col justify-between"
+              className="p-7 rounded-2xl bg-white border border-[#E8E8E8] hover:border-[#315EFB]/40 hover:shadow-md transition-all duration-200 shadow-xs flex flex-col justify-between"
             >
               <div>
-                <div className="w-12 h-12 rounded-xl bg-emerald-950/80 border border-emerald-500/30 flex items-center justify-center mb-6">
+                <div className="w-12 h-12 rounded-xl bg-[#EBF0FF] border border-[#315EFB]/20 flex items-center justify-center mb-5 shadow-2xs">
                   {item.icon}
                 </div>
-                <h3 className="text-lg font-bold text-white mb-1">{item.title}</h3>
-                <p className="text-xs text-emerald-400 font-mono mb-4">{item.subtitle}</p>
-                <p className="text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
+                <h3 className="text-base font-bold text-[#111111] mb-1 leading-snug">{item.title}</h3>
+                <p className="text-xs text-[#315EFB] font-mono mb-3">{item.subtitle}</p>
+                <p className="text-sm text-[#606060] leading-relaxed">{item.desc}</p>
               </div>
             </div>
           ))}
@@ -57,3 +63,5 @@ export const AchievementsSection: React.FC = () => {
     </section>
   );
 };
+
+export default AchievementsSection;

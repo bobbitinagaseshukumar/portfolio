@@ -10,7 +10,6 @@ import {
   X,
   ZoomIn,
   ZoomOut,
-  Sparkles,
   FileSpreadsheet,
 } from 'lucide-react';
 import { useResumes } from '../hooks/useResumes';
@@ -23,7 +22,6 @@ export const ResumeSection: React.FC = () => {
   const [previewResume, setPreviewResume] = useState<ResumeItem | null>(null);
   const [previewZoom, setPreviewZoom] = useState<number>(100);
 
-  // Active resume being displayed: user-selected or default or first available
   const activeResume: ResumeItem | null =
     (selectedId ? resumes.find((r) => r.id === selectedId) : null) ||
     defaultResume ||
@@ -39,236 +37,209 @@ export const ResumeSection: React.FC = () => {
   };
 
   return (
-    <section id="resume" className="py-24 bg-[#070b09] relative border-t border-emerald-950/40">
-      {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-emerald-600/5 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto px-6 relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col items-center text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 text-xs font-mono tracking-widest uppercase mb-3">
-            <Sparkles size={12} />
-            <span>09. Formal Dossier</span>
+    <section id="resume" className="py-20 bg-white border-t border-[#E8E8E8] relative">
+      <div className="max-w-5xl mx-auto px-6">
+        
+        {/* Main Resume Container Card */}
+        <div className="bg-[#F7F8FA] border border-[#E8E8E8] rounded-3xl p-8 sm:p-12 shadow-sm transition-all">
+          
+          {/* Header & Subtext */}
+          <div className="max-w-2xl mb-8">
+            <span className="text-xs uppercase font-mono tracking-widest text-[#8A8A8A] block mb-2">
+              Curriculum Vitae
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+              Want to know more about my work?
+            </h2>
+            <div className="w-12 h-0.5 bg-[#315EFB] mt-3 mb-3" />
+            <p className="text-base text-[#606060]">
+              Explore my resume for a detailed overview of my education, technical proficiencies, selected projects, and engineering experience.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Curriculum Vitae & Technical Resumes
-          </h2>
-          <p className="text-sm text-zinc-400 max-w-xl mt-3 leading-relaxed">
-            Verified academic credentials, genuine coursework at Vignan Lara Institute, core engineering proficiencies, and targeted specialization editions.
-          </p>
-          <div className="w-16 h-1 bg-gradient-to-r from-emerald-500 to-green-400 rounded-full mt-4" />
-        </div>
 
-        {/* Multi-Version Selector Tabs (if multiple published versions exist) */}
-        {!loading && resumes.length > 1 && (
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8">
-            {resumes.map((r) => {
-              const isSelected = activeResume?.id === r.id;
-              return (
-                <button
-                  key={r.id}
-                  onClick={() => setSelectedId(r.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-emerald-500/15 border border-emerald-500/50 text-emerald-300 shadow-md shadow-emerald-950/40 font-semibold'
-                      : 'bg-zinc-950/80 border border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
-                  }`}
-                >
-                  <FileText size={14} className={isSelected ? 'text-emerald-400' : 'text-zinc-400'} />
-                  <span>{r.category}</span>
-                  {r.is_default && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Primary Default" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+          {/* Multi-Version Selector Tabs (if multiple exist) */}
+          {!loading && resumes.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 mb-8">
+              {resumes.map((r) => {
+                const isSelected = activeResume?.id === r.id;
+                return (
+                  <button
+                    key={r.id}
+                    onClick={() => setSelectedId(r.id)}
+                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#111111] text-white shadow-xs'
+                        : 'bg-white border border-[#E8E8E8] text-[#606060] hover:text-[#111111]'
+                    }`}
+                  >
+                    <FileText size={13} />
+                    <span>{r.category}</span>
+                    {r.is_default && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#315EFB]" title="Primary Default" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-        {/* Main Resume Showcase Card */}
-        {activeResume && (
-          <div className="p-8 sm:p-12 rounded-3xl bg-zinc-950/90 border border-emerald-950/80 shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 backdrop-blur-sm relative overflow-hidden">
-            {/* Subtle Accent Glow Corner */}
-            <div className="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="space-y-4 max-w-2xl">
-              {/* Header Badge */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
-                  <FileText size={13} />
-                  <span>Naga Seshu Kumar • {activeResume.category}</span>
-                </span>
-
-                {activeResume.is_default && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">
-                    <Star size={11} className="fill-emerald-400 text-emerald-400" />
-                    <span>Primary Dossier</span>
+          {activeResume && (
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 pt-6 border-t border-[#E8E8E8]">
+              <div className="space-y-4 max-w-xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E8E8E8] text-[#111111] text-xs font-mono">
+                    <FileText size={12} className="text-[#315EFB]" />
+                    <span>Naga Seshu Kumar • {activeResume.category}</span>
                   </span>
-                )}
 
-                <span className="px-2.5 py-0.5 rounded-md bg-blue-950/40 border border-blue-500/30 text-blue-300 text-[11px] font-mono">
-                  {activeResume.version_label}
-                </span>
+                  {activeResume.is_default && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EBF0FF] text-[#315EFB] text-[11px] font-semibold">
+                      <Star size={11} className="fill-current" />
+                      <span>Primary Dossier</span>
+                    </span>
+                  )}
+
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-[#E8E8E8] text-[#606060] text-[11px] font-mono">
+                    {activeResume.version_label}
+                  </span>
+                </div>
+
+                <h3 className="text-xl font-bold text-[#111111] tracking-tight">
+                  {activeResume.title}
+                </h3>
+
+                <p className="text-sm text-[#606060] leading-relaxed">
+                  {activeResume.description}
+                </p>
+
+                <div className="flex flex-wrap gap-4 text-xs text-[#606060] pt-2">
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 size={14} className="text-emerald-600" />
+                    <span>Verified 9.2 CGPA • B.Tech CSM</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 font-mono text-[#8A8A8A]">
+                    <FileSpreadsheet size={13} />
+                    <span>{formatFileSize(activeResume.file_size_bytes)}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[#8A8A8A]">
+                    <Calendar size={13} />
+                    <span>Updated {new Date(activeResume.updated_at || activeResume.uploaded_at).toLocaleDateString()}</span>
+                  </span>
+                </div>
               </div>
 
-              {/* Title */}
-              <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                {activeResume.title}
-              </h3>
+              {/* Action Buttons */}
+              <div className="flex flex-wrap sm:flex-nowrap gap-3 shrink-0 w-full sm:w-auto">
+                <a
+                  href={resumeService.getDownloadUrl(activeResume.id)}
+                  download={activeResume.file_name}
+                  onClick={() =>
+                    analyticsTracker.trackDocumentDownload(
+                      activeResume.id,
+                      activeResume.title,
+                      'resume'
+                    )
+                  }
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#111111] hover:bg-[#315EFB] text-white font-medium text-sm transition-all shadow-xs cursor-pointer flex-1 sm:flex-none"
+                >
+                  <Download size={15} />
+                  <span>Download Resume</span>
+                </a>
 
-              {/* Description */}
-              <p className="text-zinc-400 text-sm leading-relaxed">
-                {activeResume.description}
-              </p>
-
-              {/* Verified Proof Points */}
-              <div className="flex flex-wrap gap-4 text-xs text-zinc-300 pt-2 border-t border-zinc-900">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-emerald-400" />
-                  <span>Verified 9.2 CGPA • B.Tech CSM</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-emerald-400" />
-                  <span>Vignan Lara Institute Coursework</span>
-                </span>
-                <span className="flex items-center gap-1.5 text-zinc-400 font-mono">
-                  <FileSpreadsheet size={14} className="text-emerald-400" />
-                  <span>{formatFileSize(activeResume.file_size_bytes)}</span>
-                </span>
-                <span className="flex items-center gap-1.5 text-zinc-400">
-                  <Calendar size={13} />
-                  <span>Updated {new Date(activeResume.updated_at || activeResume.uploaded_at).toLocaleDateString()}</span>
-                </span>
+                <button
+                  onClick={() => {
+                    analyticsTracker.trackDocumentPreview(
+                      activeResume.id,
+                      activeResume.title,
+                      'resume'
+                    );
+                    setPreviewResume(activeResume);
+                    setPreviewZoom(100);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-[#EEEEEE] border border-[#E8E8E8] text-[#111111] font-medium text-sm transition-all cursor-pointer flex-1 sm:flex-none shadow-2xs"
+                >
+                  <Eye size={15} />
+                  <span>Preview</span>
+                </button>
               </div>
             </div>
+          )}
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3.5 w-full lg:w-auto shrink-0">
-              <a
-                href={resumeService.getDownloadUrl(activeResume.id)}
-                download={activeResume.file_name}
-                onClick={() =>
-                  analyticsTracker.trackDocumentDownload(
-                    activeResume.id,
-                    activeResume.title,
-                    'resume'
-                  )
-                }
-                className="flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-sm transition-all glow-green cursor-pointer shadow-lg hover:scale-105"
-              >
-                <Download size={16} />
-                <span>Download Resume (PDF)</span>
-              </a>
+        </div>
 
-              <button
-                onClick={() => {
-                  analyticsTracker.trackDocumentPreview(
-                    activeResume.id,
-                    activeResume.title,
-                    'resume'
-                  );
-                  setPreviewResume(activeResume);
-                }}
-                className="flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 hover:border-emerald-500/40 text-zinc-200 text-xs font-semibold transition-all cursor-pointer"
-              >
-                <Eye size={15} className="text-emerald-400" />
-                <span>Preview Document</span>
-              </button>
+        {/* Modal Document Preview */}
+        {previewResume && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+            <div className="bg-white border border-[#E8E8E8] rounded-2xl max-w-4xl w-full p-6 shadow-2xl relative max-h-[92vh] flex flex-col">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E8E8E8] mb-4">
+                <div className="flex items-center gap-3">
+                  <FileText className="text-[#315EFB]" size={20} />
+                  <div>
+                    <h3 className="text-base font-bold text-[#111111]">{previewResume.title}</h3>
+                    <p className="text-xs text-[#8A8A8A] font-mono">{previewResume.version_label} • {formatFileSize(previewResume.file_size_bytes)}</p>
+                  </div>
+                </div>
 
-              <a
-                href="#contact"
-                className="flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-xl text-zinc-400 hover:text-zinc-200 text-xs font-medium transition-colors"
-              >
-                <span>Have specific criteria? Get in touch →</span>
-              </a>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setPreviewZoom((z) => Math.max(50, z - 15))}
+                    className="p-1.5 rounded-lg border border-[#E8E8E8] hover:bg-[#F7F8FA] text-[#606060] cursor-pointer"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut size={16} />
+                  </button>
+                  <span className="text-xs font-mono text-[#606060] w-12 text-center">{previewZoom}%</span>
+                  <button
+                    onClick={() => setPreviewZoom((z) => Math.min(200, z + 15))}
+                    className="p-1.5 rounded-lg border border-[#E8E8E8] hover:bg-[#F7F8FA] text-[#606060] cursor-pointer"
+                    title="Zoom In"
+                  >
+                    <ZoomIn size={16} />
+                  </button>
+                  <button
+                    onClick={() => setPreviewResume(null)}
+                    className="p-1.5 rounded-lg border border-[#E8E8E8] hover:bg-[#F7F8FA] text-[#8A8A8A] hover:text-[#111111] cursor-pointer ml-2"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Viewer iframe / preview */}
+              <div className="flex-1 overflow-auto rounded-xl border border-[#E8E8E8] bg-[#F7F8FA] min-h-[450px]">
+                <iframe
+                  src={previewResume.file_url}
+                  title={previewResume.title}
+                  className="w-full h-full min-h-[500px]"
+                  style={{ transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-4 mt-2">
+                <span className="text-xs text-[#8A8A8A] font-mono">Verified official PDF document</span>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={previewResume.file_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-[#315EFB] font-semibold hover:underline"
+                  >
+                    <span>Open in new tab</span>
+                    <ExternalLink size={12} />
+                  </a>
+                  <button
+                    onClick={() => setPreviewResume(null)}
+                    className="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         )}
+
       </div>
-
-      {/* PDF PREVIEW MODAL */}
-      {previewResume && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="relative w-full max-w-4xl h-[90vh] bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl flex flex-col">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-850 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                  <FileText size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    {previewResume.title}
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    {previewResume.file_name} • {previewResume.version_label}
-                  </p>
-                </div>
-              </div>
-
-              {/* Modal Controls */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setPreviewZoom((z) => Math.max(50, z - 15))}
-                  className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
-                  title="Zoom Out"
-                >
-                  <ZoomOut size={16} />
-                </button>
-                <span className="text-xs font-mono text-zinc-400 w-12 text-center">{previewZoom}%</span>
-                <button
-                  onClick={() => setPreviewZoom((z) => Math.min(200, z + 15))}
-                  className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
-                  title="Zoom In"
-                >
-                  <ZoomIn size={16} />
-                </button>
-
-                <a
-                  href={previewResume.file_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
-                >
-                  <ExternalLink size={14} />
-                  <span className="hidden sm:inline">Fullscreen</span>
-                </a>
-
-                <a
-                  href={resumeService.getDownloadUrl(previewResume.id)}
-                  download={previewResume.file_name}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
-                >
-                  <Download size={14} />
-                  <span>Download</span>
-                </a>
-
-                <button
-                  onClick={() => setPreviewResume(null)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors ml-2"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-            </div>
-
-            {/* PDF Viewer Body */}
-            <div className="flex-1 mt-4 rounded-2xl bg-zinc-900 border border-zinc-850 overflow-hidden relative flex items-center justify-center">
-              {previewResume.file_url ? (
-                <iframe
-                  src={`${previewResume.file_url}#zoom=${previewZoom}`}
-                  title={previewResume.title}
-                  className="w-full h-full border-0 rounded-2xl bg-zinc-900"
-                />
-              ) : (
-                <div className="text-center p-8 text-zinc-400">
-                  <p className="text-sm">Preview document is loading or unavailable.</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

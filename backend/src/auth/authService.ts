@@ -242,7 +242,7 @@ export const authService = {
 
     // Persist into PostgreSQL admin_otps table
     try {
-      await queryPg(
+      const pgRes = await queryPg(
         `INSERT INTO admin_otps (
            admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
            resend_available_at, expires_at, is_verified, ip_address, user_agent
@@ -263,7 +263,32 @@ export const authService = {
           clientMeta.userAgent || null,
         ]
       );
-    } catch {}
+      if (!pgRes) {
+        // Fallback with NULL admin_id if foreign key fails
+        await queryPg(
+          `INSERT INTO admin_otps (
+             admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
+             resend_available_at, expires_at, is_verified, ip_address, user_agent
+           ) VALUES (NULL, $1, $2, $3, 0, 5, $4, $5, false, $6, $7)
+           ON CONFLICT (transaction_id) DO UPDATE SET
+             otp_hash = EXCLUDED.otp_hash,
+             attempts = 0,
+             resend_available_at = EXCLUDED.resend_available_at,
+             expires_at = EXCLUDED.expires_at`,
+          [
+            admin.email,
+            transactionId,
+            otpHash,
+            resendAvailableAt.toISOString(),
+            expiresAt.toISOString(),
+            sanitizeIpForDb(clientMeta.ipAddress),
+            clientMeta.userAgent || null,
+          ]
+        );
+      }
+    } catch (err: any) {
+      console.warn('[authService] Error persisting OTP to PostgreSQL:', err?.message);
+    }
 
     // Also persist into Supabase admin_otps table if configured
     const client = getSupabaseAdminClient();
@@ -624,7 +649,7 @@ export const authService = {
 
     // Persist into PostgreSQL admin_otps table
     try {
-      await queryPg(
+      const pgRes = await queryPg(
         `INSERT INTO admin_otps (
            admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
            resend_available_at, expires_at, is_verified, ip_address, user_agent
@@ -645,7 +670,32 @@ export const authService = {
           clientMeta.userAgent || null,
         ]
       );
-    } catch {}
+      if (!pgRes) {
+        // Fallback with NULL admin_id if foreign key fails
+        await queryPg(
+          `INSERT INTO admin_otps (
+             admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
+             resend_available_at, expires_at, is_verified, ip_address, user_agent
+           ) VALUES (NULL, $1, $2, $3, 0, 5, $4, $5, false, $6, $7)
+           ON CONFLICT (transaction_id) DO UPDATE SET
+             otp_hash = EXCLUDED.otp_hash,
+             attempts = 0,
+             resend_available_at = EXCLUDED.resend_available_at,
+             expires_at = EXCLUDED.expires_at`,
+          [
+            admin.email,
+            transactionId,
+            otpHash,
+            resendAvailableAt.toISOString(),
+            expiresAt.toISOString(),
+            sanitizeIpForDb(clientMeta.ipAddress),
+            clientMeta.userAgent || null,
+          ]
+        );
+      }
+    } catch (err: any) {
+      console.warn('[authService] Error persisting OTP to PostgreSQL:', err?.message);
+    }
 
     const client = getSupabaseAdminClient();
     if (client) {

@@ -3,11 +3,11 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-route
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
+import { QuickProfileSection } from './components/QuickProfileSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
-import { ExperienceSection } from './components/ExperienceSection';
 import { EducationSection } from './components/EducationSection';
-import { LearningJourneySection } from './components/LearningJourneySection';
+import { ExperienceSection } from './components/ExperienceSection';
 import { AchievementsSection } from './components/AchievementsSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ResumeSection } from './components/ResumeSection';
@@ -52,40 +52,52 @@ function PortfolioMain({
   const dummyNoop = () => {};
 
   return (
-    <div className="relative min-h-screen bg-[#050807]">
-      {/* Sleek, high-performance ambient backdrop without GPU WebGL lag */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute top-1/3 -right-40 w-96 h-96 bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
-      </div>
-
-      {/* Navigation Header */}
+    <div className="relative min-h-screen bg-white text-[#111111]">
+      {/* 1. Top Navigation Header */}
       <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
 
-      {/* Scrollable Content Layer (All Chapters in sequence) */}
-      <main className="relative z-10">
+      {/* 2 - 12. Main Content Sections in Strict Sequence */}
+      <main className="relative z-10 bg-white">
+        {/* 2. Hero Section */}
         <HeroSection
           onExploreProjects={() => navigateToSection('projects')}
           onContactClick={() => navigateToSection('contact')}
           onReplayIntro={dummyNoop}
         />
+
+        {/* 3. Professional Introduction / About */}
         <AboutSection />
+
+        {/* 4. Quick Profile Information */}
+        <QuickProfileSection />
+
+        {/* 5. Technical Skills */}
         <SkillsSection />
+
+        {/* 6. Featured Projects */}
         <ProjectsSection />
-        <ExperienceSection />
+
+        {/* 7. Education */}
         <EducationSection />
-        <LearningJourneySection />
+
+        {/* 8. Experience and Internships */}
+        <ExperienceSection />
+
+        {/* 9. Achievements */}
         <AchievementsSection />
+
+        {/* 10. Certifications */}
         <CertificationsSection />
+
+        {/* 11. Resume Section */}
         <ResumeSection />
+
+        {/* 12. Contact Section */}
         <ContactSection />
       </main>
 
-      {/* Outro / Footer */}
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      {/* 13. Footer */}
+      <Footer />
     </div>
   );
 }
@@ -99,7 +111,7 @@ function PublicPortfolioPage() {
 
   return (
     <ChapterProvider>
-      <div className="min-h-screen bg-[#050807] text-zinc-100 selection:bg-emerald-500 selection:text-black">
+      <div className="min-h-screen bg-white text-[#111111] selection:bg-[#315EFB] selection:text-white">
         <PortfolioMain
           onOpenAdmin={handleOpenAdmin}
         />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Cpu, Target, Compass } from 'lucide-react';
+import { GraduationCap, Code, Layers, Sparkles } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
 
 export const AboutSection: React.FC = () => {
@@ -10,78 +10,97 @@ export const AboutSection: React.FC = () => {
   }
 
   return (
-    <section id="about" className="py-24 bg-[#070b09] relative border-t border-emerald-950/40">
+    <section id="about" className="py-24 bg-white border-t border-[#E8E8E8] relative">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col items-center text-center mb-16">
-          <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 mb-2">
-            01. Background & Journey
+        
+        {/* Section Header */}
+        <div className="max-w-2xl mb-16 text-left">
+          <span className="text-xs uppercase font-mono tracking-widest text-[#8A8A8A] block mb-2">
+            About Me
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            {profile.aboutHeading}
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] tracking-tight">
+            A little about my journey.
           </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-emerald-500 to-green-400 rounded-full mt-4" />
+          <div className="w-12 h-0.5 bg-[#315EFB] mt-4" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          {/* Biography text */}
-          <div className="space-y-6 text-zinc-300 leading-relaxed text-base font-sans">
+        {/* Editorial Content & Bio Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-16">
+          <div className="lg:col-span-7 space-y-6 text-[#606060] text-base sm:text-lg leading-relaxed">
             <p>
-              I am <span className="text-emerald-400 font-semibold">{profile.name}</span>, a dedicated student of {profile.degree} at <span className="text-zinc-100 font-medium">{profile.college}</span>.
+              I am <strong className="text-[#111111] font-semibold">{profile.name}</strong>, a computer science student specializing in Artificial Intelligence & Machine Learning at <span className="text-[#111111] font-medium">{profile.college || 'Vignan Lara Institute of Technology & Science'}</span>.
             </p>
             <p>
-              {profile.aboutDescription}
+              {profile.aboutDescription ||
+                'My engineering journey focuses on the intersection of intuitive human interfaces and performant backend systems. I enjoy architecting reliable APIs, crafting responsive user interfaces, and solving real-world computational challenges.'}
             </p>
             <p>
-              {profile.detailedBio || profile.bio}
-            </p>
-            <p>
-              Currently maintaining an academic CGPA of <span className="text-emerald-400 font-mono font-bold">{profile.cgpa}</span>, I balance rigorous academic principles with active hands-on building.
+              {profile.detailedBio ||
+                profile.bio ||
+                `Maintaining an academic CGPA of ${profile.cgpa || '9.2'}, I balance rigorous academic foundations in algorithms, data structures, and mathematics with continuous, practical hands-on software development.`}
             </p>
           </div>
 
-          {/* Core Pillars */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-6 rounded-2xl bg-zinc-950/80 border border-emerald-950/80 hover:border-emerald-500/30 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 flex items-center justify-center text-emerald-400 mb-4">
-                <BookOpen size={20} />
-              </div>
-              <h3 className="text-lg font-semibold text-white mb-2">CSM Degree</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Focused on algorithms, data structures, machine learning mathematics, and artificial intelligence.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-zinc-950/80 border border-emerald-950/80 hover:border-emerald-500/30 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 flex items-center justify-center text-emerald-400 mb-4">
-                <Cpu size={20} />
-              </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Full-Stack Tech</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                End-to-end development using modern React, TypeScript, Node.js, and relational SQL databases.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-zinc-950/80 border border-emerald-950/80 hover:border-emerald-500/30 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 flex items-center justify-center text-emerald-400 mb-4">
-                <Target size={20} />
-              </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Academic Excellence</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                {profile.cgpa} CGPA at {profile.college} with proven consistency in core computer science subjects.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-zinc-950/80 border border-emerald-950/80 hover:border-emerald-500/30 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 flex items-center justify-center text-emerald-400 mb-4">
-                <Compass size={20} />
-              </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Vision {profile.graduationYear}</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                {profile.careerObjectives}
-              </p>
-            </div>
+          <div className="lg:col-span-5 bg-[#F7F8FA] border border-[#E8E8E8] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xs">
+            <h3 className="text-sm font-bold uppercase tracking-wider font-mono text-[#111111]">
+              Core Principles
+            </h3>
+            <ul className="space-y-3 text-sm text-[#606060]">
+              <li className="flex items-start gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#315EFB] mt-2 shrink-0" />
+                <span><strong className="text-[#111111]">Clean Architecture:</strong> Prioritizing maintainability, type safety, and modularity in every project.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#315EFB] mt-2 shrink-0" />
+                <span><strong className="text-[#111111]">User Centricity:</strong> Clean, uncluttered UI with high legibility and thoughtful interactions.</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#315EFB] mt-2 shrink-0" />
+                <span><strong className="text-[#111111]">Continuous Growth:</strong> Deep exploration into scalable backend microservices and applied AI.</span>
+              </li>
+            </ul>
           </div>
         </div>
+
+        {/* 4 Info Cards Below */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] hover:border-[#315EFB]/40 hover:bg-white transition-all shadow-xs">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#E8E8E8] flex items-center justify-center text-[#315EFB] mb-3.5 shadow-2xs">
+              <GraduationCap size={18} />
+            </div>
+            <h4 className="text-xs uppercase font-mono tracking-wider text-[#8A8A8A] mb-1">Education</h4>
+            <p className="text-sm font-bold text-[#111111]">B.Tech in CSE (AI & ML)</p>
+            <p className="text-xs text-[#606060] mt-1">{profile.college || 'Vignan Lara Institute'}</p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] hover:border-[#315EFB]/40 hover:bg-white transition-all shadow-xs">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#E8E8E8] flex items-center justify-center text-[#315EFB] mb-3.5 shadow-2xs">
+              <Code size={18} />
+            </div>
+            <h4 className="text-xs uppercase font-mono tracking-wider text-[#8A8A8A] mb-1">Current Focus</h4>
+            <p className="text-sm font-bold text-[#111111]">Full Stack & AI Systems</p>
+            <p className="text-xs text-[#606060] mt-1">Modern Web Architectures</p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] hover:border-[#315EFB]/40 hover:bg-white transition-all shadow-xs">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#E8E8E8] flex items-center justify-center text-[#315EFB] mb-3.5 shadow-2xs">
+              <Layers size={18} />
+            </div>
+            <h4 className="text-xs uppercase font-mono tracking-wider text-[#8A8A8A] mb-1">Key Technologies</h4>
+            <p className="text-sm font-bold text-[#111111]">React, Node.js, SQL</p>
+            <p className="text-xs text-[#606060] mt-1">TypeScript & Tailwind CSS</p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] hover:border-[#315EFB]/40 hover:bg-white transition-all shadow-xs">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#E8E8E8] flex items-center justify-center text-[#315EFB] mb-3.5 shadow-2xs">
+              <Sparkles size={18} />
+            </div>
+            <h4 className="text-xs uppercase font-mono tracking-wider text-[#8A8A8A] mb-1">Academic Standing</h4>
+            <p className="text-sm font-bold text-[#111111] font-mono">{profile.cgpa || '9.2'} / 10.0 CGPA</p>
+            <p className="text-xs text-[#606060] mt-1">Graduation Target {profile.graduationYear || '2029'}</p>
+          </div>
+        </div>
+
       </div>
     </section>
   );

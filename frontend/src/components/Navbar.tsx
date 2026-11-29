@@ -1,27 +1,34 @@
-import React, { useState } from 'react';
-import { Film, Shield, Menu, X, Code2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Shield, FileText, Mail } from 'lucide-react';
 import { useChapter } from '../engine3d/chapters/ChapterContext';
 
 interface NavbarProps {
-  onReplayIntro: () => void;
+  onReplayIntro?: () => void;
   onOpenAdmin: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { activeChapter, navigateToSection } = useChapter();
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const navLinks = [
+    { label: 'Home', sectionId: 'hero', chapterId: 'hero' },
     { label: 'About', sectionId: 'about', chapterId: 'about' },
     { label: 'Skills', sectionId: 'skills', chapterId: 'skills' },
     { label: 'Projects', sectionId: 'projects', chapterId: 'projects' },
-    { label: 'Experience', sectionId: 'experience', chapterId: 'experience' },
     { label: 'Education', sectionId: 'education', chapterId: 'education' },
-    { label: 'Certifications', sectionId: 'certifications', chapterId: 'certifications' },
-    { label: 'Resume', sectionId: 'resume', chapterId: 'resume' },
-    { label: 'Journey', sectionId: 'learning', chapterId: 'learning' },
+    { label: 'Experience', sectionId: 'experience', chapterId: 'experience' },
     { label: 'Achievements', sectionId: 'achievements', chapterId: 'achievements' },
-    { label: 'Contact', sectionId: 'contact', chapterId: 'contact' },
+    { label: 'Certifications', sectionId: 'certifications', chapterId: 'certifications' },
   ];
 
   const handleLinkClick = (e: React.MouseEvent, sectionId: string) => {
@@ -31,41 +38,46 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#050807]/80 backdrop-blur-md border-b border-emerald-950/60">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 bg-white ${
+        scrolled
+          ? 'bg-white/95 backdrop-blur-md border-b border-[#E8E8E8] shadow-subtle'
+          : 'border-b border-[#EEEEEE]'
+      }`}
+    >
+      <div className="max-w-[1240px] mx-auto px-6 h-[72px] flex items-center justify-between">
         {/* Brand / Logo */}
         <a
           href="#hero"
           onClick={(e) => handleLinkClick(e, 'hero')}
-          className="flex items-center gap-3 group"
+          className="flex items-center gap-3 group focus:outline-none"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-950/80 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:border-emerald-400 group-hover:scale-105 transition-all glow-green">
-            <Code2 size={20} />
+          <div className="w-9 h-9 rounded-xl bg-[#111111] text-white flex items-center justify-center font-bold text-xs tracking-wider group-hover:bg-[#315EFB] transition-colors">
+            NS
           </div>
           <div className="flex flex-col">
-            <span className="font-bold tracking-wider text-base text-zinc-100 flex items-center gap-1.5">
-              SESHU KUMAR
-              <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
+            <span className="font-bold text-sm sm:text-base text-[#111111] tracking-tight group-hover:text-[#315EFB] transition-colors">
+              Naga Seshu Kumar
             </span>
-            <span className="text-[11px] text-emerald-500/90 tracking-widest uppercase font-mono">
-              CSM • Vignan Lara
+            <span className="text-[11px] text-[#8A8A8A] font-medium leading-none">
+              Full Stack Developer
             </span>
           </div>
         </a>
 
-        {/* Desktop Links with Active Chapter Pill */}
-        <div className="hidden lg:flex items-center gap-6">
+        {/* Desktop Navigation Links */}
+        <div className="hidden xl:flex items-center gap-1.5 lg:gap-2">
           {navLinks.map((link) => {
-            const isActive = activeChapter.id === link.chapterId;
+            const isActive = activeChapter?.id === link.chapterId;
             return (
               <a
                 key={link.label}
                 href={`#${link.sectionId}`}
                 onClick={(e) => handleLinkClick(e, link.sectionId)}
-                className={`text-xs font-mono tracking-wider transition-all px-3 py-1.5 rounded-lg ${
+                className={`text-[14px] font-medium transition-colors px-3 py-1.5 rounded-lg ${
                   isActive
-                    ? 'text-emerald-300 bg-emerald-950/80 border border-emerald-500/40'
-                    : 'text-zinc-400 hover:text-emerald-400'
+                    ? 'text-[#315EFB] font-semibold bg-[#EBF0FF]'
+                    : 'text-[#606060] hover:text-[#111111] hover:bg-[#F1F3F6]'
                 }`}
               >
                 {link.label}
@@ -74,81 +86,100 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
           })}
         </div>
 
-        {/* Action Buttons */}
-        <div className="hidden md:flex items-center gap-3">
-          <button
-            onClick={onReplayIntro}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/30 hover:border-emerald-400/60 text-emerald-400 text-xs font-semibold tracking-wide transition-all shadow-sm cursor-pointer"
-            title="Watch 3D Intro"
+        {/* Right Action Buttons */}
+        <div className="hidden md:flex items-center gap-2.5">
+          <a
+            href="#resume"
+            onClick={(e) => handleLinkClick(e, 'resume')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#111111] bg-white border border-[#E8E8E8] hover:bg-[#F7F8FA] hover:border-[#D0D0D0] transition-all cursor-pointer"
           >
-            <Film size={15} />
-            <span>3D Intro</span>
-          </button>
+            <FileText size={13} className="text-[#606060]" />
+            <span>Resume</span>
+          </a>
+
+          <a
+            href="#contact"
+            onClick={(e) => handleLinkClick(e, 'contact')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#111111] hover:bg-[#315EFB] transition-colors cursor-pointer shadow-subtle"
+          >
+            <Mail size={13} />
+            <span>Contact</span>
+          </a>
 
           <button
             onClick={onOpenAdmin}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/60 hover:border-emerald-500/40 text-zinc-300 text-xs font-semibold tracking-wide transition-all cursor-pointer"
-            title="Open Admin Portal"
+            className="p-2 rounded-xl text-[#8A8A8A] hover:text-[#111111] hover:bg-[#F1F3F6] transition-colors cursor-pointer"
+            title="Admin Portal"
+            aria-label="Open Admin Dashboard"
           >
-            <Shield size={14} className="text-emerald-400" />
-            <span>Admin</span>
+            <Shield size={16} />
           </button>
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 rounded-lg bg-zinc-900 border border-emerald-950 text-zinc-300"
-          aria-label="Toggle menu"
-        >
-          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {/* Mobile Toggle Button */}
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            onClick={onOpenAdmin}
+            className="p-2 rounded-lg text-[#8A8A8A] hover:text-[#111111]"
+            aria-label="Admin Portal"
+          >
+            <Shield size={18} />
+          </button>
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-lg text-[#111111] hover:bg-[#F1F3F6] transition-colors"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#060a08] border-b border-emerald-950 px-6 py-6 flex flex-col gap-3">
-          {navLinks.map((link) => {
-            const isActive = activeChapter.id === link.chapterId;
-            return (
-              <a
-                key={link.label}
-                href={`#${link.sectionId}`}
-                onClick={(e) => handleLinkClick(e, link.sectionId)}
-                className={`text-sm py-1.5 px-3 rounded-lg font-mono ${
-                  isActive
-                    ? 'text-emerald-300 bg-emerald-950/80 border border-emerald-500/40'
-                    : 'text-zinc-300 hover:text-emerald-400'
-                }`}
-              >
-                {link.label}
-              </a>
-            );
-          })}
-          <div className="pt-4 border-t border-zinc-800/80 flex flex-col gap-3">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onReplayIntro();
-              }}
-              className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-emerald-950 border border-emerald-500/30 text-emerald-400 text-sm font-medium"
+        <div className="md:hidden bg-white border-b border-[#E8E8E8] px-6 py-5 shadow-lg animate-in fade-in duration-150">
+          <div className="flex flex-col gap-1">
+            {navLinks.map((link) => {
+              const isActive = activeChapter?.id === link.chapterId;
+              return (
+                <a
+                  key={link.label}
+                  href={`#${link.sectionId}`}
+                  onClick={(e) => handleLinkClick(e, link.sectionId)}
+                  className={`text-sm py-2.5 px-3.5 rounded-xl font-medium transition-colors ${
+                    isActive
+                      ? 'text-[#315EFB] bg-[#EBF0FF] font-semibold'
+                      : 'text-[#606060] hover:text-[#111111] hover:bg-[#F7F8FA]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="pt-4 mt-3 border-t border-[#E8E8E8] grid grid-cols-2 gap-3">
+            <a
+              href="#resume"
+              onClick={(e) => handleLinkClick(e, 'resume')}
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-[#111111] bg-[#F7F8FA] border border-[#E8E8E8]"
             >
-              <Film size={16} />
-              <span>Watch 3D Intro</span>
-            </button>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAdmin();
-              }}
-              className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-300 text-sm font-medium"
+              <FileText size={14} />
+              <span>Resume</span>
+            </a>
+            <a
+              href="#contact"
+              onClick={(e) => handleLinkClick(e, 'contact')}
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-[#111111] hover:bg-[#315EFB]"
             >
-              <Shield size={16} className="text-emerald-400" />
-              <span>Admin Portal</span>
-            </button>
+              <Mail size={14} />
+              <span>Contact</span>
+            </a>
           </div>
         </div>
       )}
     </nav>
   );
 };
+
+export default Navbar;

@@ -58,7 +58,7 @@ export const TechIcon: React.FC<TechIconProps> = ({
   iconKey = 'code',
   iconUrl,
   name = 'Technology',
-  className = 'text-emerald-400',
+  className = 'text-[#111111]',
   size = 20,
 }) => {
   if (iconUrl) {

@@ -1,10 +1,15 @@
 export const THEME = {
   colors: {
-    bgDark: '#050807',
-    primaryEmerald: '#10b981',
-    primaryGreen: '#22c55e',
-    accentCyan: '#06b6d4',
-    accentViolet: '#8b5cf6',
+    bgPrimary: '#FFFFFF',
+    bgSecondary: '#F7F8FA',
+    bgHover: '#F1F3F6',
+    textPrimary: '#111111',
+    textSecondary: '#606060',
+    textMuted: '#8A8A8A',
+    border: '#E8E8E8',
+    borderSubtle: '#EEEEEE',
+    accent: '#315EFB',
+    accentHover: '#2249D4',
   },
   breakpoints: {
     sm: '640px',

@@ -206,9 +206,28 @@ export const AdminVerifyOtpPage: React.FC = () => {
         {/* Card */}
         <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800/80 p-8 shadow-2xl backdrop-blur-xl space-y-6">
           {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-start gap-3 text-xs font-mono text-rose-300">
-              <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
-              <p className="flex-1 leading-snug">{errorMessage}</p>
+            <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-2 text-xs font-mono text-rose-300">
+              <div className="flex items-start gap-3">
+                <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                <p className="flex-1 leading-snug">{errorMessage}</p>
+              </div>
+              {(errorMessage.toLowerCase().includes('expired') ||
+                errorMessage.toLowerCase().includes('invalid') ||
+                errorMessage.toLowerCase().includes('restart')) && (
+                <div className="pt-1 flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sessionStorage.removeItem('pending_otp_transaction');
+                      navigate('/admin/login', { replace: true });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-[11px] font-mono transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft size={12} />
+                    <span>Request New Code (Back to Login)</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

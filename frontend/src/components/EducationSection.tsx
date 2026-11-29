@@ -6,26 +6,30 @@ import { RelatedDocuments } from './RelatedDocuments';
 export const EducationSection: React.FC = () => {
   const { records } = useEducation();
 
-  // If there are no published education records, omit rendering
   if (!records || records.length === 0) {
     return null;
   }
 
   return (
-    <section id="education" className="py-24 bg-[#070b09] relative border-t border-emerald-950/40">
+    <section id="education" className="py-24 bg-[#F7F8FA] border-t border-[#E8E8E8] relative">
       <div className="max-w-5xl mx-auto px-6">
-        <div className="flex flex-col items-center text-center mb-16">
-          <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 mb-2">
-            03. Academic Credibility
+        
+        {/* Section Header */}
+        <div className="max-w-2xl mb-16 text-left">
+          <span className="text-xs uppercase font-mono tracking-widest text-[#8A8A8A] block mb-2">
+            Academics
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Education & Qualifications
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] tracking-tight">
+            Education.
           </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-emerald-500 to-green-400 rounded-full mt-4" />
+          <div className="w-12 h-0.5 bg-[#315EFB] mt-4 mb-3" />
+          <p className="text-base text-[#606060]">
+            Academic foundation and formal computer science qualifications.
+          </p>
         </div>
 
-        {/* Education Timeline */}
-        <div className="relative pl-8 sm:pl-10 border-l-2 border-emerald-500/40 space-y-12">
+        {/* Education Timeline / Cards */}
+        <div className="relative pl-6 sm:pl-8 border-l-2 border-[#E8E8E8] space-y-10">
           {records.map((rec) => {
             const startYear = rec.startDate ? rec.startDate.split('-')[0] : '2025';
             const endYear = rec.isCurrent
@@ -36,17 +40,17 @@ export const EducationSection: React.FC = () => {
 
             return (
               <div key={rec.id} className="relative group">
-                {/* Pulsing indicator node */}
-                <div className="absolute -left-[41px] sm:-left-[49px] top-1.5 w-6 h-6 rounded-full bg-[#050807] border-2 border-emerald-400 flex items-center justify-center glow-green">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                {/* Node indicator */}
+                <div className="absolute -left-[31px] sm:-left-[39px] top-2 w-5 h-5 rounded-full bg-white border-2 border-[#315EFB] flex items-center justify-center shadow-xs">
+                  <div className="w-2 h-2 rounded-full bg-[#315EFB]" />
                 </div>
 
-                <div className="p-8 rounded-2xl bg-zinc-950/90 border border-emerald-950/80 hover:border-emerald-500/40 transition-all shadow-xl space-y-6">
+                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E8E8E8] hover:border-[#315EFB]/40 hover:shadow-md transition-all duration-200 shadow-xs space-y-5">
                   {/* Top Bar: Institution and Duration */}
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-start gap-4">
                       {rec.institutionLogoUrl ? (
-                        <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                        <div className="w-12 h-12 rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                           <img
                             src={rec.institutionLogoUrl}
                             alt={rec.institution}
@@ -54,29 +58,29 @@ export const EducationSection: React.FC = () => {
                           />
                         </div>
                       ) : (
-                        <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-[#EBF0FF] border border-[#315EFB]/20 flex items-center justify-center text-[#315EFB] shrink-0">
                           <GraduationCap size={22} />
                         </div>
                       )}
 
                       <div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                        <h3 className="text-xl font-bold text-[#111111] tracking-tight">
                           {rec.institution}
                         </h3>
-                        <p className="text-emerald-400 font-medium text-sm mt-0.5">
+                        <p className="text-[#315EFB] font-semibold text-sm mt-0.5">
                           {rec.degree} — {rec.fieldOfStudy}
                         </p>
                         {rec.location && (
-                          <p className="text-xs text-zinc-500 font-mono flex items-center gap-1.5 mt-1">
-                            <MapPin size={12} className="text-zinc-400" />
+                          <p className="text-xs text-[#8A8A8A] font-mono flex items-center gap-1.5 mt-1">
+                            <MapPin size={12} className="text-[#8A8A8A]" />
                             <span>{rec.location}</span>
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-xs font-mono">
-                      <Calendar size={14} />
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7F8FA] border border-[#E8E8E8] text-[#606060] text-xs font-mono">
+                      <Calendar size={13} className="text-[#8A8A8A]" />
                       <span>
                         {startYear} – {endYear}
                       </span>
@@ -86,8 +90,8 @@ export const EducationSection: React.FC = () => {
                   {/* CGPA / Result Badge */}
                   {rec.gradeScore && (
                     <div>
-                      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-sm font-semibold">
-                        <Award size={16} />
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#EBF0FF] border border-[#315EFB]/20 text-[#315EFB] text-xs font-semibold">
+                        <Award size={15} />
                         <span>
                           Academic Score: {rec.gradingSystem} {rec.gradeScore}
                         </span>
@@ -97,21 +101,21 @@ export const EducationSection: React.FC = () => {
 
                   {/* Description */}
                   {rec.description && (
-                    <p className="text-zinc-300 text-sm leading-relaxed">
+                    <p className="text-[#606060] text-sm leading-relaxed">
                       {rec.description}
                     </p>
                   )}
 
                   {/* Relevant Subjects & Coursework */}
                   {rec.relevantSubjects && rec.relevantSubjects.length > 0 && (
-                    <div className="pt-4 border-t border-zinc-800/80">
-                      <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider block mb-2">
+                    <div className="pt-4 border-t border-[#F1F3F6]">
+                      <span className="text-xs font-mono text-[#8A8A8A] uppercase tracking-wider block mb-2.5">
                         Core Curricula & Specialization:
                       </span>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {rec.relevantSubjects.map((subject) => (
-                          <div key={subject} className="flex items-center gap-2 text-xs text-zinc-300">
-                            <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                          <div key={subject} className="flex items-center gap-2 text-xs text-[#606060]">
+                            <CheckCircle2 size={14} className="text-[#315EFB] shrink-0" />
                             <span>{subject}</span>
                           </div>
                         ))}
@@ -119,31 +123,31 @@ export const EducationSection: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Published Honors & Academic Achievements */}
+                  {/* Published Distinctions */}
                   {rec.achievements && rec.achievements.length > 0 && (
-                    <div className="pt-4 border-t border-zinc-800/80 space-y-3">
-                      <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <Sparkles size={13} className="text-emerald-400" />
-                        <span>Academic Distinctions & Recognitions:</span>
+                    <div className="pt-4 border-t border-[#F1F3F6] space-y-3">
+                      <span className="text-xs font-mono text-[#8A8A8A] uppercase tracking-wider flex items-center gap-1.5">
+                        <Sparkles size={13} className="text-[#315EFB]" />
+                        <span>Academic Distinctions:</span>
                       </span>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {rec.achievements.map((ach) => (
                           <div
                             key={ach.id}
-                            className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800/80 hover:border-emerald-500/30 transition-colors space-y-1"
+                            className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-white tracking-tight">
+                              <span className="text-xs font-bold text-[#111111]">
                                 {ach.title}
                               </span>
-                              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#EBF0FF] text-[#315EFB]">
                                 {ach.category}
                               </span>
                             </div>
 
                             {ach.description && (
-                              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                              <p className="text-xs text-[#606060] leading-relaxed">
                                 {ach.description}
                               </p>
                             )}
@@ -153,7 +157,7 @@ export const EducationSection: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Attached Academic Documents & Transcripts */}
+                  {/* Document Attachment Evidence */}
                   <RelatedDocuments relationType="education" relationId={rec.id} />
                 </div>
               </div>
@@ -164,3 +168,5 @@ export const EducationSection: React.FC = () => {
     </section>
   );
 };
+
+export default EducationSection;
