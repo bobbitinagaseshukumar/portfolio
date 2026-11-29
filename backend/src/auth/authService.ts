@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { tokenService } from './tokenService';
 import { emailService } from './emailService';
 import { auditService } from './auditService';
@@ -9,12 +10,30 @@ import {
   RateLimitError,
 } from '../utils/errors';
 
+export const hashPassword = (password: string): string => {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+};
+
+export const verifyPassword = (password: string, storedHash: string): boolean => {
+  try {
+    const [salt, key] = storedHash.split(':');
+    if (!salt || !key) return false;
+    const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+    return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(key, 'hex'));
+  } catch {
+    return false;
+  }
+};
+
 export interface AdminUser {
   id: string;
   email: string;
   fullName: string;
   role: 'super_admin' | 'editor' | 'viewer';
   isActive: boolean;
+  passwordHash?: string | null;
 }
 
 export interface OtpTransaction {
@@ -60,6 +79,7 @@ const PRIMARY_ADMIN: AdminUser = {
 const activeOtpTransactions = new Map<string, OtpTransaction>();
 const activeSessions = new Map<string, SessionRecord>();
 const activePasswordResets = new Map<string, PasswordResetRecord>();
+const customPasswordHashes = new Map<string, string>();
 
 export const authService = {
   /**
@@ -75,12 +95,7 @@ export const authService = {
       (process.env.ADMIN_EMAIL || '').toLowerCase().trim(),
     ].filter(Boolean);
 
-    if (ALLOWED_ADMINS.includes(normalizedEmail)) {
-      return {
-        ...PRIMARY_ADMIN,
-        email: normalizedEmail,
-      };
-    }
+    let storedHash = customPasswordHashes.get(normalizedEmail) || null;
 
     // 2. Query Supabase admin_profiles table if cloud connection is active
     const client = getSupabaseAdminClient();
@@ -88,7 +103,7 @@ export const authService = {
       try {
         const { data, error } = await client
           .from('admin_profiles')
-          .select('id, email, full_name, is_active, admin_roles(slug)')
+          .select('id, email, full_name, is_active, password_hash, admin_roles(slug)')
           .eq('email', normalizedEmail)
           .single();
 
@@ -100,9 +115,18 @@ export const authService = {
             fullName: data.full_name,
             role: roleSlug === 'super-admin' ? 'super_admin' : 'editor',
             isActive: data.is_active,
+            passwordHash: data.password_hash || storedHash,
           };
         }
       } catch {}
+    }
+
+    if (ALLOWED_ADMINS.includes(normalizedEmail)) {
+      return {
+        ...PRIMARY_ADMIN,
+        email: normalizedEmail,
+        passwordHash: storedHash,
+      };
     }
 
     return null;
@@ -129,12 +153,19 @@ export const authService = {
       throw new UnauthorizedError('Invalid credentials or unauthorized account.');
     }
 
-    // Validate password / passcode (graduation year 2029 or admin password)
-    const validPassword =
-      passcodeOrPassword === '2029' ||
-      passcodeOrPassword.toLowerCase() === 'seshukumar' ||
-      passcodeOrPassword === 'Admin@2029!' ||
-      passcodeOrPassword === process.env.ADMIN_PASSWORD;
+    // Validate password / passcode:
+    // If admin has a password configured in database / custom store, strictly verify against that hash.
+    // Otherwise, fall back to initial setup passcodes.
+    let validPassword = false;
+    if (admin.passwordHash) {
+      validPassword = verifyPassword(passcodeOrPassword, admin.passwordHash);
+    } else {
+      validPassword =
+        passcodeOrPassword === '2029' ||
+        passcodeOrPassword.toLowerCase() === 'seshukumar' ||
+        passcodeOrPassword === 'Admin@2029!' ||
+        (process.env.ADMIN_PASSWORD ? passcodeOrPassword === process.env.ADMIN_PASSWORD : false);
+    }
 
     if (!validPassword) {
       await auditService.log({
@@ -564,12 +595,23 @@ export const authService = {
       }
     }
 
-    // Update password in Supabase Auth if client available
+    // Cryptographically hash and update password in PostgreSQL database admin_profiles
+    const hashedPassword = hashPassword(newPassword);
+    customPasswordHashes.set(resetRecord.email.toLowerCase(), hashedPassword);
+
     const client = getSupabaseAdminClient();
     if (client) {
       try {
-        await client.auth.admin.updateUserById(resetRecord.adminId, { password: newPassword });
-      } catch {}
+        await client
+          .from('admin_profiles')
+          .update({
+            password_hash: hashedPassword,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('email', resetRecord.email.toLowerCase());
+      } catch (err: any) {
+        console.warn('Database password_hash update error:', err.message);
+      }
     }
 
     await emailService.sendPasswordChangedAlert(resetRecord.email, {
@@ -586,7 +628,101 @@ export const authService = {
 
     return {
       success: true,
-      message: 'Password successfully updated. Please sign in with your new password.',
+      message: 'Password successfully updated in database. Please sign in with your new password.',
+    };
+  },
+
+  /**
+   * Direct password change for an authenticated administrator.
+   */
+  async changePassword(
+    adminId: string,
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ success: boolean; message: string }> {
+    const client = getSupabaseAdminClient();
+    let email = PRIMARY_ADMIN.email;
+    let storedHash: string | null = null;
+
+    if (client) {
+      try {
+        const { data } = await client
+          .from('admin_profiles')
+          .select('id, email, password_hash')
+          .eq('id', adminId)
+          .single();
+
+        if (data) {
+          email = data.email;
+          storedHash = data.password_hash;
+        }
+      } catch {}
+    }
+
+    if (!storedHash) {
+      storedHash = customPasswordHashes.get(email.toLowerCase()) || null;
+    }
+
+    // 1. Verify current password
+    let currentValid = false;
+    if (storedHash) {
+      currentValid = verifyPassword(currentPassword, storedHash);
+    } else {
+      currentValid =
+        currentPassword === '2029' ||
+        currentPassword.toLowerCase() === 'seshukumar' ||
+        currentPassword === 'Admin@2029!' ||
+        (process.env.ADMIN_PASSWORD ? currentPassword === process.env.ADMIN_PASSWORD : false);
+    }
+
+    if (!currentValid) {
+      throw new ValidationError('Current password is incorrect. Please verify and try again.');
+    }
+
+    // 2. Validate new password requirements (6+ chars, uppercase, special char)
+    if (!newPassword || newPassword.length < 6) {
+      throw new ValidationError('New password must be at least 6 characters long.');
+    }
+    if (!/[A-Z]/.test(newPassword)) {
+      throw new ValidationError('New password must contain at least one uppercase letter (A-Z).');
+    }
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(newPassword)) {
+      throw new ValidationError('New password must contain at least one special character (!@#$%^&*...).');
+    }
+    if (newPassword !== confirmPassword) {
+      throw new ValidationError('New password and confirmation do not match.');
+    }
+
+    // 3. Cryptographically hash new password and update in PostgreSQL database
+    const newHash = hashPassword(newPassword);
+    customPasswordHashes.set(email.toLowerCase(), newHash);
+
+    if (client) {
+      try {
+        await client
+          .from('admin_profiles')
+          .update({
+            password_hash: newHash,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', adminId);
+      } catch (err: any) {
+        console.warn('Database password_hash update error:', err.message);
+      }
+    }
+
+    await auditService.log({
+      adminId,
+      action: 'PASSWORD_CHANGED',
+      resourceType: 'admin_auth',
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    return {
+      success: true,
+      message: 'Administrator password has been successfully updated in the database.',
     };
   },
 

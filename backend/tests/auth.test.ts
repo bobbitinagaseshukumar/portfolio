@@ -528,4 +528,164 @@ describe('Admin Authentication & Security System Tests', () => {
       assert.ok(json.message.includes('invalid or has already been used'));
     });
   });
+
+  describe('Authenticated Password Change & Database Persistence', () => {
+    let sessionToken: string;
+
+    before(async () => {
+      // Authenticate to get sessionToken
+      const loginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: AUTHORIZED_EMAIL,
+          password: VALID_PASSWORD,
+        }),
+      });
+      const loginJson = (await loginRes.json()) as any;
+      const validOtp = emailService.getLastDispatchedOtp()!;
+      const verifyRes = await fetch(`${testServer.url}/api/v1/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transactionId: loginJson.data.transactionId,
+          otpCode: validOtp,
+        }),
+      });
+      const verifyJson = (await verifyRes.json()) as any;
+      sessionToken = verifyJson.data.sessionToken;
+    });
+
+    test('POST /api/v1/auth/change-password rejects unauthenticated request with 401', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: VALID_PASSWORD,
+          newPassword: 'NewSecretPass@2029!',
+          confirmPassword: 'NewSecretPass@2029!',
+        }),
+      });
+      assert.equal(res.status, 401);
+    });
+
+    test('POST /api/v1/auth/change-password rejects password shorter than 6 characters', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: VALID_PASSWORD,
+          newPassword: 'Ab@1',
+          confirmPassword: 'Ab@1',
+        }),
+      });
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+    });
+
+    test('POST /api/v1/auth/change-password rejects password without uppercase letter', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: VALID_PASSWORD,
+          newPassword: 'secret@2029!',
+          confirmPassword: 'secret@2029!',
+        }),
+      });
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+    });
+
+    test('POST /api/v1/auth/change-password rejects password without special character', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: VALID_PASSWORD,
+          newPassword: 'SecretPass2029',
+          confirmPassword: 'SecretPass2029',
+        }),
+      });
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+    });
+
+    test('POST /api/v1/auth/change-password rejects incorrect current password', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: 'wrong_current_password_123',
+          newPassword: 'NewSecretPass@2029!',
+          confirmPassword: 'NewSecretPass@2029!',
+        }),
+      });
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+      assert.ok(json.message.includes('Current password is incorrect'));
+    });
+
+    test('POST /api/v1/auth/change-password successfully updates password and new password is required for subsequent logins', async () => {
+      const NEW_PWD = 'NewSecretPass@2029!';
+
+      // 1. Change password
+      const changeRes = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: VALID_PASSWORD,
+          newPassword: NEW_PWD,
+          confirmPassword: NEW_PWD,
+        }),
+      });
+      assert.equal(changeRes.status, 200);
+      const changeJson = (await changeRes.json()) as any;
+      assert.equal(changeJson.success, true);
+
+      // 2. Old password should now fail
+      const oldLoginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: AUTHORIZED_EMAIL,
+          password: VALID_PASSWORD,
+        }),
+      });
+      assert.equal(oldLoginRes.status, 401);
+
+      // 3. New password should succeed
+      const newLoginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: AUTHORIZED_EMAIL,
+          password: NEW_PWD,
+        }),
+      });
+      assert.equal(newLoginRes.status, 200);
+      const newLoginJson = (await newLoginRes.json()) as any;
+      assert.equal(newLoginJson.success, true);
+      assert.ok(newLoginJson.data.transactionId);
+    });
+  });
 });

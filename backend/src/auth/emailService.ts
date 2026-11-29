@@ -204,7 +204,7 @@ export const emailService = {
           subject,
           htmlContent,
         }),
-        signal: AbortSignal.timeout(3000),
+        signal: AbortSignal.timeout(1200),
       });
 
       if (response.ok) {
@@ -248,9 +248,9 @@ export const emailService = {
           user: smtpUser,
           pass: smtpKey,
         },
-        connectionTimeout: 2500,
-        greetingTimeout: 2000,
-        socketTimeout: 3000,
+        connectionTimeout: 1000,
+        greetingTimeout: 1000,
+        socketTimeout: 1200,
         tls: {
           rejectUnauthorized: false,
         },
@@ -345,13 +345,20 @@ export const emailService = {
       return null;
     };
 
-    // Bound network wait to 2.5s max so HTTP requests never time out
+    // Ultra-fast bounded wait (max 400ms) so login and Google auth respond immediately
     const dispatched = await Promise.race([
       trySend(),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
     ]);
 
     if (dispatched) return dispatched;
+
+    // Continue attempting network delivery in background without blocking HTTP response
+    trySend()
+      .then((res) => {
+        if (res?.success) console.log(`[Email Service Background] Dispatched via ${res.provider} to ${toEmail}`);
+      })
+      .catch(() => {});
 
     // 4. Fallback Dispatch (Always logs clearly in development & production)
     console.log(`\n================== [EMAIL DISPATCH STATUS] ==================`);
@@ -401,10 +408,16 @@ export const emailService = {
 
     const dispatched = await Promise.race([
       trySend(),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
     ]);
 
     if (dispatched) return dispatched;
+
+    trySend()
+      .then((res) => {
+        if (res?.success) console.log(`[Email Service Background] Dispatched reset link via ${res.provider}`);
+      })
+      .catch(() => {});
 
     console.log(`\n================== [PASSWORD RESET LINK STATUS] ==================`);
     console.log(`📨 To:        ${toEmail}`);

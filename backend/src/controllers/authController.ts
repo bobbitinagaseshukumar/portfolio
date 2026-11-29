@@ -146,6 +146,31 @@ export const authController = {
   },
 
   /**
+   * POST /api/v1/auth/change-password
+   * Changes administrator password for currently authenticated user and syncs to database.
+   */
+  changePassword: async (req: Request, res: Response): Promise<void> => {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+    const admin = (req as any).admin;
+    const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    try {
+      const result = await authService.changePassword(
+        admin?.id || '00000000-0000-0000-0000-000000000001',
+        currentPassword,
+        newPassword,
+        confirmPassword,
+        { ipAddress, userAgent }
+      );
+
+      sendSuccess(res, result, result.message, 200);
+    } catch (err: any) {
+      sendError(res, err.message, err.errorCode || 'CHANGE_PASSWORD_ERROR', err.statusCode || 400);
+    }
+  },
+
+  /**
    * GET /api/v1/auth/me
    * Returns current authenticated administrator profile and role.
    */

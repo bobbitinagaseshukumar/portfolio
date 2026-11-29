@@ -133,6 +133,32 @@ export const authService = {
   },
 
   /**
+   * Authenticated password change (updates password_hash in database)
+   */
+  async changePassword(
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Promise<{ success: boolean; message: string }> {
+    const token = this.getToken();
+    const res = await apiClient.post<any>(
+      '/v1/auth/change-password',
+      {
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      },
+      {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }
+    );
+    if (!res.success) {
+      throw new ApiError(res.message || 'Failed to change password');
+    }
+    return res;
+  },
+
+  /**
    * Validates active session token with backend
    */
   async getCurrentAdmin(): Promise<AdminUser | null> {

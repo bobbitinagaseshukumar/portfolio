@@ -82,10 +82,24 @@ router.post(
   authController.resetPassword
 );
 
-// 7. Current authenticated admin profile (Protected)
+// 7. Change Password for Authenticated Administrator (Protected)
+router.post(
+  '/change-password',
+  requireAuth,
+  validate({
+    body: {
+      currentPassword: [Rules.required('Current Password')],
+      newPassword: [Rules.required('New Password'), Rules.minLength('New Password', 6)],
+      confirmPassword: [Rules.required('Confirm Password'), Rules.minLength('Confirm Password', 6)],
+    },
+  }),
+  authController.changePassword
+);
+
+// 8. Current authenticated admin profile (Protected)
 router.get('/me', requireAuth, authController.getMe);
 
-// 8. Sign out & session revocation
+// 9. Sign out & session revocation
 router.post('/logout', authController.logout);
 
 export default router;

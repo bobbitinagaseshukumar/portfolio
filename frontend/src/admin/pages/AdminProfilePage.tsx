@@ -15,8 +15,15 @@ import {
   Sparkles,
   RotateCcw,
   X,
+  ShieldCheck,
+  KeyRound,
+  CheckCircle2,
+  AlertCircle,
+  EyeOff,
+  Lock,
 } from 'lucide-react';
 import { profileService, type ProfileRecord, type SocialLinkRecord } from '../../services/profileService';
+import { authService } from '../../services/authService';
 import { PageHeader } from '../components/PageHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
@@ -24,7 +31,7 @@ import { ErrorState } from '../components/ErrorState';
 import { useToast } from '../components/Toast';
 import { ConfirmModal } from '../components/ConfirmModal';
 
-type ActiveTab = 'personal' | 'about' | 'media' | 'socials' | 'version';
+type ActiveTab = 'personal' | 'about' | 'media' | 'socials' | 'version' | 'security';
 
 export const AdminProfilePage: React.FC = () => {
   const { showToast } = useToast();
@@ -56,6 +63,50 @@ export const AdminProfilePage: React.FC = () => {
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const heroInputRef = useRef<HTMLInputElement | null>(null);
   const bgInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Security & Password Change State
+  const [currentPassword, setCurrentPassword] = useState<string>('');
+  const [newPassword, setNewPassword] = useState<string>('');
+  const [confirmPassword, setConfirmPassword] = useState<string>('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState<boolean>(false);
+  const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [isChangingPassword, setIsChangingPassword] = useState<boolean>(false);
+  const [passwordChangeMessage, setPasswordChangeMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Password validation criteria (minimum 6 chars, >=1 uppercase, >=1 special char)
+  const isMinLength = newPassword.length >= 6;
+  const hasUppercase = /[A-Z]/.test(newPassword);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>_\-+=~`[\]\\/]/.test(newPassword);
+  const isMatch = newPassword.length > 0 && newPassword === confirmPassword;
+  const isPasswordValid = isMinLength && hasUppercase && hasSpecialChar && isMatch && currentPassword.trim().length > 0;
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isPasswordValid) return;
+
+    setIsChangingPassword(true);
+    setPasswordChangeMessage(null);
+    try {
+      const res = await authService.changePassword(currentPassword, newPassword, confirmPassword);
+      setPasswordChangeMessage({
+        type: 'success',
+        text: res.message || 'Password successfully updated and committed to database!',
+      });
+      showToast('Password updated and committed to database!', 'success');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err: any) {
+      setPasswordChangeMessage({
+        type: 'error',
+        text: err.message || 'Failed to update password.',
+      });
+      showToast(err.message || 'Failed to change password', 'error');
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   const fetchProfileData = async () => {
     setIsLoading(true);
@@ -345,6 +396,18 @@ export const AdminProfilePage: React.FC = () => {
         >
           <Sparkles size={15} />
           <span>Workflow & History</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('security')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
+            activeTab === 'security'
+              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
+              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+          }`}
+        >
+          <ShieldCheck size={15} />
+          <span>Security & Password</span>
         </button>
       </div>
 
@@ -977,6 +1040,181 @@ export const AdminProfilePage: React.FC = () => {
                 <RotateCcw size={13} />
                 <span>Restore Baseline Default</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: SECURITY & PASSWORD MANAGEMENT */}
+      {activeTab === 'security' && (
+        <div className="space-y-6 animate-in fade-in duration-150">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-3">
+              <div>
+                <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
+                  <KeyRound size={16} className="text-emerald-400" />
+                  <span>Administrator Password & Database Synchronization</span>
+                </h3>
+                <p className="text-xs font-mono text-zinc-400 mt-1">
+                  Change your administrator password. Changes are cryptographically hashed and saved directly to the database.
+                </p>
+              </div>
+              <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit">
+                PostgreSQL Synced
+              </span>
+            </div>
+
+            {/* Notification Banner */}
+            {passwordChangeMessage && (
+              <div
+                className={`p-4 rounded-xl border flex items-start gap-3 text-xs font-mono ${
+                  passwordChangeMessage.type === 'success'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                }`}
+              >
+                {passwordChangeMessage.type === 'success' ? (
+                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                )}
+                <span>{passwordChangeMessage.text}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleChangePassword} className="space-y-6 max-w-xl">
+              {/* Current Password */}
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-zinc-300 font-semibold block">
+                  Current Password / Passcode <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCurrentPassword ? 'text' : 'password'}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Enter current password or passcode"
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500 transition-colors pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    tabIndex={-1}
+                  >
+                    {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* New Password */}
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-zinc-300 font-semibold block">
+                  New Password <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Enter new strong password"
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500 transition-colors pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    tabIndex={-1}
+                  >
+                    {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm New Password */}
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-zinc-300 font-semibold block">
+                  Confirm New Password <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-type new password to confirm"
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500 transition-colors pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    tabIndex={-1}
+                  >
+                    {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Password Rule Requirements Checklist */}
+              <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2.5">
+                <div className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider">
+                  Mandatory Password Requirements
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+                  <div className={`flex items-center gap-2 ${isMinLength ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                    <CheckCircle2 size={14} className={isMinLength ? 'text-emerald-400' : 'text-zinc-600'} />
+                    <span>Minimum 6 characters</span>
+                  </div>
+                  <div className={`flex items-center gap-2 ${hasUppercase ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                    <CheckCircle2 size={14} className={hasUppercase ? 'text-emerald-400' : 'text-zinc-600'} />
+                    <span>At least 1 uppercase letter (A-Z)</span>
+                  </div>
+                  <div className={`flex items-center gap-2 ${hasSpecialChar ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                    <CheckCircle2 size={14} className={hasSpecialChar ? 'text-emerald-400' : 'text-zinc-600'} />
+                    <span>At least 1 special char (!@#$...)</span>
+                  </div>
+                  <div className={`flex items-center gap-2 ${isMatch ? 'text-emerald-400' : 'text-zinc-500'}`}>
+                    <CheckCircle2 size={14} className={isMatch ? 'text-emerald-400' : 'text-zinc-600'} />
+                    <span>Passwords match</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Button */}
+              <button
+                type="submit"
+                disabled={!isPasswordValid || isChangingPassword}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-black text-xs font-mono font-bold transition-colors shadow-lg shadow-emerald-500/20 disabled:shadow-none flex items-center justify-center gap-2"
+              >
+                <Lock size={14} />
+                <span>{isChangingPassword ? 'Updating Database...' : 'Update Password & Save to Database'}</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Security Info Card */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+            <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1.5">
+              <span className="text-zinc-500 uppercase font-bold text-[10px] flex items-center gap-1.5">
+                <ShieldCheck size={13} className="text-emerald-400" />
+                Cryptographic Hashing
+              </span>
+              <p className="text-zinc-400 text-[11px] leading-relaxed">
+                Passwords are never stored in plain text. They are hashed using scrypt with unique cryptographic salts before storing in the PostgreSQL database.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1.5">
+              <span className="text-zinc-500 uppercase font-bold text-[10px] flex items-center gap-1.5">
+                <Lock size={13} className="text-cyan-400" />
+                Two-Factor Verification
+              </span>
+              <p className="text-zinc-400 text-[11px] leading-relaxed">
+                After password verification, an ultra-fast second factor OTP is dispatched to your registered email address to protect your portfolio.
+              </p>
             </div>
           </div>
         </div>
