@@ -35,14 +35,20 @@ class ApiClient {
   private defaultTimeout: number;
 
   constructor() {
-    this.baseURL =
-      (import.meta as any).env?.VITE_API_BASE_URL ||
-      (typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/api` : '/api');
-    this.defaultTimeout = 10000;
+    const envUrl = (import.meta as any).env?.VITE_API_BASE_URL;
+    if (envUrl && typeof envUrl === 'string' && envUrl.trim().length > 0) {
+      this.baseURL = envUrl.trim().replace(/\/+$/, '');
+    } else if (typeof window !== 'undefined') {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      this.baseURL = isLocal ? 'http://localhost:5000/api' : 'https://portfolio-3v5j.onrender.com/api';
+    } else {
+      this.baseURL = 'https://portfolio-3v5j.onrender.com/api';
+    }
+    this.defaultTimeout = 15000;
   }
 
   public setBaseURL(url: string) {
-    this.baseURL = url;
+    this.baseURL = url.trim().replace(/\/+$/, '');
   }
 
   public getBaseURL(): string {
