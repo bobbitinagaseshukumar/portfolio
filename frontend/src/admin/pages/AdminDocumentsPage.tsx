@@ -466,7 +466,7 @@ export const AdminDocumentsPage: React.FC = () => {
           <span className="text-2xl font-bold text-blue-300 mt-1 font-mono">
             {formatFileSize(stats?.totalBytesUsed ?? documents.reduce((acc, d) => acc + (d.file_size_bytes || 0), 0))}
           </span>
-          <span className="text-[11px] text-blue-400/80 mt-1">Supabase bucket usage</span>
+          <span className="text-[11px] text-blue-400/80 mt-1">Cloud storage bucket usage</span>
         </div>
       </div>
 

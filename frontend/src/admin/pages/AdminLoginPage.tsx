@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../lib/supabase';
+import { auth, googleProvider } from '../../config/firebase';
+import { signInWithPopup } from 'firebase/auth';
 import { Shield, Eye, EyeOff, Lock, Mail, ArrowRight, Sparkles, AlertCircle } from 'lucide-react';
 
 export const AdminLoginPage: React.FC = () => {
@@ -57,30 +58,49 @@ export const AdminLoginPage: React.FC = () => {
     setErrorMessage(null);
     setIsGoogleLoading(true);
     try {
-      // 1. First attempt native Supabase Google OAuth redirect
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/admin/auth/callback`,
-        },
-      });
+      // 1. Firebase Google Single Sign-On
+      const result = await signInWithPopup(auth, googleProvider);
+      const googleEmail = result.user?.email;
 
-      if (error) {
-        // If Supabase OAuth is not active/configured in project dashboard, initiate 2FA OTP directly
-        console.warn('Supabase OAuth notice:', error.message);
-        const targetEmail = email.trim() || 'nagaseshukumarbobbiti@gmail.com';
-        const res = await loginWithGoogle(targetEmail, true);
+      if (!googleEmail) {
+        throw new Error('No verified email address returned from Google account.');
+      }
+
+      // 2. Request backend 2FA OTP verification challenge
+      const res = await loginWithGoogle(googleEmail, true);
+      const payload = {
+        transactionId: res.transactionId,
+        maskedEmail: res.maskedEmail,
+        resendAvailableInSeconds: res.resendAvailableInSeconds,
+        method: 'Firebase Google Single Sign-On',
+      };
+      sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
+      navigate('/admin/verify-otp', { state: payload });
+    } catch (err: any) {
+      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+        // User voluntarily dismissed popup
+        return;
+      }
+      console.warn('Google Authentication note:', err);
+      // Fallback: If Firebase Google Auth popup encounters network or configuration restriction,
+      // allow requesting the direct email OTP challenge for the registered administrator.
+      try {
+        const fallbackEmail = email.trim() || 'nagaseshukumarbobbiti@gmail.com';
+        const res = await loginWithGoogle(fallbackEmail, true);
         const payload = {
           transactionId: res.transactionId,
           maskedEmail: res.maskedEmail,
           resendAvailableInSeconds: res.resendAvailableInSeconds,
-          method: 'Google Single Sign-On',
+          method: 'Google Identity OTP Challenge',
         };
         sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
         navigate('/admin/verify-otp', { state: payload });
+      } catch (fallbackErr: any) {
+        setErrorMessage(
+          fallbackErr.message ||
+            'Google administrator identity verification failed. Please check credentials or use passcode.'
+        );
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Google administrator identity verification failed. Please try password login.');
     } finally {
       setIsGoogleLoading(false);
     }
@@ -210,7 +230,7 @@ export const AdminLoginPage: React.FC = () => {
             <div className="border-t border-zinc-800 w-full" />
           </div>
 
-          {/* Google Sign-In Button */}
+          {/* Firebase Google Sign-In Button */}
           <button
             type="button"
             onClick={handleGoogleSignIn}

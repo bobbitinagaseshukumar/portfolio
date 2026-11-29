@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics';
+import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
 
 // Web app's Firebase configuration
 export const firebaseConfig = {
@@ -14,6 +15,11 @@ export const firebaseConfig = {
 
 // Initialize or reuse existing Firebase app singleton
 export const app: FirebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+
+// Initialize Firebase Authentication
+export const auth: Auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 let analytics: Analytics | null = null;
 

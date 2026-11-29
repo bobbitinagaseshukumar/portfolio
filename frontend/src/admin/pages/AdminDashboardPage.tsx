@@ -96,7 +96,7 @@ export const AdminDashboardPage: React.FC = () => {
       <PageHeader
         title="Portfolio Analytics & System Overview"
         description="Real-time synchronized database statistics, content publishing metrics, and 3D rendering pipeline state."
-        badge="Live Supabase Integration"
+        badge="Neon PostgreSQL & Firebase"
       >
         <button
           onClick={fetchDashboardData}
@@ -269,7 +269,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <div className="space-y-3 text-xs font-mono">
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/60">
                       <span className="text-zinc-400">Database Engine</span>
-                      <span className="text-emerald-400 font-bold">Supabase PostgreSQL</span>
+                      <span className="text-emerald-400 font-bold">Neon PostgreSQL</span>
                     </div>
 
                     <div className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/60">

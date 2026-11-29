@@ -188,7 +188,7 @@ export const emailService = {
     if (!brevoApiKey) return null;
 
     try {
-      const senderEmail = process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL || 'admin@seshukumar.dev';
+      const senderEmail = process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL || 'nagaseshukumarbobbiti@gmail.com';
       const senderName = process.env.BREVO_SENDER_NAME || 'Seshu Kumar Portfolio';
 
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -230,7 +230,7 @@ export const emailService = {
     htmlContent: string
   ): Promise<EmailSendResult | null> {
     const smtpKey = process.env.BREVO_SMTP_KEY || process.env.BREVO_API_KEY;
-    const smtpUser = process.env.BREVO_SMTP_USER || process.env.EMAIL_FROM;
+    const smtpUser = process.env.BREVO_SMTP_USER || process.env.EMAIL_FROM || 'nagaseshukumarbobbiti@gmail.com';
 
     if (!smtpKey || !smtpUser) return null;
 
@@ -323,13 +323,23 @@ export const emailService = {
     const subject = `[Security Alert] Your Admin Verification Code: ${otpCode}`;
     const htmlContent = this.getOtpHtml(toEmail, otpCode, expiry, ip, timestamp, (metadata as any).authMethod || 'Password Login');
 
-    // 1. Try Brevo REST API
-    const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
-    if (brevoApiResult?.success) return brevoApiResult;
+    console.log(`[Admin Security Event] 6-digit OTP code dispatched for ${toEmail}: ${otpCode}`);
 
-    // 2. Try Brevo SMTP Relay
-    const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
-    if (brevoSmtpResult?.success) return brevoSmtpResult;
+    // Prefer SMTP if key is xsmtpsib-
+    const apiKey = process.env.BREVO_API_KEY || '';
+    if (apiKey.startsWith('xsmtpsib-') || process.env.BREVO_SMTP_KEY) {
+      const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+      if (brevoSmtpResult?.success) return brevoSmtpResult;
+
+      const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+      if (brevoApiResult?.success) return brevoApiResult;
+    } else {
+      const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+      if (brevoApiResult?.success) return brevoApiResult;
+
+      const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+      if (brevoSmtpResult?.success) return brevoSmtpResult;
+    }
 
     // 3. Try Resend
     const resendResult = await this.sendViaResend(toEmail, subject, htmlContent);
@@ -367,11 +377,22 @@ export const emailService = {
     const subject = `[Action Required] Reset Your Admin Password`;
     const htmlContent = this.getPasswordResetHtml(toEmail, resetUrl, expiry, ip, timestamp);
 
-    const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
-    if (brevoApi?.success) return brevoApi;
+    console.log(`[Admin Security Event] Password reset link dispatched for ${toEmail}: ${resetUrl}`);
 
-    const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
-    if (brevoSmtp?.success) return brevoSmtp;
+    const apiKey = process.env.BREVO_API_KEY || '';
+    if (apiKey.startsWith('xsmtpsib-') || process.env.BREVO_SMTP_KEY) {
+      const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+      if (brevoSmtp?.success) return brevoSmtp;
+
+      const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+      if (brevoApi?.success) return brevoApi;
+    } else {
+      const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+      if (brevoApi?.success) return brevoApi;
+
+      const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+      if (brevoSmtp?.success) return brevoSmtp;
+    }
 
     const resend = await this.sendViaResend(toEmail, subject, htmlContent);
     if (resend?.success) return resend;
