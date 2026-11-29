@@ -27,6 +27,8 @@ import {
 import { projectsService } from '../../services/projectsService';
 import type { ProjectRecord, ProjectCategory, ProjectImage } from '../../services/projectsService';
 import TechIcon from '../../components/TechIcon';
+import { UniversalUploadField } from '../components/UniversalUploadField';
+import { UniversalGalleryUploader } from '../components/UniversalGalleryUploader';
 
 export const AdminProjectsPage: React.FC = () => {
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
@@ -51,9 +53,6 @@ export const AdminProjectsPage: React.FC = () => {
   // Form input helper states
   const [techInput, setTechInput] = useState<string>('');
   const [featureInput, setFeatureInput] = useState<string>('');
-  const [newImageUrl, setNewImageUrl] = useState<string>('');
-  const [newImageCaption, setNewImageCaption] = useState<string>('');
-  const [newImageAlt, setNewImageAlt] = useState<string>('');
 
   // Category modal helper state
   const [newCatName, setNewCatName] = useState<string>('');
@@ -285,38 +284,6 @@ export const AdminProjectsPage: React.FC = () => {
     setEditingProject({ ...editingProject, features: current });
   };
 
-  const addGalleryImage = () => {
-    if (!newImageUrl.trim() || !editingProject) return;
-    const newImg: ProjectImage = {
-      id: `img-${Date.now()}`,
-      project_id: editingProject.id || 'temp',
-      image_url: newImageUrl.trim(),
-      alt_text: newImageAlt.trim() || editingProject.title || 'Project image',
-      caption: newImageCaption.trim(),
-      is_cover: (editingProject.images || []).length === 0,
-      display_order: (editingProject.images || []).length + 1,
-    };
-    const currentImages = editingProject.images || [];
-    setEditingProject({
-      ...editingProject,
-      images: [...currentImages, newImg],
-      cover_image_url: newImg.is_cover ? newImg.image_url : editingProject.cover_image_url,
-    });
-    setNewImageUrl('');
-    setNewImageCaption('');
-    setNewImageAlt('');
-  };
-
-  const removeGalleryImage = (idx: number) => {
-    if (!editingProject) return;
-    const current = [...(editingProject.images || [])];
-    const removed = current.splice(idx, 1)[0];
-    if (removed.is_cover && current.length > 0) {
-      current[0].is_cover = true;
-      editingProject.cover_image_url = current[0].image_url;
-    }
-    setEditingProject({ ...editingProject, images: current });
-  };
 
   // Category Add
   const handleAddCategory = async (e: React.FormEvent) => {
@@ -1069,23 +1036,27 @@ export const AdminProjectsPage: React.FC = () => {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Thumbnail URL</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Thumbnail Image"
+                      helperText="Grid preview card image (16:9 / 4:3 / 3:2)"
+                      type="image"
+                      aspectRatio="16:9"
+                      allowPresets={['16:9', '4:3', '3:2', '1:1', 'free']}
+                      sectionContext="Projects"
                       value={editingProject.thumbnail_url || ''}
-                      onChange={(e) => setEditingProject({ ...editingProject, thumbnail_url: e.target.value })}
-                      placeholder="https://.../thumbnail.webp"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingProject({ ...editingProject, thumbnail_url: url })}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Cover Image URL</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Cover Image / Banner"
+                      helperText="Wide showcase hero banner (16:9)"
+                      type="image"
+                      aspectRatio="16:9"
+                      allowPresets={['16:9', 'free']}
+                      sectionContext="Projects"
                       value={editingProject.cover_image_url || ''}
-                      onChange={(e) => setEditingProject({ ...editingProject, cover_image_url: e.target.value })}
-                      placeholder="https://.../cover.webp"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingProject({ ...editingProject, cover_image_url: url })}
                     />
                   </div>
                 </div>
@@ -1124,13 +1095,13 @@ export const AdminProjectsPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Demo Video URL</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Demo Video / Preview"
+                      helperText="Video file (MP4, WebM) or paste URL"
+                      type="video"
+                      sectionContext="Projects"
                       value={editingProject.demo_video_url || ''}
-                      onChange={(e) => setEditingProject({ ...editingProject, demo_video_url: e.target.value })}
-                      placeholder="https://youtube.com/..."
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingProject({ ...editingProject, demo_video_url: url })}
                     />
                   </div>
                 </div>
@@ -1263,64 +1234,36 @@ export const AdminProjectsPage: React.FC = () => {
 
               {/* 7. Gallery Images */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
-                  7. Image Gallery & Screenshots
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input
-                    type="url"
-                    value={newImageUrl}
-                    onChange={(e) => setNewImageUrl(e.target.value)}
-                    placeholder="Image URL (WEBP, PNG, JPG)"
-                    className="sm:col-span-2 bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-xs text-gray-200"
-                  />
-                  <button
-                    type="button"
-                    onClick={addGalleryImage}
-                    className="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-lg"
-                  >
-                    Add Image
-                  </button>
-                  <input
-                    type="text"
-                    value={newImageAlt}
-                    onChange={(e) => setNewImageAlt(e.target.value)}
-                    placeholder="Alt text"
-                    className="bg-gray-950 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200"
-                  />
-                  <input
-                    type="text"
-                    value={newImageCaption}
-                    onChange={(e) => setNewImageCaption(e.target.value)}
-                    placeholder="Caption / description"
-                    className="sm:col-span-2 bg-gray-950 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {(editingProject.images || []).map((img, idx) => (
-                    <div
-                      key={idx}
-                      className="relative rounded-lg overflow-hidden border border-gray-800 bg-gray-950 group h-28"
-                    >
-                      <img src={img.image_url} alt={img.alt_text} className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => removeGalleryImage(idx)}
-                          className="p-1.5 bg-rose-600 rounded text-white"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      {img.is_cover && (
-                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 text-[9px] bg-emerald-600 text-white rounded">
-                          Cover
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <UniversalGalleryUploader
+                  label="Project Gallery & Screenshots"
+                  sectionContext="Project Gallery"
+                  aspectRatio="16:9"
+                  items={(editingProject.images || []).map((img, idx) => ({
+                    id: img.id || `img-${idx}`,
+                    url: img.image_url,
+                    caption: img.caption || '',
+                    altText: img.alt_text || '',
+                    isCover: Boolean(img.is_cover),
+                    order: img.display_order ?? idx,
+                  }))}
+                  onChange={(items) => {
+                    const updatedImages: ProjectImage[] = items.map((item, idx) => ({
+                      id: item.id.startsWith('img-') ? crypto.randomUUID() : item.id,
+                      project_id: editingProject.id || '',
+                      image_url: item.url,
+                      alt_text: item.altText || editingProject.title || 'Project image',
+                      caption: item.caption || '',
+                      is_cover: Boolean(item.isCover),
+                      display_order: idx,
+                    }));
+                    const coverItem = items.find((i) => i.isCover);
+                    setEditingProject({
+                      ...editingProject,
+                      images: updatedImages,
+                      cover_image_url: coverItem ? coverItem.url : editingProject.cover_image_url,
+                    });
+                  }}
+                />
               </div>
 
               {/* Drawer Footer Actions */}

@@ -4,10 +4,12 @@ import { AdminSidebar } from './AdminSidebar';
 import { AdminTopbar } from './AdminTopbar';
 import { ToastProvider } from './Toast';
 import { AdminThemeProvider } from '../context/AdminThemeContext';
+import { QuickSearchModal } from './QuickSearchModal';
 
 export const AdminLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   return (
     <AdminThemeProvider>
@@ -30,13 +32,19 @@ export const AdminLayout: React.FC = () => {
             {/* Topbar Navigation */}
             <AdminTopbar
               onToggleMobileSidebar={() => setMobileOpen(!mobileOpen)}
-              onOpenQuickSearch={() => {}}
+              onOpenQuickSearch={() => setIsSearchOpen(true)}
             />
 
             {/* Page Content Viewport */}
             <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
               <Outlet />
             </main>
+
+            {/* Quick Search ⌘K Dialog */}
+            <QuickSearchModal
+              isOpen={isSearchOpen}
+              onClose={() => setIsSearchOpen(false)}
+            />
 
             {/* Admin Footer */}
             <footer className="py-4 px-6 border-t border-zinc-850/80 text-center text-xs font-mono text-zinc-500">

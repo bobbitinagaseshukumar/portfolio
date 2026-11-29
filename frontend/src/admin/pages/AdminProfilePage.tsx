@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   User,
   FileText,
@@ -9,7 +9,6 @@ import {
   Eye,
   Plus,
   Trash2,
-  Upload,
   Monitor,
   Smartphone,
   Sparkles,
@@ -30,6 +29,7 @@ import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { ErrorState } from '../components/ErrorState';
 import { useToast } from '../components/Toast';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { UniversalUploadField } from '../components/UniversalUploadField';
 
 type ActiveTab = 'personal' | 'about' | 'media' | 'socials' | 'version' | 'security';
 
@@ -58,11 +58,6 @@ export const AdminProfilePage: React.FC = () => {
 
   // Interest tag input
   const [newInterestInput, setNewInterestInput] = useState<string>('');
-
-  // File Upload input refs
-  const avatarInputRef = useRef<HTMLInputElement | null>(null);
-  const heroInputRef = useRef<HTMLInputElement | null>(null);
-  const bgInputRef = useRef<HTMLInputElement | null>(null);
 
   // Security & Password Change State
   const [currentPassword, setCurrentPassword] = useState<string>('');
@@ -189,28 +184,6 @@ export const AdminProfilePage: React.FC = () => {
       showToast('Profile restored to verified student defaults.', 'success');
     } catch (err: any) {
       showToast(err.message || 'Failed to restore defaults.', 'error');
-    }
-  };
-
-  // Image Upload Handlers
-  const handleImageFileSelected = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    type: 'avatar' | 'hero' | 'background'
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      showToast(`Uploading ${type} image...`, 'info');
-      const result = await profileService.uploadImage(file, type);
-      if (type === 'avatar') handleFieldChange('avatarUrl', result.url);
-      if (type === 'hero') handleFieldChange('heroImageUrl', result.url);
-      if (type === 'background') handleFieldChange('backgroundImageUrl', result.url);
-      showToast(`${type.toUpperCase()} image uploaded and bound.`, 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Image upload failed.', 'error');
-    } finally {
-      e.target.value = ''; // reset file input
     }
   };
 
@@ -707,156 +680,43 @@ export const AdminProfilePage: React.FC = () => {
       {activeTab === 'media' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in duration-150">
           {/* Avatar Image Card */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-2">
-                <User size={14} />
-                <span>Profile Avatar</span>
-              </h4>
-              <p className="text-[11px] font-mono text-zinc-400">
-                Primary headshot displayed in Navbar, About card, and social metadata.
-              </p>
-
-              <div className="w-32 h-32 mx-auto rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center relative shadow-inner">
-                {profile.avatarUrl ? (
-                  <img src={profile.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-center p-3 text-zinc-600 font-mono text-xs">
-                    <User size={36} className="mx-auto mb-1 text-zinc-700" />
-                    <span>No Avatar</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-3 border-t border-zinc-800">
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageFileSelected(e, 'avatar')}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                className="w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-white text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <Upload size={13} />
-                <span>Upload New Avatar</span>
-              </button>
-              {profile.avatarUrl && (
-                <button
-                  type="button"
-                  onClick={() => handleFieldChange('avatarUrl', '')}
-                  className="w-full py-1 text-[11px] font-mono text-rose-400 hover:text-rose-300 text-center"
-                >
-                  Remove Avatar
-                </button>
-              )}
-            </div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4 shadow-sm flex flex-col justify-between">
+            <UniversalUploadField
+              label="Profile Avatar (Headshot)"
+              helperText="1:1 square crop with live circular avatar mask. Displayed in Navbar and About section."
+              type="image"
+              aspectRatio="1:1"
+              circularPreview={true}
+              sectionContext="Profile Avatar"
+              value={profile.avatarUrl || ''}
+              onChange={(url) => handleFieldChange('avatarUrl', url)}
+            />
           </div>
 
           {/* Hero Banner Image Card */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                <ImageIcon size={14} />
-                <span>Hero Banner</span>
-              </h4>
-              <p className="text-[11px] font-mono text-zinc-400">
-                Cinematic banner displayed behind opening hero section.
-              </p>
-
-              <div className="w-full h-32 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center relative shadow-inner">
-                {profile.heroImageUrl ? (
-                  <img src={profile.heroImageUrl} alt="Hero Banner" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-center p-3 text-zinc-600 font-mono text-xs">
-                    <ImageIcon size={28} className="mx-auto mb-1 text-zinc-700" />
-                    <span>Default WebGL Glow</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-3 border-t border-zinc-800">
-              <input
-                ref={heroInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageFileSelected(e, 'hero')}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => heroInputRef.current?.click()}
-                className="w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-white text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <Upload size={13} />
-                <span>Upload Hero Banner</span>
-              </button>
-              {profile.heroImageUrl && (
-                <button
-                  type="button"
-                  onClick={() => handleFieldChange('heroImageUrl', '')}
-                  className="w-full py-1 text-[11px] font-mono text-rose-400 hover:text-rose-300 text-center"
-                >
-                  Reset to 3D Shader
-                </button>
-              )}
-            </div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4 shadow-sm flex flex-col justify-between">
+            <UniversalUploadField
+              label="Cinematic Hero Banner"
+              helperText="16:9 widescreen or 4:3 crop. Ambient visual centerpiece."
+              type="image"
+              aspectRatio="16:9"
+              sectionContext="Hero Banner"
+              value={profile.heroImageUrl || ''}
+              onChange={(url) => handleFieldChange('heroImageUrl', url)}
+            />
           </div>
 
           {/* Background Ambient Card */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4 shadow-sm flex flex-col justify-between">
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-purple-400 flex items-center gap-2">
-                <ImageIcon size={14} />
-                <span>About Backdrop</span>
-              </h4>
-              <p className="text-[11px] font-mono text-zinc-400">
-                Optional textured backdrop for the comprehensive About section.
-              </p>
-
-              <div className="w-full h-32 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center relative shadow-inner">
-                {profile.backgroundImageUrl ? (
-                  <img src={profile.backgroundImageUrl} alt="Backdrop" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-center p-3 text-zinc-600 font-mono text-xs">
-                    <ImageIcon size={28} className="mx-auto mb-1 text-zinc-700" />
-                    <span>Default Dark Mesh</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-3 border-t border-zinc-800">
-              <input
-                ref={bgInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageFileSelected(e, 'background')}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => bgInputRef.current?.click()}
-                className="w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-white text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <Upload size={13} />
-                <span>Upload Backdrop</span>
-              </button>
-              {profile.backgroundImageUrl && (
-                <button
-                  type="button"
-                  onClick={() => handleFieldChange('backgroundImageUrl', '')}
-                  className="w-full py-1 text-[11px] font-mono text-rose-400 hover:text-rose-300 text-center"
-                >
-                  Reset Backdrop
-                </button>
-              )}
-            </div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4 shadow-sm flex flex-col justify-between">
+            <UniversalUploadField
+              label="About Background Texture"
+              helperText="Subtle backdrop texture for deep reading experience."
+              type="image"
+              aspectRatio="16:9"
+              sectionContext="About Backdrop"
+              value={profile.backgroundImageUrl || ''}
+              onChange={(url) => handleFieldChange('backgroundImageUrl', url)}
+            />
           </div>
         </div>
       )}

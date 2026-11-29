@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowUp, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowUp, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { apiClient } from '../api/client';
+import { useCustomLinks } from '../context/CustomLinksContext';
+import { useAppearance } from '../context/AppearanceContext';
 
 export const Footer: React.FC = () => {
+  const { getLinksForLocation, trackClick } = useCustomLinks();
+  const { getSectionFont } = useAppearance();
+  const footerFont = getSectionFont('footer');
+  const footerLinks = getLinksForLocation('footer');
+
   const [email, setEmail] = useState('');
   const [subStatus, setSubStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [subMsg, setSubMsg] = useState('');
@@ -26,7 +33,7 @@ export const Footer: React.FC = () => {
       });
       if (res && res.success) {
         setSubStatus('success');
-        setSubMsg(res.message || 'Please check your inbox for the confirmation link to complete subscription!');
+        setSubMsg(res.message || 'Thank you for subscribing to architectural case studies!');
         setEmail('');
       } else {
         throw new Error('Fallback');
@@ -39,93 +46,201 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer id="outro" className="py-14 bg-white border-t border-[#E8E8E8]">
-      <div className="max-w-6xl mx-auto px-6 space-y-10">
+    <footer
+      id="outro"
+      style={{
+        fontFamily: footerFont.fontFamily ? `'${footerFont.fontFamily}', system-ui, sans-serif` : undefined,
+      }}
+      className="pt-20 pb-12 bg-white border-t border-[#E2E8F0] relative overflow-hidden"
+    >
+      {/* Radiant Glow */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-48 bg-gradient-to-t from-indigo-500/5 via-blue-500/3 to-transparent blur-3xl pointer-events-none -z-10" />
+
+      <div className="max-w-[1240px] mx-auto px-6 sm:px-8 space-y-14">
         
         {/* Top: Newsletter Double Opt-In Strip */}
-        <div id="newsletter" className="p-6 sm:p-8 rounded-2xl bg-[#F7F8FA] border border-[#E8E8E8] flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="max-w-md text-left">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#315EFB] block mb-1">
-              Engineering Insights
+        <div id="newsletter" className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-[#F8FAFC] via-white to-[#EFF6FF] border border-[#CBD5E1] flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600" />
+
+          <div className="max-w-lg text-left">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 block mb-1.5">
+              Engineering Insights &amp; Case Studies
             </span>
-            <h3 className="text-lg font-bold text-[#111111] tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
               Subscribe to Architectural Case Studies
             </h3>
-            <p className="text-xs text-[#606060] mt-1">
-              Zero marketing fluff. Get concise deep-dives into high-scale web systems, LLM orchestration, and distributed pipelines.
+            <p className="text-xs sm:text-sm text-[#64748B] mt-1.5 leading-relaxed">
+              Concise architectural deep-dives into scalable web architectures, distributed systems, and applied AI. No spam, ever.
             </p>
           </div>
 
-          <div className="w-full md:w-auto min-w-[320px]">
+          <div className="w-full md:w-auto min-w-[340px]">
             {subStatus === 'success' ? (
-              <div className="flex items-center gap-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-medium text-emerald-800">
-                <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+              <div className="flex items-center gap-2.5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-semibold text-emerald-800">
+                <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
                 <span>{subMsg}</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Mail size={14} className="text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      required
-                      placeholder="your.email@domain.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E8E8E8] text-[#111111] placeholder-[#8A8A8A] text-xs focus:outline-none focus:border-[#315EFB] focus:ring-1 focus:ring-[#315EFB]"
-                    />
-                  </div>
+                  <input
+                    type="email"
+                    placeholder="Enter your email address..."
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 px-4 py-3 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] text-xs sm:text-sm focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 shadow-2xs"
+                  />
                   <button
                     type="submit"
                     disabled={subStatus === 'loading'}
-                    className="px-4 py-2.5 rounded-xl bg-[#111111] hover:bg-[#315EFB] text-white font-medium text-xs transition cursor-pointer shrink-0 disabled:opacity-50"
+                    className="px-5 py-3 rounded-xl bg-[#0F172A] hover:bg-indigo-600 text-white font-bold text-xs transition-colors shrink-0 shadow-sm cursor-pointer"
                   >
-                    {subStatus === 'loading' ? 'Sending...' : 'Subscribe'}
+                    {subStatus === 'loading' ? 'Joining...' : 'Subscribe'}
                   </button>
                 </div>
                 {subStatus === 'error' && (
-                  <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1">
-                    <AlertCircle size={12} /> {subMsg}
+                  <p className="text-xs text-rose-600 flex items-center gap-1">
+                    <AlertCircle size={12} />
+                    <span>{subMsg}</span>
                   </p>
                 )}
-                <span className="text-[10px] text-gray-400 block font-mono">
-                  Double opt-in &bull; 1-click unsubscribe anytime
-                </span>
               </form>
             )}
           </div>
         </div>
 
-        {/* Bottom: Monogram, Copyright, and Back to top */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-4 border-t border-[#F1F3F6]">
-          {/* Left Monogram and Name */}
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#F7F8FA] border border-[#E8E8E8] flex items-center justify-center text-xs font-bold font-mono text-[#111111]">
-              NS
+        {/* Main Footer Content Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start pt-6 border-t border-[#F1F5F9]">
+          
+          {/* Brand & Personal Designation (5 cols) */}
+          <div className="md:col-span-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#315EFB] via-[#6366F1] to-[#06B6D4] text-white flex items-center justify-center font-bold text-sm tracking-wider shadow-md shadow-[#315EFB]/20">
+                NS
+              </div>
+              <div>
+                <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight block">
+                  Naga Seshu Kumar
+                </span>
+                <span className="text-xs text-[#64748B] font-medium block">
+                  Full Stack Developer · Student Developer
+                </span>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-bold text-[#111111]">
-                Naga Seshu Kumar
-              </p>
-              <p className="text-xs text-[#8A8A8A] font-mono">
-                B.Tech CSM &bull; Vignan Lara Institute
-              </p>
+
+            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed max-w-sm">
+              Undergraduate in Computer Science &amp; Machine Learning (CSM) at Vignan Lara Institute of Technology &amp; Science. Class of 2029 · 9.20 CGPA.
+            </p>
+
+            <div className="flex items-center gap-2 pt-1 text-xs text-emerald-700 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Available for Summer 2026 Opportunities</span>
             </div>
           </div>
 
-          {/* Center Note */}
-          <div className="text-xs text-[#8A8A8A] text-center font-mono">
-            <span>Designed &amp; Engineered with clarity. &copy; {new Date().getFullYear()} Naga Seshu Kumar.</span>
+          {/* Navigation Links (3 cols) */}
+          <div className="md:col-span-3 space-y-3">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#94A3B8] block">
+              Navigation
+            </span>
+            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-[#475569]">
+              <li>
+                <a href="#hero" className="hover:text-indigo-600 transition-colors">Home &amp; Overview</a>
+              </li>
+              <li>
+                <a href="#about" className="hover:text-indigo-600 transition-colors">About &amp; Journey</a>
+              </li>
+              <li>
+                <a href="#skills" className="hover:text-indigo-600 transition-colors">Technical Skills</a>
+              </li>
+              <li>
+                <a href="#projects" className="hover:text-indigo-600 transition-colors">Selected Projects</a>
+              </li>
+              <li>
+                <a href="#education" className="hover:text-indigo-600 transition-colors">Education &amp; Academics</a>
+              </li>
+              <li>
+                <a href="#contact" className="hover:text-indigo-600 transition-colors">Contact Engagement</a>
+              </li>
+            </ul>
           </div>
 
-          {/* Right: Back to Top Button */}
+          {/* Social Profiles & Direct Contact (4 cols) */}
+          <div className="md:col-span-4 space-y-3">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#94A3B8] block">
+              Connect &amp; Follow
+            </span>
+
+            {footerLinks.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {footerLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target={link.openInNewTab ? '_blank' : '_self'}
+                    rel="noreferrer"
+                    onClick={() => trackClick(link.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-indigo-50 border border-[#E2E8F0] hover:border-indigo-300 text-xs font-semibold text-[#0F172A] hover:text-indigo-600 transition shadow-2xs"
+                  >
+                    <span>{link.platform}</span>
+                    <ExternalLink size={10} className="opacity-50" />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="https://github.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-indigo-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] hover:text-indigo-600 transition"
+                >
+                  GitHub
+                </a>
+                <a
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-indigo-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] hover:text-indigo-600 transition"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="https://leetcode.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-indigo-50 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] hover:text-indigo-600 transition"
+                >
+                  LeetCode
+                </a>
+              </div>
+            )}
+
+            <div className="pt-3">
+              <span className="block text-xs text-[#94A3B8] font-mono mb-1">Direct Inquiries:</span>
+              <a
+                href="mailto:contact@nagaseshukumar.dev"
+                className="text-xs font-mono font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
+              >
+                contact@nagaseshukumar.dev
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Bottom Bar: Copyright & Back-to-Top */}
+        <div className="pt-8 border-t border-[#F1F5F9] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#94A3B8]">
+          <p>
+            © {new Date().getFullYear()} Naga Seshu Kumar. All rights reserved. Pure White Canvas with Vibrant Accent Palette.
+          </p>
+
           <button
             onClick={scrollToTop}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F7F8FA] hover:bg-[#EEEEEE] border border-[#E8E8E8] text-xs font-medium text-[#111111] transition-all cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-indigo-50 border border-[#CBD5E1] hover:border-indigo-300 text-[#0F172A] hover:text-indigo-600 transition-all cursor-pointer font-bold shadow-2xs hover:-translate-y-0.5"
           >
-            <span>Back to Top</span>
-            <ArrowUp size={13} className="text-[#315EFB]" />
+            <span>Back to top</span>
+            <ArrowUp size={13} />
           </button>
         </div>
 

@@ -6,6 +6,7 @@
   }
 
   :root {
+    /* Color Tokens (Overridden dynamically by ThemeProvider) */
     --color-bg-primary: #FFFFFF;
     --color-bg-secondary: #F7F8FA;
     --color-bg-hover: #F1F3F6;
@@ -17,18 +18,70 @@
     --color-accent: #315EFB;
     --color-accent-hover: #2249D4;
     --color-accent-light: #EBF0FF;
+
+    /* Centralized Typography Tokens */
+    --font-global: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-button: 'Inter', system-ui, -apple-system, sans-serif;
+
+    --type-global-weight: 400;
+    --type-heading-weight: 700;
+    --type-body-weight: 400;
+    --type-heading-line-height: 1.25;
+    --type-body-line-height: 1.6;
+    --type-heading-letter-spacing: -0.02em;
+    --type-base-size: 16px;
+
+    /* Section Overrides (Defaulting to Global Font) */
+    --font-section-navbar: var(--font-global);
+    --font-section-hero-heading: var(--font-heading);
+    --font-section-hero-desc: var(--font-body);
+    --font-section-about: var(--font-body);
+    --font-section-skills: var(--font-body);
+    --font-section-projects: var(--font-heading);
+    --font-section-education: var(--font-body);
+    --font-section-experience: var(--font-body);
+    --font-section-achievements: var(--font-body);
+    --font-section-certifications: var(--font-body);
+    --font-section-resume: var(--font-body);
+    --font-section-contact: var(--font-body);
+    --font-section-footer: var(--font-body);
+
+    /* Layout Tokens */
+    --radius-card: 16px;
+    --radius-button: 10px;
+    --spacing-section: 96px;
   }
 
   body {
-    background-color: #FFFFFF;
-    color: #111111;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-global);
+    font-size: var(--type-base-size);
+    line-height: var(--type-body-line-height);
     overflow-x: hidden;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: var(--type-heading-weight);
+    line-height: var(--type-heading-line-height);
+    letter-spacing: var(--type-heading-letter-spacing);
+  }
+
+  button {
+    font-family: var(--font-button);
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
   }
 
   ::selection {
@@ -43,7 +96,7 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F8FA;
+  background: var(--color-bg-secondary);
 }
 ::-webkit-scrollbar-thumb {
   background: #D8DCE3;

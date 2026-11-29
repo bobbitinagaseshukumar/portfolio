@@ -33,6 +33,7 @@ import {
 import { PageHeader } from '../components/PageHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
+import { UniversalUploadField } from '../components/UniversalUploadField';
 import { ErrorState } from '../components/ErrorState';
 import { useToast } from '../components/Toast';
 import { ConfirmModal } from '../components/ConfirmModal';
@@ -82,7 +83,6 @@ export const AdminEducationPage: React.FC = () => {
   const [restoreModalOpen, setRestoreModalOpen] = useState<boolean>(false);
 
   // File Upload input refs
-  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const docFileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Load all admin education records
@@ -283,24 +283,6 @@ export const AdminEducationPage: React.FC = () => {
     }
   };
 
-  // Logo Upload
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingRecord) return;
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const base64Data = reader.result as string;
-        const uploadRes = await educationService.uploadFile(base64Data, file.name, file.type, 'logo');
-        setEditingRecord({ ...editingRecord, institutionLogoUrl: uploadRes.url });
-        showToast('Institution logo uploaded successfully.', 'success');
-      } catch (err: any) {
-        showToast(err.message || 'Logo upload failed.', 'error');
-      }
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Document Upload
   const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -829,42 +811,17 @@ export const AdminEducationPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="space-y-2 pt-2 border-t border-zinc-800">
-                    <label className="block text-xs font-mono text-zinc-300">Institution Logo / Crest</label>
-                    <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
-                        {editingRecord.institutionLogoUrl ? (
-                          <img
-                            src={editingRecord.institutionLogoUrl}
-                            alt="Logo"
-                            className="w-full h-full object-contain p-1"
-                          />
-                        ) : (
-                          <Building size={24} className="text-zinc-600" />
-                        )}
-                      </div>
-
-                      <div className="space-y-1.5 flex-1">
-                        <input
-                          ref={logoInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleLogoUpload}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => logoInputRef.current?.click()}
-                          className="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono font-medium flex items-center gap-2"
-                        >
-                          <Upload size={13} />
-                          <span>Upload Institution Logo</span>
-                        </button>
-                        <p className="text-[11px] font-mono text-zinc-500">
-                          PNG, JPG, SVG, or WEBP up to 5MB.
-                        </p>
-                      </div>
-                    </div>
+                  <div className="pt-2 border-t border-zinc-800">
+                    <UniversalUploadField
+                      label="Institution Logo / Crest"
+                      helperText="Square emblem or university insignia (1:1)"
+                      type="image"
+                      aspectRatio="1:1"
+                      circularPreview={true}
+                      sectionContext="Education"
+                      value={editingRecord.institutionLogoUrl || ''}
+                      onChange={(url) => setEditingRecord({ ...editingRecord, institutionLogoUrl: url })}
+                    />
                   </div>
                 </div>
               )}

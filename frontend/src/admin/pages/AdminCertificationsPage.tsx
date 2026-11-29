@@ -24,6 +24,7 @@ import {
 import { certificationsService } from '../../services/certificationsService';
 import type { CertificationRecord } from '../../services/certificationsService';
 import TechIcon from '../../components/TechIcon';
+import { UniversalUploadField } from '../components/UniversalUploadField';
 
 const CERTIFICATION_CATEGORIES = [
   'Programming',
@@ -746,13 +747,15 @@ export const AdminCertificationsPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Issuer Logo URL</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Issuer Logo"
+                      helperText="Square emblem or organization icon (1:1)"
+                      type="image"
+                      aspectRatio="1:1"
+                      circularPreview={true}
+                      sectionContext="Certifications"
                       value={editingCert.issuer_logo_url || ''}
-                      onChange={(e) => setEditingCert({ ...editingCert, issuer_logo_url: e.target.value })}
-                      placeholder="https://.../logo.png"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingCert({ ...editingCert, issuer_logo_url: url })}
                     />
                   </div>
                 </div>
@@ -867,23 +870,25 @@ export const AdminCertificationsPage: React.FC = () => {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Certificate Image URL</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Certificate Image"
+                      helperText="Certificate preview image (supports A4 crop presets)"
+                      type="image"
+                      aspectRatio="a4-landscape"
+                      allowPresets={['a4-landscape', 'a4-portrait', '4:3', '16:9', 'free']}
+                      sectionContext="Certifications"
                       value={editingCert.certificate_image_url || ''}
-                      onChange={(e) => setEditingCert({ ...editingCert, certificate_image_url: e.target.value })}
-                      placeholder="https://.../certificate.png"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingCert({ ...editingCert, certificate_image_url: url })}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Certificate PDF URL (Optional)</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Certificate PDF / Document"
+                      helperText="Official PDF credential document"
+                      type="certificate"
+                      sectionContext="Certifications"
                       value={editingCert.certificate_pdf_url || ''}
-                      onChange={(e) => setEditingCert({ ...editingCert, certificate_pdf_url: e.target.value })}
-                      placeholder="https://.../certificate.pdf"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingCert({ ...editingCert, certificate_pdf_url: url })}
                     />
                   </div>
                 </div>

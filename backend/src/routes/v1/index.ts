@@ -20,6 +20,9 @@ import analyticsRoutes from './analyticsRoutes';
 import qualityRoutes from './qualityRoutes';
 import backupRoutes from './backupRoutes';
 import emailRoutes from './emailRoutes';
+import appearanceRoutes from './appearanceRoutes';
+import navigationRoutes from './navigationRoutes';
+import sectionsRoutes from './sectionsRoutes';
 
 const router = Router();
 
@@ -36,10 +39,13 @@ router.use('/', certificationsRoutes);
 router.use('/', resumeRoutes);
 router.use('/', documentsRoutes);
 router.use('/', socialLinksRoutes);
+router.use('/appearance', appearanceRoutes);
 router.use('/', contactRoutes);
 router.use('/admin', adminRoutes);
 router.use('/', publishingRoutes);
 router.use('/', settingsRoutes);
+router.use('/', navigationRoutes);
+router.use('/', sectionsRoutes);
 router.use('/', analyticsRoutes);
 router.use('/', qualityRoutes);
 router.use('/', backupRoutes);

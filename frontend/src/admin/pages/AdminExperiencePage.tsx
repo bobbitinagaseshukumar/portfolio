@@ -24,6 +24,7 @@ import {
 import { experienceService } from '../../services/experienceService';
 import type { ExperienceRecord, ExperienceDocument } from '../../services/experienceService';
 import TechIcon from '../../components/TechIcon';
+import { UniversalUploadField } from '../components/UniversalUploadField';
 
 const EXPERIENCE_TYPES = [
   'Full-time',
@@ -905,13 +906,15 @@ export const AdminExperiencePage: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Organization Logo URL</label>
-                    <input
-                      type="url"
+                    <UniversalUploadField
+                      label="Organization Logo"
+                      helperText="Square company emblem or club icon (1:1)"
+                      type="image"
+                      aspectRatio="1:1"
+                      circularPreview={true}
+                      sectionContext="Experience"
                       value={editingExperience.organization_logo_url || ''}
-                      onChange={(e) => setEditingExperience({ ...editingExperience, organization_logo_url: e.target.value })}
-                      placeholder="https://.../logo.png"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      onChange={(url) => setEditingExperience({ ...editingExperience, organization_logo_url: url })}
                     />
                   </div>
                   <div>

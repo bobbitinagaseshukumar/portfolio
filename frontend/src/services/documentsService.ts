@@ -187,7 +187,13 @@ export const documentsService = {
     return json.data;
   },
 
-  async uploadFile(payload: { fileName: string; fileData: string; mimeType: string }): Promise<{
+  async uploadFile(payload: {
+    fileName: string;
+    fileData: string;
+    mimeType: string;
+    category?: string;
+    section?: string;
+  }): Promise<{
     fileUrl: string;
     filePath?: string;
     fileName: string;

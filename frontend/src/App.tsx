@@ -42,6 +42,16 @@ import { AdminAnalyticsPage } from './admin/pages/AdminAnalyticsPage';
 import { AdminQualityPage } from './admin/pages/AdminQualityPage';
 import { AdminBackupsPage } from './admin/pages/AdminBackupsPage';
 import { AdminEmailsPage } from './admin/pages/AdminEmailsPage';
+import { AdminFontsPage } from './admin/pages/AdminFontsPage';
+import { AdminThemesPage } from './admin/pages/AdminThemesPage';
+import { AdminSocialLinksPage } from './admin/pages/AdminSocialLinksPage';
+import { AdminWebsiteSettingsPage } from './admin/pages/AdminWebsiteSettingsPage';
+import { AdminNavigationPage } from './admin/pages/AdminNavigationPage';
+import { AdminSectionsPage } from './admin/pages/AdminSectionsPage';
+import { VisualWebsiteEditorPage } from './admin/pages/VisualWebsiteEditorPage';
+import { AdminAppearanceStudioPage } from './admin/pages/AdminAppearanceStudioPage';
+import { AppearanceProvider } from './context/AppearanceContext';
+import { CustomLinksProvider } from './context/CustomLinksContext';
 import { analyticsTracker } from './services/analyticsTracker';
 
 function PortfolioMain({
@@ -128,68 +138,72 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          {/* 1. Public Developer Portfolio & Real-Time 3D Chapters */}
-          <Route path="/" element={<PublicPortfolioPage />} />
-          <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+      <AppearanceProvider>
+        <CustomLinksProvider>
+          <AuthProvider>
+            <Routes>
+              {/* 1. Public Developer Portfolio & Real-Time 3D Chapters */}
+              <Route path="/" element={<PublicPortfolioPage />} />
+              <Route path="/projects/:slug" element={<ProjectDetailPage />} />
 
-          {/* 2. 3D Engine Diagnostics Test Environment */}
-          <Route
-            path="/engine-test"
-            element={<EngineTestPage onBackToPortfolio={() => (window.location.href = '/')} />}
-          />
-          <Route
-            path="/test3d"
-            element={<EngineTestPage onBackToPortfolio={() => (window.location.href = '/')} />}
-          />
+              {/* 2. 3D Engine Diagnostics Test Environment */}
+              <Route
+                path="/engine-test"
+                element={<EngineTestPage onBackToPortfolio={() => (window.location.href = '/')} />}
+              />
+              <Route
+                path="/test3d"
+                element={<EngineTestPage onBackToPortfolio={() => (window.location.href = '/')} />}
+              />
 
-          {/* 3. Admin Authentication Routes */}
-          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/admin/verify-otp" element={<AdminVerifyOtpPage />} />
-          <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
-          <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
+              {/* 3. Admin Authentication Routes */}
+              <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin/verify-otp" element={<AdminVerifyOtpPage />} />
+              <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
+              <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
 
-          {/* 4. Protected Admin Dashboard Shell & All 14 Management Routes */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          >
-            {/* Core Management */}
-            <Route path="dashboard" element={<AdminDashboardPage />} />
-            <Route path="backups" element={<AdminBackupsPage />} />
-            <Route path="quality" element={<AdminQualityPage />} />
-            <Route path="analytics" element={<AdminAnalyticsPage />} />
-            <Route path="publishing" element={<AdminPublishingPage />} />
-            <Route path="activity-logs" element={<AdminActivityLogsPage />} />
-            <Route
-              path="website-settings"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="website-settings"
-                  title="Global Website Settings"
-                  description="Website configuration, contact delivery endpoints, and performance settings."
-                  endpoint="/v1/settings"
-                  searchKey="key"
-                  columns={[
-                    { key: 'key', header: 'Setting Key', sortable: true },
-                    { key: 'value', header: 'Configured Value' },
-                  ]}
-                />
-              }
-            />
+              {/* 4. Protected Admin Dashboard Shell & All Management Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              >
+                {/* Core Management */}
+                <Route path="dashboard" element={<AdminDashboardPage />} />
+                <Route path="website-editor" element={<VisualWebsiteEditorPage />} />
+                <Route path="dashboard/website-editor" element={<VisualWebsiteEditorPage />} />
+                <Route path="backups" element={<AdminBackupsPage />} />
+                <Route path="quality" element={<AdminQualityPage />} />
+                <Route path="analytics" element={<AdminAnalyticsPage />} />
+                <Route path="publishing" element={<AdminPublishingPage />} />
+                <Route path="activity-logs" element={<AdminActivityLogsPage />} />
+                <Route path="website-settings" element={<AdminWebsiteSettingsPage />} />
+                <Route path="navigation" element={<AdminNavigationPage />} />
+                <Route path="sections" element={<AdminSectionsPage />} />
 
-            {/* Portfolio Content Management */}
-            <Route path="profile" element={<AdminProfilePage />} />
-            <Route path="education" element={<AdminEducationPage />} />
-            <Route path="skills" element={<AdminSkillsPage />} />
-            <Route path="projects" element={<AdminProjectsPage />} />
-            <Route path="experience" element={<AdminExperiencePage />} />
+                {/* Appearance & Themes */}
+                <Route path="appearance" element={<AdminAppearanceStudioPage />} />
+                <Route path="dashboard/appearance" element={<AdminAppearanceStudioPage />} />
+                <Route path="appearance/colors" element={<AdminAppearanceStudioPage />} />
+                <Route path="appearance/components" element={<AdminAppearanceStudioPage />} />
+                <Route path="appearance/fonts" element={<AdminFontsPage />} />
+                <Route path="dashboard/appearance/fonts" element={<AdminFontsPage />} />
+                <Route path="appearance/themes" element={<AdminThemesPage />} />
+                <Route path="dashboard/appearance/themes" element={<AdminThemesPage />} />
+
+                {/* Portfolio Content Management */}
+                <Route path="profile" element={<AdminProfilePage />} />
+                <Route path="content/social-links" element={<AdminSocialLinksPage />} />
+                <Route path="dashboard/content/social-links" element={<AdminSocialLinksPage />} />
+                <Route path="social-links" element={<AdminSocialLinksPage />} />
+                <Route path="education" element={<AdminEducationPage />} />
+                <Route path="skills" element={<AdminSkillsPage />} />
+                <Route path="projects" element={<AdminProjectsPage />} />
+                <Route path="experience" element={<AdminExperiencePage />} />
             <Route
               path="achievements"
               element={
@@ -271,7 +285,9 @@ export function App() {
           {/* Catch-all redirect to public portfolio */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </AuthProvider>
+          </AuthProvider>
+        </CustomLinksProvider>
+      </AppearanceProvider>
     </BrowserRouter>
   );
 }

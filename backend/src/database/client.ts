@@ -25,7 +25,7 @@ export const getPgPool = (): Pool | null => {
       ssl: { rejectUnauthorized: false },
       max: 10,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
+      connectionTimeoutMillis: 20000,
     });
 
     pgPool.on('error', (err) => {

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
 import { getSupabaseClient, getSupabaseAdminClient } from '../database/client';
 import { auditService } from '../auth/auditService';
+import { documentsService } from '../services/documentsService';
 
 export interface FileVersionItem {
   version: number;
@@ -309,78 +310,20 @@ export const documentsController = {
   getPublicDocuments: async (req: Request, res: Response): Promise<void> => {
     try {
       const { category, type, tag, search, section } = req.query;
-      const supabase = getSupabaseClient();
 
-      let list: DocumentRecord[] = [];
-
-      if (supabase) {
-        const { data, error } = await supabase
-          .from('documents')
-          .select('*')
-          .eq('status', 'published')
-          .eq('visibility', 'public')
-          .order('display_order', { ascending: true });
-
-        if (!error && data && data.length > 0) {
-          list = data.map((item: any) => ({
-            id: item.id,
-            title: item.title,
-            description: item.description || '',
-            category_name: item.category_name || 'General Documents',
-            file_url: item.file_url,
-            original_file_url: item.original_file_url,
-            file_name: item.file_name || 'document.pdf',
-            file_type: item.file_type || 'pdf',
-            file_extension: item.file_extension || 'pdf',
-            file_size_bytes: Number(item.file_size_bytes) || 0,
-            mime_type: item.mime_type || 'application/pdf',
-            visibility: item.visibility || 'public',
-            status: item.status || 'published',
-            is_archived: Boolean(item.is_archived),
-            is_featured: Boolean(item.is_featured),
-            display_order: item.display_order ?? 0,
-            download_count: Number(item.download_count) || 0,
-            dimensions: item.dimensions,
-            page_count: item.page_count,
-            related_section: item.related_section,
-            related_project_id: item.related_project_id,
-            related_education_id: item.related_education_id,
-            related_experience_id: item.related_experience_id,
-            related_achievement_id: item.related_achievement_id,
-            related_certification_id: item.related_certification_id,
-            tags: item.tags || [],
-            uploaded_at: item.uploaded_at || item.created_at,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
-          }));
-        }
-      }
+      let list = await documentsService.getDocuments({
+        category: category ? String(category) : undefined,
+        type: type ? String(type) : undefined,
+        section: section ? String(section) : undefined,
+        tag: tag ? String(tag) : undefined,
+        search: search ? String(search) : undefined,
+        status: 'published',
+        visibility: 'public',
+        isArchived: false,
+      });
 
       if (list.length === 0) {
         list = localDocuments.filter((d) => d.status === 'published' && d.visibility === 'public' && !d.is_archived);
-      }
-
-      if (category && category !== 'all') {
-        list = list.filter((d) => d.category_name.toLowerCase() === String(category).toLowerCase());
-      }
-      if (type && type !== 'all') {
-        list = list.filter((d) => d.file_type.toLowerCase() === String(type).toLowerCase());
-      }
-      if (section && section !== 'all') {
-        list = list.filter((d) => d.related_section?.toLowerCase() === String(section).toLowerCase());
-      }
-      if (tag) {
-        const t = String(tag).toLowerCase();
-        list = list.filter((d) => d.tags.some((tg) => tg.toLowerCase() === t));
-      }
-      if (search) {
-        const s = String(search).toLowerCase();
-        list = list.filter(
-          (d) =>
-            d.title.toLowerCase().includes(s) ||
-            d.description.toLowerCase().includes(s) ||
-            d.file_name.toLowerCase().includes(s)
-        );
       }
 
       sendSuccess(res, list, 'Published documents retrieved successfully');
@@ -488,52 +431,7 @@ export const documentsController = {
   // Admin: List all documents with calculated statistics
   getAllDocumentsAdmin: async (req: Request, res: Response): Promise<void> => {
     try {
-      const supabase = getSupabaseAdminClient();
-      let list: DocumentRecord[] = [];
-
-      if (supabase) {
-        const { data, error } = await supabase
-          .from('documents')
-          .select('*')
-          .order('display_order', { ascending: true });
-
-        if (!error && data && data.length > 0) {
-          list = data.map((item: any) => ({
-            id: item.id,
-            title: item.title,
-            description: item.description || '',
-            category_name: item.category_name || 'General Documents',
-            file_url: item.file_url,
-            original_file_url: item.original_file_url,
-            file_path: item.file_path,
-            file_name: item.file_name || 'document.pdf',
-            file_type: item.file_type || 'pdf',
-            file_extension: item.file_extension || 'pdf',
-            file_size_bytes: Number(item.file_size_bytes) || 0,
-            mime_type: item.mime_type || 'application/pdf',
-            visibility: item.visibility || 'public',
-            status: item.status || 'published',
-            is_archived: Boolean(item.is_archived),
-            is_featured: Boolean(item.is_featured),
-            display_order: item.display_order ?? 0,
-            download_count: Number(item.download_count) || 0,
-            dimensions: item.dimensions,
-            page_count: item.page_count,
-            file_versions: item.file_versions || [],
-            related_section: item.related_section,
-            related_project_id: item.related_project_id,
-            related_education_id: item.related_education_id,
-            related_experience_id: item.related_experience_id,
-            related_achievement_id: item.related_achievement_id,
-            related_certification_id: item.related_certification_id,
-            tags: item.tags || [],
-            notes: item.notes,
-            uploaded_at: item.uploaded_at || item.created_at,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
-          }));
-        }
-      }
+      let list = await documentsService.getDocuments();
 
       if (list.length === 0) {
         list = [...localDocuments];
@@ -558,7 +456,7 @@ export const documentsController = {
         categoryCounts,
       };
 
-      sendSuccess(res, { documents: list, stats }, 'Admin documents and analytics retrieved');
+      sendSuccess(res, { documents: list, stats }, 'Admin documents and statistics retrieved successfully');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to fetch admin documents', 'ADMIN_DOCS_ERROR', 500);
     }
@@ -863,92 +761,60 @@ export const documentsController = {
   // Admin: Universal upload document file (with extension & MIME signature validation)
   uploadDocumentFile: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { fileName, fileData, mimeType } = req.body;
+      const { fileName, fileData, mimeType, category, section } = req.body;
 
       if (!fileData) {
         sendError(res, 'No file payload provided', 'FILE_REQUIRED', 400);
         return;
       }
 
-      const lowerName = (fileName || '').toLowerCase();
+      const uploaded = await documentsService.uploadFile({
+        fileName,
+        fileData,
+        mimeType,
+        category,
+        section,
+      });
 
-      // Prohibit dangerous extensions and executable scripts
-      if (DANGEROUS_EXT_REGEX.test(lowerName)) {
-        sendError(
-          res,
-          'Executable, binary, and script uploads are strictly prohibited for system security',
-          'UNSAFE_FILE',
-          400
-        );
-        return;
-      }
-
-      const effectiveMime = mimeType || 'application/pdf';
-      const typeInfo = SAFE_DOCUMENT_TYPES[effectiveMime];
-
-      // Approximate bytes from Base64
-      const approxBytes = Math.round((fileData.length * 3) / 4);
-      const MAX_BYTES = typeInfo?.maxSize || 30 * 1024 * 1024;
-      if (approxBytes > MAX_BYTES) {
-        sendError(
-          res,
-          `File exceeds maximum permitted size of ${Math.round(MAX_BYTES / (1024 * 1024))}MB`,
-          'FILE_TOO_LARGE',
-          400
-        );
-        return;
-      }
-
-      const cleanFileName = (fileName || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
-      const ext = lowerName.split('.').pop() || typeInfo?.ext || 'pdf';
-      const docType = typeInfo?.type || (lowerName.endsWith('.pdf') ? 'pdf' : lowerName.match(/\.(png|jpg|jpeg|webp)$/) ? 'image' : 'document');
-
-      const destinationKey = `documents/${Date.now()}-${cleanFileName}`;
-      let publicUrl = fileData; // Fallback Data URI
-
-      const client = getSupabaseAdminClient();
-      if (client) {
-        try {
-          const buffer = Buffer.from(fileData.replace(/^data:[^;]+;base64,/, ''), 'base64');
-          const { error: uploadError } = await client.storage
-            .from('portfolio-documents')
-            .upload(destinationKey, buffer, {
-              contentType: effectiveMime,
-              upsert: true,
-            });
-
-          if (!uploadError) {
-            const { data: publicData } = client.storage
-              .from('portfolio-documents')
-              .getPublicUrl(destinationKey);
-            if (publicData?.publicUrl) {
-              publicUrl = publicData.publicUrl;
-            }
-          }
-        } catch {
-          // Graceful fallback to Data URI
-        }
-      }
+      // Keep in local cache as well
+      const localRecord: DocumentRecord = {
+        id: uploaded.documentId || `doc-${Date.now()}`,
+        title: uploaded.fileName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
+        description: '',
+        category_name: category || 'General Documents',
+        file_url: uploaded.fileUrl,
+        original_file_url: uploaded.fileUrl,
+        file_path: uploaded.filePath,
+        file_name: uploaded.fileName,
+        file_type: uploaded.fileType,
+        file_extension: uploaded.fileExtension,
+        file_size_bytes: uploaded.fileSizeBytes,
+        mime_type: uploaded.mimeType,
+        visibility: 'public',
+        status: 'published',
+        is_archived: false,
+        is_featured: false,
+        display_order: localDocuments.length + 1,
+        download_count: 0,
+        file_versions: [],
+        tags: [],
+        uploaded_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      localDocuments.unshift(localRecord);
 
       await auditService.log({
         adminId: (req as any).user?.id || 'admin',
         action: 'DOCUMENT_FILE_UPLOADED',
         resourceType: 'storage',
         ipAddress: req.ip || '127.0.0.1',
-        details: { fileName: cleanFileName, mimeType: effectiveMime, sizeBytes: approxBytes },
+        details: { fileName: uploaded.fileName, mimeType: uploaded.mimeType, sizeBytes: uploaded.fileSizeBytes },
       });
 
       sendSuccess(
         res,
-        {
-          fileUrl: publicUrl,
-          filePath: destinationKey,
-          fileName: cleanFileName,
-          fileType: docType,
-          fileExtension: ext,
-          fileSizeBytes: approxBytes,
-          mimeType: effectiveMime,
-        },
+        uploaded,
         'Document file uploaded and verified successfully',
         201
       );
@@ -1191,58 +1057,25 @@ export const documentsController = {
         return;
       }
 
-      const target = localDocuments.find((d) => d.id === id);
-      if (!target) {
+      let updated: DocumentRecord | null = null;
+      try {
+        updated = await documentsService.cropImage(id, croppedDataUrl, dimensions, cropPreset);
+      } catch {
+        // Fallback to local cache if DB error
+        const target = localDocuments.find((d) => d.id === id);
+        if (target) {
+          if (!target.original_file_url) target.original_file_url = target.file_url;
+          target.file_url = croppedDataUrl;
+          target.file_size_bytes = Math.round((croppedDataUrl.length * 3) / 4);
+          if (dimensions) target.dimensions = dimensions;
+          target.updated_at = new Date().toISOString();
+          updated = target;
+        }
+      }
+
+      if (!updated) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
-      }
-
-      if (target.file_type !== 'image') {
-        sendError(res, 'Cropping is only supported for image assets', 'INVALID_OPERATION', 400);
-        return;
-      }
-
-      const now = new Date().toISOString();
-
-      // Preserve uncropped original if not already saved
-      if (!target.original_file_url) {
-        target.original_file_url = target.file_url;
-      }
-
-      // Snapshot current file in version history
-      const currentVersions = target.file_versions || [];
-      currentVersions.unshift({
-        version: currentVersions.length + 1,
-        file_url: target.file_url,
-        file_name: target.file_name,
-        file_size_bytes: target.file_size_bytes,
-        mime_type: target.mime_type,
-        replaced_at: now,
-        replaced_by: (req as any).user?.id || 'admin',
-        note: `Image edited with preset: ${cropPreset || 'custom'}`,
-      });
-
-      target.file_versions = currentVersions;
-      target.file_url = croppedDataUrl;
-      target.file_size_bytes = Math.round((croppedDataUrl.length * 3) / 4);
-      if (dimensions) {
-        target.dimensions = dimensions;
-      }
-      target.updated_at = now;
-
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({
-            file_url: target.file_url,
-            original_file_url: target.original_file_url,
-            file_size_bytes: target.file_size_bytes,
-            dimensions: target.dimensions,
-            file_versions: target.file_versions,
-            updated_at: now,
-          })
-          .eq('id', id);
       }
 
       await auditService.log({
@@ -1254,7 +1087,7 @@ export const documentsController = {
         details: { id, preset: cropPreset, dimensions },
       });
 
-      sendSuccess(res, target, 'Image cropped and saved as active version. Original asset preserved.');
+      sendSuccess(res, updated, 'Image cropped and saved as active version. Original asset preserved.');
     } catch (err: any) {
       sendError(res, err.message || 'Image crop failed', 'CROP_ERROR', 500);
     }
@@ -1264,30 +1097,24 @@ export const documentsController = {
   restoreOriginalImage: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localDocuments.find((d) => d.id === id);
+      let updated: DocumentRecord | null = null;
+      try {
+        updated = await documentsService.restoreOriginalImage(id);
+      } catch {
+        const target = localDocuments.find((d) => d.id === id);
+        if (target && target.original_file_url) {
+          target.file_url = target.original_file_url;
+          target.updated_at = new Date().toISOString();
+          updated = target;
+        }
+      }
 
-      if (!target) {
-        sendError(res, 'Document record not found', 'NOT_FOUND', 404);
+      if (!updated) {
+        sendError(res, 'Document record not found or no original asset available', 'NOT_FOUND', 404);
         return;
       }
 
-      if (!target.original_file_url) {
-        sendError(res, 'No original asset version available for restoration', 'NO_ORIGINAL', 400);
-        return;
-      }
-
-      target.file_url = target.original_file_url;
-      target.updated_at = new Date().toISOString();
-
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({ file_url: target.file_url, updated_at: target.updated_at })
-          .eq('id', id);
-      }
-
-      sendSuccess(res, target, 'Original image restored successfully');
+      sendSuccess(res, updated, 'Original image restored successfully');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to restore original', 'RESTORE_ORIGINAL_ERROR', 500);
     }

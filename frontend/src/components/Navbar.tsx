@@ -1,16 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Shield, FileText, Mail } from 'lucide-react';
+import { Menu, X, Shield, FileText, Mail, ExternalLink } from 'lucide-react';
 import { useChapter } from '../engine3d/chapters/ChapterContext';
+import { useAppearance } from '../context/AppearanceContext';
+import { navigationService } from '../services/navigationService';
 
 interface NavbarProps {
   onReplayIntro?: () => void;
   onOpenAdmin: () => void;
 }
 
+const DEFAULT_NAV_LINKS = [
+  { id: '1', label: 'Home', url: '#hero', sectionAnchor: 'hero', isExternal: false, badgeText: null },
+  { id: '2', label: 'About', url: '#about', sectionAnchor: 'about', isExternal: false, badgeText: null },
+  { id: '3', label: 'Skills', url: '#skills', sectionAnchor: 'skills', isExternal: false, badgeText: null },
+  { id: '4', label: 'Projects', url: '#projects', sectionAnchor: 'projects', isExternal: false, badgeText: null },
+  { id: '5', label: 'Education', url: '#education', sectionAnchor: 'education', isExternal: false, badgeText: null },
+  { id: '6', label: 'Experience', url: '#experience', sectionAnchor: 'experience', isExternal: false, badgeText: null },
+  { id: '7', label: 'Achievements', url: '#achievements', sectionAnchor: 'achievements', isExternal: false, badgeText: null },
+  { id: '8', label: 'Certifications', url: '#certifications', sectionAnchor: 'certifications', isExternal: false, badgeText: null },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [dynamicNav, setDynamicNav] = useState<any[]>(DEFAULT_NAV_LINKS);
   const { activeChapter, navigateToSection } = useChapter();
+  const { getSectionFont } = useAppearance();
+  const navFont = getSectionFont('navbar');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,18 +36,31 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: 'Home', sectionId: 'hero', chapterId: 'hero' },
-    { label: 'About', sectionId: 'about', chapterId: 'about' },
-    { label: 'Skills', sectionId: 'skills', chapterId: 'skills' },
-    { label: 'Projects', sectionId: 'projects', chapterId: 'projects' },
-    { label: 'Education', sectionId: 'education', chapterId: 'education' },
-    { label: 'Experience', sectionId: 'experience', chapterId: 'experience' },
-    { label: 'Achievements', sectionId: 'achievements', chapterId: 'achievements' },
-    { label: 'Certifications', sectionId: 'certifications', chapterId: 'certifications' },
-  ];
+  useEffect(() => {
+    navigationService
+      .getPublicNav()
+      .then((items) => {
+        if (items && items.length > 0) {
+          setDynamicNav(
+            items.map((i) => ({
+              id: i.id,
+              label: i.label,
+              url: i.url,
+              sectionAnchor: i.sectionAnchor || i.url.replace(/^#/, '').replace(/^\/#/, ''),
+              isExternal: i.isExternal,
+              badgeText: i.badgeText,
+              target: i.target,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-  const handleLinkClick = (e: React.MouseEvent, sectionId: string) => {
+  const handleLinkClick = (e: React.MouseEvent, sectionId: string, isExternal?: boolean, url?: string) => {
+    if (isExternal && url) {
+      return; // Standard external link
+    }
     e.preventDefault();
     setMobileMenuOpen(false);
     navigateToSection(sectionId);
@@ -39,48 +68,59 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 bg-white ${
+      style={{
+        fontFamily: navFont.fontFamily ? `'${navFont.fontFamily}', system-ui, sans-serif` : 'var(--font-section-navbar)',
+      }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-[#E8E8E8] shadow-subtle'
-          : 'border-b border-[#EEEEEE]'
+          ? 'bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-sm py-2'
+          : 'bg-white/80 backdrop-blur-xs border-b border-[#F1F5F9] py-3'
       }`}
     >
-      <div className="max-w-[1240px] mx-auto px-6 h-[72px] flex items-center justify-between">
-        {/* Brand / Logo */}
+      <div className="max-w-[1280px] mx-auto px-6 h-14 flex items-center justify-between">
+        {/* Brand Monogram & Name */}
         <a
           href="#hero"
           onClick={(e) => handleLinkClick(e, 'hero')}
           className="flex items-center gap-3 group focus:outline-none"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#111111] text-white flex items-center justify-center font-bold text-xs tracking-wider group-hover:bg-[#315EFB] transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#315EFB] via-[#6366F1] to-[#06B6D4] text-white flex items-center justify-center font-bold text-sm tracking-wider shadow-md shadow-[#315EFB]/20 group-hover:scale-105 transition-transform">
             NS
           </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-sm sm:text-base text-[#111111] tracking-tight group-hover:text-[#315EFB] transition-colors">
+          <div className="flex flex-col text-left">
+            <span className="font-extrabold text-sm sm:text-base text-[#0F172A] tracking-tight group-hover:text-[#315EFB] transition-colors">
               Naga Seshu Kumar
             </span>
-            <span className="text-[11px] text-[#8A8A8A] font-medium leading-none">
-              Full Stack Developer
+            <span className="text-[11px] text-[#64748B] font-medium leading-none">
+              Full Stack &amp; AI Developer
             </span>
           </div>
         </a>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden xl:flex items-center gap-1.5 lg:gap-2">
-          {navLinks.map((link) => {
-            const isActive = activeChapter?.id === link.chapterId;
+        <div className="hidden xl:flex items-center gap-1">
+          {dynamicNav.map((link) => {
+            const isActive = activeChapter?.id === link.sectionAnchor;
             return (
               <a
-                key={link.label}
-                href={`#${link.sectionId}`}
-                onClick={(e) => handleLinkClick(e, link.sectionId)}
-                className={`text-[14px] font-medium transition-colors px-3 py-1.5 rounded-lg ${
+                key={link.id || link.label}
+                href={link.url}
+                target={link.isExternal ? '_blank' : '_self'}
+                rel={link.isExternal ? 'noreferrer' : undefined}
+                onClick={(e) => handleLinkClick(e, link.sectionAnchor, link.isExternal, link.url)}
+                className={`text-[13px] font-semibold transition-all px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer ${
                   isActive
-                    ? 'text-[#315EFB] font-semibold bg-[#EBF0FF]'
-                    : 'text-[#606060] hover:text-[#111111] hover:bg-[#F1F3F6]'
+                    ? 'text-[#315EFB] bg-[#EFF6FF] border border-[#BFDBFE] shadow-2xs'
+                    : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                {link.badgeText && (
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-[#EFF6FF] text-[#315EFB] border border-[#BFDBFE]">
+                    {link.badgeText}
+                  </span>
+                )}
+                {link.isExternal && <ExternalLink size={11} className="opacity-60" />}
               </a>
             );
           })}
@@ -91,16 +131,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
           <a
             href="#resume"
             onClick={(e) => handleLinkClick(e, 'resume')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#111111] bg-white border border-[#E8E8E8] hover:bg-[#F7F8FA] hover:border-[#D0D0D0] transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] hover:border-[#94A3B8] transition-all cursor-pointer shadow-2xs hover:-translate-y-0.5"
           >
-            <FileText size={13} className="text-[#606060]" />
+            <FileText size={13} className="text-[#315EFB]" />
             <span>Resume</span>
           </a>
 
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, 'contact')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#111111] hover:bg-[#315EFB] transition-colors cursor-pointer shadow-subtle"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#315EFB] to-[#4F46E5] hover:from-[#254ED9] hover:to-[#4338CA] transition-all cursor-pointer shadow-sm shadow-[#315EFB]/25 hover:-translate-y-0.5"
           >
             <Mail size={13} />
             <span>Contact</span>
@@ -108,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
 
           <button
             onClick={onOpenAdmin}
-            className="p-2 rounded-xl text-[#8A8A8A] hover:text-[#111111] hover:bg-[#F1F3F6] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
             title="Admin Portal"
             aria-label="Open Admin Dashboard"
           >
@@ -120,14 +160,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
         <div className="flex md:hidden items-center gap-2">
           <button
             onClick={onOpenAdmin}
-            className="p-2 rounded-lg text-[#8A8A8A] hover:text-[#111111]"
+            className="p-2 rounded-lg text-[#64748B] hover:text-[#0F172A]"
             aria-label="Admin Portal"
           >
             <Shield size={18} />
           </button>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-[#111111] hover:bg-[#F1F3F6] transition-colors"
+            className="p-2 rounded-xl text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -137,40 +177,50 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-[#E8E8E8] px-6 py-5 shadow-lg animate-in fade-in duration-150">
-          <div className="flex flex-col gap-1">
-            {navLinks.map((link) => {
-              const isActive = activeChapter?.id === link.chapterId;
+        <div className="md:hidden bg-white/98 backdrop-blur-md border-b border-[#E2E8F0] px-6 py-5 shadow-xl animate-in fade-in duration-200">
+          <div className="flex flex-col gap-1.5">
+            {dynamicNav.map((link) => {
+              const isActive = activeChapter?.id === link.sectionAnchor;
               return (
                 <a
-                  key={link.label}
-                  href={`#${link.sectionId}`}
-                  onClick={(e) => handleLinkClick(e, link.sectionId)}
-                  className={`text-sm py-2.5 px-3.5 rounded-xl font-medium transition-colors ${
+                  key={link.id || link.label}
+                  href={link.url}
+                  target={link.isExternal ? '_blank' : '_self'}
+                  rel={link.isExternal ? 'noreferrer' : undefined}
+                  onClick={(e) => handleLinkClick(e, link.sectionAnchor, link.isExternal, link.url)}
+                  className={`text-sm py-2.5 px-4 rounded-xl font-semibold transition-all flex items-center justify-between ${
                     isActive
-                      ? 'text-[#315EFB] bg-[#EBF0FF] font-semibold'
-                      : 'text-[#606060] hover:text-[#111111] hover:bg-[#F7F8FA]'
+                      ? 'text-[#315EFB] bg-[#EFF6FF] border border-[#BFDBFE]'
+                      : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  {link.label}
+                  <div className="flex items-center gap-2">
+                    <span>{link.label}</span>
+                    {link.isExternal && <ExternalLink size={12} className="opacity-60" />}
+                  </div>
+                  {link.badgeText && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#EFF6FF] text-[#315EFB] border border-[#BFDBFE]">
+                      {link.badgeText}
+                    </span>
+                  )}
                 </a>
               );
             })}
           </div>
 
-          <div className="pt-4 mt-3 border-t border-[#E8E8E8] grid grid-cols-2 gap-3">
+          <div className="pt-4 mt-3 border-t border-[#E2E8F0] grid grid-cols-2 gap-3">
             <a
               href="#resume"
               onClick={(e) => handleLinkClick(e, 'resume')}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-[#111111] bg-[#F7F8FA] border border-[#E8E8E8]"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1]"
             >
-              <FileText size={14} />
+              <FileText size={14} className="text-[#315EFB]" />
               <span>Resume</span>
             </a>
             <a
               href="#contact"
               onClick={(e) => handleLinkClick(e, 'contact')}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-[#111111] hover:bg-[#315EFB]"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#315EFB] to-[#4F46E5]"
             >
               <Mail size={14} />
               <span>Contact</span>

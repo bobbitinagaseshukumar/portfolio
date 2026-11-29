@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileText,
   Plus,
-  Upload,
   Download,
   Eye,
   Edit2,
@@ -24,6 +23,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { resumeService, type ResumeItem, type ResumeStats } from '../../services/resumeService';
+import { UniversalUploadField } from '../components/UniversalUploadField';
 
 const RESUME_CATEGORIES = [
   'Full-Stack Developer',
@@ -53,11 +53,7 @@ export const AdminResumesPage: React.FC = () => {
   const [previewResume, setPreviewResume] = useState<ResumeItem | null>(null);
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
-  const [isUploading, setIsUploading] = useState<boolean>(false);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [previewZoom, setPreviewZoom] = useState<number>(100);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadData = async () => {
     try {
@@ -171,59 +167,6 @@ export const AdminResumesPage: React.FC = () => {
     }
   };
 
-  // Upload handler
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Only PDF resumes are supported.');
-      return;
-    }
-
-    if (file.size > 15 * 1024 * 1024) {
-      alert('File exceeds the maximum limit of 15MB.');
-      return;
-    }
-
-    setIsUploading(true);
-    setUploadProgress(20);
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        setUploadProgress(60);
-        const fileData = reader.result as string;
-        const uploadRes = await resumeService.uploadPdf({
-          fileName: file.name,
-          fileData,
-          mimeType: 'application/pdf',
-        });
-
-        setUploadProgress(100);
-        setEditingResume((prev) => ({
-          ...prev,
-          file_url: uploadRes.fileUrl,
-          file_path: uploadRes.filePath,
-          file_name: uploadRes.fileName,
-          file_size_bytes: uploadRes.fileSizeBytes,
-          mime_type: 'application/pdf',
-        }));
-        showToast('PDF file uploaded and verified successfully');
-      } catch (err: any) {
-        alert(err.message || 'Failed to upload PDF file');
-      } finally {
-        setIsUploading(false);
-        setUploadProgress(null);
-      }
-    };
-    reader.onerror = () => {
-      setIsUploading(false);
-      setUploadProgress(null);
-      alert('Error reading PDF file.');
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Form Open Helpers
   const openCreateModal = () => {
@@ -751,68 +694,23 @@ export const AdminResumesPage: React.FC = () => {
 
               {/* SECTION 2: PDF File Upload */}
               <div className="space-y-4 pt-4 border-t border-zinc-850">
-                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400">
-                  2. Resume PDF File (Max 15MB)
-                </h4>
-
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="application/pdf,.pdf"
-                  onChange={handleFileUpload}
-                  className="hidden"
+                <UniversalUploadField
+                  label="Resume PDF Document"
+                  helperText="Upload official PDF resume (Max 15MB) or select from Media Library"
+                  type="resume"
+                  sectionContext="Resumes"
+                  maxSizeMB={15}
+                  value={editingResume.file_url || ''}
+                  onChange={(url, metadata) => {
+                    setEditingResume((prev) => ({
+                      ...prev,
+                      file_url: url,
+                      file_name: metadata?.fileName || prev?.file_name || 'resume.pdf',
+                      file_size_bytes: metadata?.fileSizeBytes || prev?.file_size_bytes || 0,
+                      mime_type: 'application/pdf',
+                    }));
+                  }}
                 />
-
-                <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className="p-6 rounded-2xl border-2 border-dashed border-zinc-800 hover:border-emerald-500/50 bg-zinc-900/50 hover:bg-zinc-900/80 transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2"
-                >
-                  <div className="w-12 h-12 rounded-full bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                    <Upload size={20} />
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold text-white">Click to upload PDF resume</span>
-                    <span className="text-xs text-zinc-400 block mt-0.5">
-                      Accepts only standard PDF files up to 15MB
-                    </span>
-                  </div>
-                  {isUploading && (
-                    <div className="w-full max-w-xs mt-2">
-                      <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-emerald-500 transition-all duration-300"
-                          style={{ width: `${uploadProgress || 50}%` }}
-                        />
-                      </div>
-                      <span className="text-[11px] text-zinc-400 mt-1 block">Uploading file...</span>
-                    </div>
-                  )}
-                </div>
-
-                {editingResume.file_url && (
-                  <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <FileCheck size={18} className="text-emerald-400" />
-                      <div>
-                        <span className="text-xs font-semibold text-white block">
-                          {editingResume.file_name || 'Selected PDF'}
-                        </span>
-                        <span className="text-[11px] text-zinc-400">
-                          {formatFileSize(editingResume.file_size_bytes)} • PDF
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 font-medium"
-                      >
-                        Replace
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* SECTION 3: Publication & Visibility */}

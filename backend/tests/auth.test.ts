@@ -686,6 +686,20 @@ describe('Admin Authentication & Security System Tests', () => {
       const newLoginJson = (await newLoginRes.json()) as any;
       assert.equal(newLoginJson.success, true);
       assert.ok(newLoginJson.data.transactionId);
+
+      // 4. Restore original baseline password so all test suites remain idempotent
+      await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: NEW_PWD,
+          newPassword: VALID_PASSWORD,
+          confirmPassword: VALID_PASSWORD,
+        }),
+      });
     });
   });
 });

@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
-import { getSupabaseClient, getSupabaseAdminClient } from '../database/client';
+import { getSupabaseClient, getSupabaseAdminClient, queryPg } from '../database/client';
 import { auditService } from '../auth/auditService';
 
 export interface ResumeRecord {
@@ -474,41 +474,34 @@ export const resumeController = {
   // Admin: Get all resumes (drafts, archived, published) with statistics
   getAllResumesAdmin: async (_req: Request, res: Response): Promise<void> => {
     try {
-      const supabase = getSupabaseAdminClient();
       let list: ResumeRecord[] = [];
 
-      if (supabase) {
-        const { data, error } = await supabase
-          .from('resume_versions')
-          .select('*')
-          .order('display_order', { ascending: true });
-
-        if (!error && data && data.length > 0) {
-          list = data.map((item: any) => ({
-            id: item.id,
-            title: item.title || item.version_name || 'Resume Document',
-            description: item.description || '',
-            category: item.category || 'Full-Stack Developer',
-            file_url: item.file_url,
-            file_path: item.file_path,
-            file_name: item.file_name || 'resume.pdf',
-            file_size_bytes: Number(item.file_size_bytes) || 0,
-            mime_type: item.mime_type || 'application/pdf',
-            version_label: item.version_label || item.version_name || 'v1.0',
-            version_number: item.version_number,
-            is_default: Boolean(item.is_default || item.is_active),
-            is_visible: Boolean(item.is_visible),
-            is_draft: Boolean(item.is_draft),
-            is_archived: Boolean(item.is_archived),
-            status: item.status || 'published',
-            display_order: item.display_order ?? 0,
-            download_count: Number(item.download_count) || 0,
-            notes: item.notes || item.change_notes,
-            uploaded_at: item.uploaded_at || item.created_at,
-            created_at: item.created_at,
-            updated_at: item.updated_at,
-          }));
-        }
+      const pgRes = await queryPg(`SELECT * FROM public.resume_versions ORDER BY display_order ASC, created_at DESC`);
+      if (pgRes && pgRes.rows.length > 0) {
+        list = pgRes.rows.map((item: any) => ({
+          id: item.id,
+          title: item.title || item.version_name || 'Resume Document',
+          description: item.description || '',
+          category: item.category || 'Full-Stack Developer',
+          file_url: item.file_url,
+          file_path: item.file_path,
+          file_name: item.file_name || 'resume.pdf',
+          file_size_bytes: Number(item.file_size_bytes) || 0,
+          mime_type: item.mime_type || 'application/pdf',
+          version_label: item.version_label || item.version_name || 'v1.0',
+          version_number: item.version_number,
+          is_default: Boolean(item.is_default || item.is_active),
+          is_visible: Boolean(item.is_visible),
+          is_draft: Boolean(item.is_draft),
+          is_archived: Boolean(item.is_archived),
+          status: item.status || 'published',
+          display_order: item.display_order ?? 0,
+          download_count: Number(item.download_count) || 0,
+          notes: item.notes || item.change_notes,
+          uploaded_at: item.uploaded_at || item.created_at,
+          created_at: item.created_at,
+          updated_at: item.updated_at,
+        }));
       }
 
       if (list.length === 0) {

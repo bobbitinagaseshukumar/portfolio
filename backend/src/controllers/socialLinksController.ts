@@ -1,197 +1,190 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
-import { getSupabaseAdminClient, getSupabaseClient } from '../database/client';
+import { customLinksService } from '../services/customLinksService';
 import { auditService } from '../auth/auditService';
-
-export interface SocialLink {
-  id: string;
-  platform: string;
-  url: string;
-  iconKey: string;
-  displayOrder: number;
-  isVisible: boolean;
-  createdAt?: string;
-}
-
-const DEFAULT_SOCIALS: SocialLink[] = [
-  {
-    id: 'soc-1',
-    platform: 'GitHub',
-    url: 'https://github.com/bobbitinagaseshukumar',
-    iconKey: 'github',
-    displayOrder: 1,
-    isVisible: true,
-  },
-  {
-    id: 'soc-2',
-    platform: 'LinkedIn',
-    url: 'https://linkedin.com/in/nagaseshukumar',
-    iconKey: 'linkedin',
-    displayOrder: 2,
-    isVisible: true,
-  },
-  {
-    id: 'soc-3',
-    platform: 'Email',
-    url: 'mailto:nagaseshukumarbobbiti@gmail.com',
-    iconKey: 'mail',
-    displayOrder: 3,
-    isVisible: true,
-  },
-  {
-    id: 'soc-4',
-    platform: 'LeetCode',
-    url: 'https://leetcode.com',
-    iconKey: 'code',
-    displayOrder: 4,
-    isVisible: true,
-  },
-];
-
-let activeSocialsState: SocialLink[] = [...DEFAULT_SOCIALS];
 
 export const socialLinksController = {
   /**
    * GET /api/v1/social-links
-   * Public: returns visible links ordered by displayOrder.
+   * Public: returns visible links, optionally filtered by display location (navbar, hero, footer, contact).
    */
-  getSocialLinks: async (_req: Request, res: Response): Promise<void> => {
+  getSocialLinks: async (req: Request, res: Response): Promise<void> => {
     try {
-      const client = getSupabaseClient();
-      if (client) {
-        const { data, error } = await client
-          .from('profile_social_links')
-          .select('*')
-          .eq('is_visible', true)
-          .order('display_order', { ascending: true });
-
-        if (!error && data && data.length > 0) {
-          sendSuccess(res, data, 'Published social links retrieved');
-          return;
-        }
-      }
-
-      const visible = activeSocialsState
-        .filter((s) => s.isVisible)
-        .sort((a, b) => a.displayOrder - b.displayOrder);
-      sendSuccess(res, visible, 'Social links retrieved');
-    } catch {
-      sendSuccess(res, activeSocialsState.filter((s) => s.isVisible));
+      const { location } = req.query;
+      const links = await customLinksService.getPublicLinks(location ? String(location) : undefined);
+      sendSuccess(res, links, 'Visible social and custom links retrieved');
+    } catch (err: any) {
+      sendError(res, err.message, 'GET_PUBLIC_LINKS_FAILED', 500);
     }
   },
 
   /**
    * GET /api/v1/social-links/admin
-   * Protected: returns all social links for admin editing.
+   * Protected: returns all links for admin management.
    */
-  getAdminSocialLinks: async (_req: Request, res: Response): Promise<void> => {
-    sendSuccess(res, activeSocialsState, 'All social links retrieved for management');
+  getAdminSocialLinks: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { category, search } = req.query;
+      const links = await customLinksService.getAllLinks(
+        category ? String(category) : undefined,
+        search ? String(search) : undefined
+      );
+      sendSuccess(res, links, 'All links retrieved for management');
+    } catch (err: any) {
+      sendError(res, err.message, 'GET_ADMIN_LINKS_FAILED', 500);
+    }
   },
 
   /**
    * POST /api/v1/social-links
-   * Protected: Adds a new social link.
+   * Protected: Adds a new social / custom link.
    */
   createSocialLink: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { platform, url, iconKey, displayOrder, isVisible } = req.body;
-
-      if (!platform || !url) {
-        sendError(res, 'Platform name and URL are required.', 'VALIDATION_ERROR', 400);
-        return;
-      }
-
-      // Basic URL format validation
-      if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('mailto:')) {
-        sendError(res, 'Valid URL or mailto link is required.', 'INVALID_URL', 400);
-        return;
-      }
-
-      const newLink: SocialLink = {
-        id: `soc-${Date.now()}`,
-        platform: String(platform).trim(),
-        url: String(url).trim(),
-        iconKey: (iconKey || platform).toLowerCase().replace(/[^a-z]/g, ''),
-        displayOrder: parseInt(displayOrder, 10) || activeSocialsState.length + 1,
-        isVisible: isVisible !== false,
-        createdAt: new Date().toISOString(),
-      };
-
-      activeSocialsState.push(newLink);
-
+      const link = await customLinksService.createLink(req.body);
       await auditService.log({
-        adminId: (req as any).admin?.id,
-        action: 'SOCIAL_LINK_CREATED',
-        resourceType: 'social_links',
-        details: { platform: newLink.platform, url: newLink.url },
-        ipAddress: req.ip,
+        action: 'CUSTOM_LINK_CREATED',
+        resourceType: 'custom_links',
+        details: { id: link.id, platform: link.platform, url: link.url },
       });
-
-      sendSuccess(res, newLink, 'Social link created successfully', 201);
+      sendSuccess(res, link, 'Link created successfully', 201);
     } catch (err: any) {
-      sendError(res, err.message, 'CREATE_SOCIAL_ERROR', 500);
+      sendError(res, err.message, 'CREATE_LINK_FAILED', 400);
     }
   },
 
   /**
    * PUT /api/v1/social-links/:id
-   * Protected: Updates a social link.
+   * Protected: Updates a social / custom link.
    */
   updateSocialLink: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.params;
-      const idx = activeSocialsState.findIndex((s) => s.id === id);
-
-      if (idx === -1) {
-        sendError(res, 'Social link not found.', 'NOT_FOUND', 404);
-        return;
-      }
-
-      activeSocialsState[idx] = {
-        ...activeSocialsState[idx],
-        ...req.body,
-      };
-
+      const link = await customLinksService.updateLink(req.params.id, req.body);
       await auditService.log({
-        adminId: (req as any).admin?.id,
-        action: 'SOCIAL_LINK_UPDATED',
-        resourceType: 'social_links',
-        details: { id },
-        ipAddress: req.ip,
+        action: 'CUSTOM_LINK_UPDATED',
+        resourceType: 'custom_links',
+        details: { id: link.id, platform: link.platform },
       });
-
-      sendSuccess(res, activeSocialsState[idx], 'Social link updated successfully');
+      sendSuccess(res, link, 'Link updated successfully');
     } catch (err: any) {
-      sendError(res, err.message, 'UPDATE_SOCIAL_ERROR', 500);
+      sendError(res, err.message, 'UPDATE_LINK_FAILED', 400);
     }
   },
 
   /**
    * DELETE /api/v1/social-links/:id
-   * Protected: Removes a social link.
+   * Protected: Deletes a social / custom link.
    */
   deleteSocialLink: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.params;
-      const initialLen = activeSocialsState.length;
-      activeSocialsState = activeSocialsState.filter((s) => s.id !== id);
+      await customLinksService.deleteLink(req.params.id);
+      await auditService.log({
+        action: 'CUSTOM_LINK_DELETED',
+        resourceType: 'custom_links',
+        details: { id: req.params.id },
+      });
+      sendSuccess(res, null, 'Link deleted successfully');
+    } catch (err: any) {
+      sendError(res, err.message, 'DELETE_LINK_FAILED', 400);
+    }
+  },
 
-      if (activeSocialsState.length === initialLen) {
-        sendError(res, 'Social link not found.', 'NOT_FOUND', 404);
+  /**
+   * POST /api/v1/social-links/reorder
+   * Protected: Reorders links by drag-and-drop.
+   */
+  reorderLinks: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { linkIds } = req.body;
+      if (!Array.isArray(linkIds)) {
+        sendError(res, 'linkIds array is required', 'VALIDATION_ERROR', 400);
         return;
       }
-
-      await auditService.log({
-        adminId: (req as any).admin?.id,
-        action: 'SOCIAL_LINK_DELETED',
-        resourceType: 'social_links',
-        details: { id },
-        ipAddress: req.ip,
-      });
-
-      sendSuccess(res, { id }, 'Social link deleted successfully');
+      await customLinksService.reorderLinks(linkIds);
+      sendSuccess(res, null, 'Links reordered successfully');
     } catch (err: any) {
-      sendError(res, err.message, 'DELETE_SOCIAL_ERROR', 500);
+      sendError(res, err.message, 'REORDER_FAILED', 400);
+    }
+  },
+
+  /**
+   * POST /api/v1/social-links/bulk-visibility
+   * Protected: Bulk toggle visibility.
+   */
+  bulkVisibility: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { linkIds, isVisible } = req.body;
+      if (!Array.isArray(linkIds) || typeof isVisible !== 'boolean') {
+        sendError(res, 'linkIds array and isVisible boolean required', 'VALIDATION_ERROR', 400);
+        return;
+      }
+      await customLinksService.bulkUpdateVisibility(linkIds, isVisible);
+      sendSuccess(res, null, 'Link visibilities updated successfully');
+    } catch (err: any) {
+      sendError(res, err.message, 'BULK_UPDATE_FAILED', 400);
+    }
+  },
+
+  /**
+   * POST /api/v1/social-links/:id/verify
+   * Protected: Verifies if a link is alive or broken.
+   */
+  verifyLink: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const result = await customLinksService.verifyLink(req.params.id);
+      sendSuccess(res, result, 'Link verification completed');
+    } catch (err: any) {
+      sendError(res, err.message, 'VERIFY_LINK_FAILED', 400);
+    }
+  },
+
+  /**
+   * POST /api/v1/social-links/:id/click
+   * Public: Records a link click without tracking PII.
+   */
+  recordClick: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const clickCount = await customLinksService.recordClick(req.params.id);
+      sendSuccess(res, { clickCount }, 'Click recorded');
+    } catch {
+      sendSuccess(res, { clickCount: 0 });
+    }
+  },
+
+  // Categories
+  getCategories: async (_req: Request, res: Response): Promise<void> => {
+    try {
+      const categories = await customLinksService.getCategories();
+      sendSuccess(res, categories, 'Categories loaded successfully');
+    } catch (err: any) {
+      sendError(res, err.message, 'GET_CATEGORIES_FAILED', 500);
+    }
+  },
+
+  createCategory: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const category = await customLinksService.createCategory(req.body);
+      sendSuccess(res, category, 'Category created successfully', 201);
+    } catch (err: any) {
+      sendError(res, err.message, 'CREATE_CATEGORY_FAILED', 400);
+    }
+  },
+
+  updateCategory: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const category = await customLinksService.updateCategory(req.params.id, req.body);
+      sendSuccess(res, category, 'Category updated successfully');
+    } catch (err: any) {
+      sendError(res, err.message, 'UPDATE_CATEGORY_FAILED', 400);
+    }
+  },
+
+  deleteCategory: async (req: Request, res: Response): Promise<void> => {
+    try {
+      await customLinksService.deleteCategory(req.params.id);
+      sendSuccess(res, null, 'Category deleted successfully');
+    } catch (err: any) {
+      sendError(res, err.message, 'DELETE_CATEGORY_FAILED', 400);
     }
   },
 };
