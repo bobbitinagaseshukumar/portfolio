@@ -91,9 +91,9 @@ export const authService = {
   },
 
   /**
-   * Option A: Google Login
+   * Option A: Google Login with Mandatory Second-Factor OTP
    */
-  async loginWithGoogle(email: string, emailVerified: boolean = true): Promise<VerifyOtpResponse> {
+  async loginWithGoogle(email: string, emailVerified: boolean = true): Promise<LoginInitiateResponse & { requiresOtp: true }> {
     const res = await apiClient.post<any>('/v1/auth/google', {
       email,
       emailVerified,
@@ -103,9 +103,33 @@ export const authService = {
       throw new ApiError(res.message || 'Google authentication failed');
     }
 
-    const data: VerifyOtpResponse = res.data;
-    this.setSession(data.sessionToken, data.admin);
-    return data;
+    return res.data;
+  },
+
+  /**
+   * Request password recovery link
+   */
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const res = await apiClient.post<any>('/v1/auth/forgot-password', { email });
+    if (!res.success) {
+      throw new ApiError(res.message || 'Password recovery request failed');
+    }
+    return res.data;
+  },
+
+  /**
+   * Submit new password with recovery token
+   */
+  async resetPassword(token: string, newPassword: string, confirmPassword: string): Promise<{ success: boolean; message: string }> {
+    const res = await apiClient.post<any>('/v1/auth/reset-password', {
+      token,
+      newPassword,
+      confirmPassword,
+    });
+    if (!res.success) {
+      throw new ApiError(res.message || 'Password reset failed');
+    }
+    return res.data;
   },
 
   /**

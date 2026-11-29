@@ -21,6 +21,9 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { AdminLayout } from './admin/components/AdminLayout';
 import { AdminLoginPage } from './admin/pages/AdminLoginPage';
 import { AdminVerifyOtpPage } from './admin/pages/AdminVerifyOtpPage';
+import { AdminForgotPasswordPage } from './admin/pages/AdminForgotPasswordPage';
+import { AdminResetPasswordPage } from './admin/pages/AdminResetPasswordPage';
+import { AdminAuthCallbackPage } from './admin/pages/AdminAuthCallbackPage';
 import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
 import { AdminSectionFoundationPage } from './admin/pages/AdminSectionFoundationPage';
 import { AdminProfilePage } from './admin/pages/AdminProfilePage';
@@ -123,6 +126,9 @@ export function App() {
           <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin/verify-otp" element={<AdminVerifyOtpPage />} />
+          <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
+          <Route path="/admin/reset-password" element={<AdminResetPasswordPage />} />
+          <Route path="/admin/auth/callback" element={<AdminAuthCallbackPage />} />
 
           {/* 4. Protected Admin Dashboard Shell & All 14 Management Routes */}
           <Route

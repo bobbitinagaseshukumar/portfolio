@@ -44,7 +44,7 @@ router.post(
   authController.resendOtp
 );
 
-// 4. Google OAuth callback verification (Rate limited)
+// 4. Google OAuth callback verification with mandatory OTP (Rate limited)
 router.post(
   '/google',
   sensitiveActionLimiter,
@@ -56,10 +56,36 @@ router.post(
   authController.googleLogin
 );
 
-// 5. Current authenticated admin profile (Protected)
+// 5. Password Recovery Request (Rate limited)
+router.post(
+  '/forgot-password',
+  sensitiveActionLimiter,
+  validate({
+    body: {
+      email: [Rules.required('Email'), Rules.isEmail('Email')],
+    },
+  }),
+  authController.forgotPassword
+);
+
+// 6. Password Reset Submission (Rate limited)
+router.post(
+  '/reset-password',
+  sensitiveActionLimiter,
+  validate({
+    body: {
+      token: [Rules.required('Recovery Token')],
+      newPassword: [Rules.required('New Password'), Rules.minLength('New Password', 12)],
+      confirmPassword: [Rules.required('Confirm Password'), Rules.minLength('Confirm Password', 12)],
+    },
+  }),
+  authController.resetPassword
+);
+
+// 7. Current authenticated admin profile (Protected)
 router.get('/me', requireAuth, authController.getMe);
 
-// 6. Sign out & session revocation
+// 8. Sign out & session revocation
 router.post('/logout', authController.logout);
 
 export default router;

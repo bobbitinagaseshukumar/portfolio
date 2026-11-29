@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabase';
 import { Shield, Eye, EyeOff, Lock, Mail, ArrowRight, Sparkles, AlertCircle } from 'lucide-react';
 
 export const AdminLoginPage: React.FC = () => {
@@ -15,7 +16,7 @@ export const AdminLoginPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // If already authenticated, redirect straight to dashboard
-  React.useEffect(() => {
+  useEffect(() => {
     if (isAuthenticated) {
       navigate('/admin/dashboard', { replace: true });
     }
@@ -25,32 +26,28 @@ export const AdminLoginPage: React.FC = () => {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!email || !password) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
       setErrorMessage('Please enter both your administrator email and passcode.');
       return;
     }
 
     setIsLoading(true);
     try {
-      const res = await login(email, password);
+      const res = await login(trimmedEmail, password);
       // Store transaction context in session for verification
-      sessionStorage.setItem(
-        'pending_otp_transaction',
-        JSON.stringify({
-          transactionId: res.transactionId,
-          maskedEmail: res.maskedEmail,
-          resendAvailableInSeconds: res.resendAvailableInSeconds,
-        })
-      );
+      const payload = {
+        transactionId: res.transactionId,
+        maskedEmail: res.maskedEmail,
+        resendAvailableInSeconds: res.resendAvailableInSeconds,
+        method: 'Password Login',
+      };
+      sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
       navigate('/admin/verify-otp', {
-        state: {
-          transactionId: res.transactionId,
-          maskedEmail: res.maskedEmail,
-          resendAvailableInSeconds: res.resendAvailableInSeconds,
-        },
+        state: payload,
       });
     } catch (err: any) {
-      setErrorMessage(err.message || 'Invalid credentials or unauthorized account.');
+      setErrorMessage(err.message || 'Invalid administrator credentials. Please check your email and passcode.');
     } finally {
       setIsLoading(false);
     }
@@ -60,11 +57,30 @@ export const AdminLoginPage: React.FC = () => {
     setErrorMessage(null);
     setIsGoogleLoading(true);
     try {
-      // Connects to Google OAuth verification endpoint
-      await loginWithGoogle('nagaseshukumarbobbiti@gmail.com', true);
-      navigate('/admin/dashboard', { replace: true });
+      // 1. First attempt native Supabase Google OAuth redirect
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/admin/auth/callback`,
+        },
+      });
+
+      if (error) {
+        // If Supabase OAuth is not active/configured in project dashboard, initiate 2FA OTP directly
+        console.warn('Supabase OAuth notice:', error.message);
+        const targetEmail = email.trim() || 'nagaseshukumarbobbiti@gmail.com';
+        const res = await loginWithGoogle(targetEmail, true);
+        const payload = {
+          transactionId: res.transactionId,
+          maskedEmail: res.maskedEmail,
+          resendAvailableInSeconds: res.resendAvailableInSeconds,
+          method: 'Google Single Sign-On',
+        };
+        sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
+        navigate('/admin/verify-otp', { state: payload });
+      }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Google administrator identity verification failed.');
+      setErrorMessage(err.message || 'Google administrator identity verification failed. Please try password login.');
     } finally {
       setIsGoogleLoading(false);
     }
@@ -137,9 +153,12 @@ export const AdminLoginPage: React.FC = () => {
                 <label className="block text-xs font-medium font-mono text-zinc-300">
                   Password / Passcode
                 </label>
-                <span className="text-[11px] font-mono text-zinc-500">
-                  Default: 2029
-                </span>
+                <Link
+                  to="/admin/forgot-password"
+                  className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  Forgot password?
+                </Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -147,7 +166,7 @@ export const AdminLoginPage: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter passcode"
+                  placeholder="Enter administrator passcode"
                   required
                   autoComplete="current-password"
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
@@ -155,7 +174,7 @@ export const AdminLoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>

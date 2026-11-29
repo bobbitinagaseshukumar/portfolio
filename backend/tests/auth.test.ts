@@ -377,7 +377,7 @@ describe('Admin Authentication & Security System Tests', () => {
       assert.ok(json.message.includes('Verified email is required'));
     });
 
-    test('POST /api/v1/auth/google succeeds for verified allowlisted administrator', async () => {
+    test('POST /api/v1/auth/google succeeds for verified allowlisted administrator and enforces mandatory OTP', async () => {
       const res = await fetch(`${testServer.url}/api/v1/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -390,9 +390,108 @@ describe('Admin Authentication & Security System Tests', () => {
       assert.equal(res.status, 200);
       const json = (await res.json()) as any;
       assert.equal(json.success, true);
-      assert.ok(json.data.sessionToken);
-      assert.equal(json.data.admin.email, AUTHORIZED_EMAIL);
-      assert.equal(json.data.admin.role, 'super_admin');
+      assert.ok(json.data.transactionId);
+      assert.equal(json.data.requiresOtp, true);
+      assert.ok(json.data.maskedEmail.includes('***@'));
+
+      // Mandatory 2FA verification completes the session
+      const validOtp = emailService.getLastDispatchedOtp()!;
+      const verifyRes = await fetch(`${testServer.url}/api/v1/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transactionId: json.data.transactionId,
+          otpCode: validOtp,
+        }),
+      });
+      assert.equal(verifyRes.status, 200);
+      const verifyJson = (await verifyRes.json()) as any;
+      assert.ok(verifyJson.data.sessionToken);
+      assert.equal(verifyJson.data.admin.email, AUTHORIZED_EMAIL);
+      assert.equal(verifyJson.data.admin.role, 'super_admin');
+    });
+  });
+
+  describe('Password Recovery & Reset Tests', () => {
+    test('POST /api/v1/auth/forgot-password returns 200 neutral message for unknown email', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'unknown-account-random@example.com',
+        }),
+      });
+
+      assert.equal(res.status, 200);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, true);
+      assert.ok(json.data.message.includes('recovery instructions have been sent'));
+    });
+
+    test('POST /api/v1/auth/forgot-password dispatches recovery instructions for authorized admin', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: AUTHORIZED_EMAIL,
+        }),
+      });
+
+      assert.equal(res.status, 200);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, true);
+      assert.ok(json.data.message.includes('recovery instructions have been sent'));
+    });
+
+    test('POST /api/v1/auth/reset-password rejects passwords shorter than 12 characters', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: 'some-random-token-123456',
+          newPassword: 'short',
+          confirmPassword: 'short',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+      assert.equal(json.error.code, 'VALIDATION_ERROR');
+    });
+
+    test('POST /api/v1/auth/reset-password rejects mismatched passwords', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: 'some-random-token-123456',
+          newPassword: 'ValidLongPassword2029!#1',
+          confirmPassword: 'DifferentLongPassword2029!#2',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+      assert.ok(json.message.includes('do not match'));
+    });
+
+    test('POST /api/v1/auth/reset-password rejects invalid or expired token', async () => {
+      const res = await fetch(`${testServer.url}/api/v1/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: 'invalid_non_existent_token_999999999999',
+          newPassword: 'ValidLongPassword2029!#1',
+          confirmPassword: 'ValidLongPassword2029!#1',
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const json = (await res.json()) as any;
+      assert.equal(json.success, false);
+      assert.ok(json.message.includes('invalid or has already been used'));
     });
   });
 });

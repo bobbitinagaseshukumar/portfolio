@@ -38,6 +38,15 @@ export interface SessionRecord {
   userAgent?: string;
 }
 
+export interface PasswordResetRecord {
+  adminId: string;
+  email: string;
+  tokenHash: string;
+  expiresAt: Date;
+  isConsumed: boolean;
+  ipAddress?: string;
+}
+
 // Pre-authorized primary administrator
 const PRIMARY_ADMIN: AdminUser = {
   id: '00000000-0000-0000-0000-000000000001',
@@ -50,6 +59,7 @@ const PRIMARY_ADMIN: AdminUser = {
 // Resilient in-memory fallback stores for development or offline testing
 const activeOtpTransactions = new Map<string, OtpTransaction>();
 const activeSessions = new Map<string, SessionRecord>();
+const activePasswordResets = new Map<string, PasswordResetRecord>();
 
 export const authService = {
   /**
@@ -353,13 +363,13 @@ export const authService = {
   },
 
   /**
-   * Option A: Google OAuth Verification
+   * Option A: Google OAuth Verification with Mandatory Second-Factor Email OTP
    */
   async handleGoogleLogin(
     googleEmail: string,
     isEmailVerified: boolean,
     clientMeta: { ipAddress?: string; userAgent?: string } = {}
-  ): Promise<{ sessionToken: string; admin: AdminUser; expiresAt: string }> {
+  ): Promise<{ transactionId: string; resendAvailableInSeconds: number; maskedEmail: string; requiresOtp: true }> {
     if (!isEmailVerified) {
       throw new ForbiddenError('Unverified Google email address. Verified email is required.');
     }
@@ -378,33 +388,188 @@ export const authService = {
       );
     }
 
-    const rawSessionToken = tokenService.generateSessionToken();
-    const sessionTokenHash = tokenService.hash(rawSessionToken);
-    const sessionExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    // MANDATORY 2FA: Initiate OTP Challenge for Google OAuth login
+    const rawOtp = tokenService.generateOtp();
+    const otpHash = tokenService.hash(rawOtp);
+    const transactionId = crypto.randomUUID();
 
-    const sessionRecord: SessionRecord = {
-      sessionTokenHash,
-      admin,
-      expiresAt: sessionExpiresAt,
-      createdAt: new Date(),
-      ipAddress: clientMeta.ipAddress,
-      userAgent: clientMeta.userAgent,
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 10 * 60 * 1000); // 10 minutes expiry
+    const resendAvailableAt = new Date(now.getTime() + 60 * 1000); // 60s cooldown
+
+    const transaction: OtpTransaction = {
+      transactionId,
+      adminId: admin.id,
+      email: admin.email,
+      otpHash,
+      attempts: 0,
+      maxAttempts: 5,
+      resendAvailableAt,
+      expiresAt,
+      isVerified: false,
     };
 
-    activeSessions.set(sessionTokenHash, sessionRecord);
+    activeOtpTransactions.set(transactionId, transaction);
+
+    const client = getSupabaseAdminClient();
+    if (client) {
+      try {
+        await client.from('admin_otps').insert([
+          {
+            admin_id: admin.id,
+            email: admin.email,
+            transaction_id: transactionId,
+            otp_hash: otpHash,
+            expires_at: expiresAt.toISOString(),
+            resend_available_at: resendAvailableAt.toISOString(),
+            ip_address: clientMeta.ipAddress,
+            user_agent: clientMeta.userAgent,
+          },
+        ]);
+      } catch {}
+    }
+
+    await emailService.sendOtpEmail(admin.email, rawOtp, {
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+      expiryMinutes: 10,
+      authMethod: 'Google OAuth',
+    } as any);
 
     await auditService.log({
       adminId: admin.id,
-      action: 'LOGIN_SUCCESS_GOOGLE',
+      action: 'OTP_DISPATCHED_GOOGLE',
       resourceType: 'admin_auth',
-      details: { email: admin.email, role: admin.role },
+      details: { email: admin.email, transactionId },
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    const [userPart, domainPart] = admin.email.split('@');
+    const maskedEmail = `${userPart.slice(0, 2)}***@${domainPart}`;
+
+    return {
+      transactionId,
+      resendAvailableInSeconds: 60,
+      maskedEmail,
+      requiresOtp: true,
+    };
+  },
+
+  /**
+   * Request Password Reset Link (Sends single-use 15-minute recovery token to email)
+   */
+  async requestPasswordReset(
+    email: string,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ message: string }> {
+    const neutralMessage =
+      'If an account exists for this email address, password recovery instructions have been sent.';
+    const normalizedEmail = email.toLowerCase().trim();
+    const admin = await this.findAuthorizedAdmin(normalizedEmail);
+
+    if (!admin || !admin.isActive) {
+      return { message: neutralMessage };
+    }
+
+    const rawToken = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+    const tokenHash = tokenService.hash(rawToken);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins expiry
+
+    activePasswordResets.set(tokenHash, {
+      adminId: admin.id,
+      email: admin.email,
+      tokenHash,
+      expiresAt,
+      isConsumed: false,
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    const frontendBase = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
+    const resetUrl = `${frontendBase}/admin/reset-password?token=${rawToken}`;
+
+    await emailService.sendPasswordResetEmail(admin.email, resetUrl, {
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+      expiryMinutes: 15,
+    });
+
+    await auditService.log({
+      adminId: admin.id,
+      action: 'PASSWORD_RESET_REQUESTED',
+      resourceType: 'admin_auth',
+      ipAddress: clientMeta.ipAddress,
+    });
+
+    return { message: neutralMessage };
+  },
+
+  /**
+   * Reset Password with valid recovery token (Requires >= 12 chars, invalidates prior sessions)
+   */
+  async resetPassword(
+    token: string,
+    newPassword: string,
+    confirmPassword: string,
+    clientMeta: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<{ success: boolean; message: string }> {
+    if (!token || typeof token !== 'string') {
+      throw new ValidationError('Invalid or missing password recovery token.');
+    }
+
+    if (!newPassword || newPassword.length < 12) {
+      throw new ValidationError('Password must be at least 12 characters long.');
+    }
+
+    if (newPassword !== confirmPassword) {
+      throw new ValidationError('Passwords do not match. Please ensure both fields are identical.');
+    }
+
+    const tokenHash = tokenService.hash(token.trim());
+    const resetRecord = activePasswordResets.get(tokenHash);
+
+    if (!resetRecord || resetRecord.isConsumed) {
+      throw new ValidationError('Password reset link is invalid or has already been used.');
+    }
+
+    if (new Date() > resetRecord.expiresAt) {
+      activePasswordResets.delete(tokenHash);
+      throw new ValidationError('Password reset link has expired. Please request a new recovery link.');
+    }
+
+    // Mark consumed immediately
+    resetRecord.isConsumed = true;
+    activePasswordResets.delete(tokenHash);
+
+    // Invalidate all existing sessions for this administrator
+    for (const [hash, session] of activeSessions.entries()) {
+      if (session.admin.id === resetRecord.adminId || session.admin.email === resetRecord.email) {
+        activeSessions.delete(hash);
+      }
+    }
+
+    // Update password in Supabase Auth if client available
+    const client = getSupabaseAdminClient();
+    if (client) {
+      try {
+        await client.auth.admin.updateUserById(resetRecord.adminId, { password: newPassword });
+      } catch {}
+    }
+
+    await emailService.sendPasswordChangedAlert(resetRecord.email, {
+      ipAddress: clientMeta.ipAddress,
+      userAgent: clientMeta.userAgent,
+    });
+
+    await auditService.log({
+      adminId: resetRecord.adminId,
+      action: 'PASSWORD_RESET_COMPLETED',
+      resourceType: 'admin_auth',
       ipAddress: clientMeta.ipAddress,
     });
 
     return {
-      sessionToken: rawSessionToken,
-      admin,
-      expiresAt: sessionExpiresAt.toISOString(),
+      success: true,
+      message: 'Password successfully updated. Please sign in with your new password.',
     };
   },
 

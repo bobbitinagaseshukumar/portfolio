@@ -30,7 +30,7 @@ export const emailService = {
   /**
    * Generates high-conversion responsive HTML template for admin OTP verification.
    */
-  getOtpHtml(toEmail: string, otpCode: string, expiry: number, ip: string, timestamp: string): string {
+  getOtpHtml(toEmail: string, otpCode: string, expiry: number, ip: string, timestamp: string, authMethod: string = 'Password Login'): string {
     return `
 <!DOCTYPE html>
 <html>
@@ -45,12 +45,12 @@ export const emailService = {
         SESHU ADMIN PORTAL
       </h1>
       <p style="color: #71717a; font-size: 12px; margin-top: 6px; font-family: monospace;">
-        SECURE IDENTITY VERIFICATION
+        SECURE IDENTITY VERIFICATION (${authMethod.toUpperCase()})
       </p>
     </div>
 
     <p style="font-size: 14px; line-height: 1.6; color: #d4d4d8;">
-      An administrator sign-in request was initiated for <strong>${toEmail}</strong>.
+      An administrator sign-in request was initiated via <strong>${authMethod}</strong> for <strong>${toEmail}</strong>.
       Use the one-time verification code below to authenticate your session:
     </p>
 
@@ -59,7 +59,60 @@ export const emailService = {
         ${otpCode}
       </div>
       <p style="color: #a1a1aa; font-size: 12px; margin-top: 12px; font-family: monospace;">
-        Valid for ${expiry} minutes • Single-use only
+        Valid for ${expiry} minutes • Single-use only • Mandatory 2FA
+      </p>
+    </div>
+
+    <div style="background-color: #121815; border-left: 3px solid #10b981; padding: 12px 16px; border-radius: 6px; margin-bottom: 24px;">
+      <p style="margin: 0; font-size: 11px; color: #a1a1aa; font-family: monospace;">
+        <strong>Method:</strong> ${authMethod}<br>
+        <strong>Request IP:</strong> ${ip}<br>
+        <strong>Time:</strong> ${timestamp}
+      </p>
+    </div>
+
+    <p style="font-size: 12px; color: #71717a; line-height: 1.5; margin: 0; border-top: 1px solid #1f2923; padding-top: 20px;">
+      If you did not initiate this request, someone may be attempting to access your portal. Your account remains protected because physical email access is required.
+    </p>
+  </div>
+</body>
+</html>
+    `;
+  },
+
+  /**
+   * Generates responsive HTML template for password reset instructions.
+   */
+  getPasswordResetHtml(toEmail: string, resetUrl: string, expiryMinutes: number, ip: string, timestamp: string): string {
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Reset Your Admin Password</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #030605; color: #e4e4e7; margin: 0; padding: 40px 20px;">
+  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+    <div style="text-align: center; margin-bottom: 28px;">
+      <h1 style="color: #10b981; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; margin: 0; text-transform: uppercase;">
+        SESHU ADMIN PORTAL
+      </h1>
+      <p style="color: #71717a; font-size: 12px; margin-top: 6px; font-family: monospace;">
+        PASSWORD RECOVERY REQUEST
+      </p>
+    </div>
+
+    <p style="font-size: 14px; line-height: 1.6; color: #d4d4d8;">
+      A password recovery request was initiated for your administrator account (<strong>${toEmail}</strong>).
+      Click the secure link below to configure a new administrator password:
+    </p>
+
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${resetUrl}" style="display: inline-block; background-color: #10b981; color: #000000; font-weight: 800; font-size: 14px; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-family: monospace; letter-spacing: 0.5px;">
+        RESET ADMINISTRATOR PASSWORD →
+      </a>
+      <p style="color: #a1a1aa; font-size: 12px; margin-top: 14px; font-family: monospace;">
+        Link expires in ${expiryMinutes} minutes • Single-use link
       </p>
     </div>
 
@@ -71,7 +124,51 @@ export const emailService = {
     </div>
 
     <p style="font-size: 12px; color: #71717a; line-height: 1.5; margin: 0; border-top: 1px solid #1f2923; padding-top: 20px;">
-      If you did not initiate this request, someone may be attempting to access your portal. Your account remains protected because physical email access is required.
+      If you did not request this password reset, please ignore this email. Your existing password remains completely secure and unchanged.
+    </p>
+  </div>
+</body>
+</html>
+    `;
+  },
+
+  /**
+   * Generates responsive HTML notification for password change security confirmation.
+   */
+  getPasswordChangedHtml(toEmail: string, ip: string, timestamp: string): string {
+    return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Security Alert: Admin Password Updated</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #030605; color: #e4e4e7; margin: 0; padding: 40px 20px;">
+  <div style="max-width: 520px; margin: 0 auto; background-color: #090e0b; border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 36px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+    <div style="text-align: center; margin-bottom: 28px;">
+      <h1 style="color: #10b981; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; margin: 0; text-transform: uppercase;">
+        SESHU ADMIN PORTAL
+      </h1>
+      <p style="color: #34d399; font-size: 12px; margin-top: 6px; font-family: monospace;">
+        SECURITY ALERT: PASSWORD UPDATED
+      </p>
+    </div>
+
+    <p style="font-size: 14px; line-height: 1.6; color: #d4d4d8;">
+      The administrator password for <strong>${toEmail}</strong> was recently changed.
+      All prior active sessions have been terminated for security.
+    </p>
+
+    <div style="background-color: #121815; border-left: 3px solid #10b981; padding: 12px 16px; border-radius: 6px; margin: 24px 0;">
+      <p style="margin: 0; font-size: 11px; color: #a1a1aa; font-family: monospace;">
+        <strong>Action:</strong> Password Reset<br>
+        <strong>Request IP:</strong> ${ip}<br>
+        <strong>Time:</strong> ${timestamp}
+      </p>
+    </div>
+
+    <p style="font-size: 12px; color: #71717a; line-height: 1.5; margin: 0; border-top: 1px solid #1f2923; padding-top: 20px;">
+      If you did not make this change, please contact your security administrator immediately to lock down account access.
     </p>
   </div>
 </body>
@@ -224,7 +321,7 @@ export const emailService = {
     const timestamp = new Date().toUTCString();
 
     const subject = `[Security Alert] Your Admin Verification Code: ${otpCode}`;
-    const htmlContent = this.getOtpHtml(toEmail, otpCode, expiry, ip, timestamp);
+    const htmlContent = this.getOtpHtml(toEmail, otpCode, expiry, ip, timestamp, (metadata as any).authMethod || 'Password Login');
 
     // 1. Try Brevo REST API
     const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
@@ -251,6 +348,74 @@ export const emailService = {
     return {
       success: true,
       messageId: `dev-sim-${Date.now()}`,
+      provider: 'simulator',
+    };
+  },
+
+  /**
+   * Dispatches password reset link to administrator email.
+   */
+  async sendPasswordResetEmail(
+    toEmail: string,
+    resetUrl: string,
+    metadata: { ipAddress?: string; userAgent?: string; expiryMinutes?: number } = {}
+  ): Promise<EmailSendResult> {
+    const expiry = metadata.expiryMinutes || 15;
+    const ip = metadata.ipAddress || 'Unknown IP';
+    const timestamp = new Date().toUTCString();
+
+    const subject = `[Action Required] Reset Your Admin Password`;
+    const htmlContent = this.getPasswordResetHtml(toEmail, resetUrl, expiry, ip, timestamp);
+
+    const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+    if (brevoApi?.success) return brevoApi;
+
+    const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+    if (brevoSmtp?.success) return brevoSmtp;
+
+    const resend = await this.sendViaResend(toEmail, subject, htmlContent);
+    if (resend?.success) return resend;
+
+    if (env.NODE_ENV !== 'production') {
+      console.log(`\n================== [PASSWORD RESET LINK SIMULATOR] ==================`);
+      console.log(`📨 To:        ${toEmail}`);
+      console.log(`🔗 Reset URL: ${resetUrl}`);
+      console.log(`⏱️ Expiry:    ${expiry} minutes`);
+      console.log(`======================================================================\n`);
+    }
+
+    return {
+      success: true,
+      messageId: `dev-reset-${Date.now()}`,
+      provider: 'simulator',
+    };
+  },
+
+  /**
+   * Dispatches security alert confirming password update.
+   */
+  async sendPasswordChangedAlert(
+    toEmail: string,
+    metadata: { ipAddress?: string; userAgent?: string } = {}
+  ): Promise<EmailSendResult> {
+    const ip = metadata.ipAddress || 'Unknown IP';
+    const timestamp = new Date().toUTCString();
+
+    const subject = `[Security Alert] Your Admin Password Has Been Updated`;
+    const htmlContent = this.getPasswordChangedHtml(toEmail, ip, timestamp);
+
+    const brevoApi = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
+    if (brevoApi?.success) return brevoApi;
+
+    const brevoSmtp = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
+    if (brevoSmtp?.success) return brevoSmtp;
+
+    const resend = await this.sendViaResend(toEmail, subject, htmlContent);
+    if (resend?.success) return resend;
+
+    return {
+      success: true,
+      messageId: `dev-pwchanged-${Date.now()}`,
       provider: 'simulator',
     };
   },

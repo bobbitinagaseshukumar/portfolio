@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { KeyRound, ShieldCheck, ArrowRight, RefreshCw, AlertCircle, ArrowLeft } from 'lucide-react';
+import { KeyRound, ShieldCheck, ArrowRight, RefreshCw, AlertCircle, ArrowLeft, Shield } from 'lucide-react';
 
 export const AdminVerifyOtpPage: React.FC = () => {
   const navigate = useNavigate();
@@ -13,6 +13,7 @@ export const AdminVerifyOtpPage: React.FC = () => {
     transactionId: string;
     maskedEmail: string;
     resendAvailableInSeconds: number;
+    method?: string;
   } | null>(() => {
     if (location.state?.transactionId) {
       return location.state;
@@ -171,6 +172,14 @@ export const AdminVerifyOtpPage: React.FC = () => {
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px]" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
+        />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
@@ -179,11 +188,15 @@ export const AdminVerifyOtpPage: React.FC = () => {
           <div className="inline-flex p-3 rounded-2xl bg-zinc-900 border border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-500/5 mb-4">
             <KeyRound size={32} />
           </div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-[10px] font-mono text-emerald-400 mb-2">
+            <Shield size={11} />
+            <span>MANDATORY 2FA VERIFICATION</span>
+          </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            VERIFY ADMINISTRATOR OTP
+            VERIFY SECURITY CODE
           </h1>
           <p className="mt-2 text-xs font-mono text-zinc-400">
-            A 6-digit security code was dispatched to{' '}
+            A 6-digit one-time passcode was dispatched to{' '}
             <span className="text-emerald-400 font-semibold">
               {transactionData?.maskedEmail || 'your email'}
             </span>
@@ -214,7 +227,7 @@ export const AdminVerifyOtpPage: React.FC = () => {
                 expirySeconds < 120 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'
               }`}
             >
-              {formatTime(expirySeconds)}
+              {expirySeconds === 0 ? 'EXPIRED' : formatTime(expirySeconds)}
             </span>
           </div>
 

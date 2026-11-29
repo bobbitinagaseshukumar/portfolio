@@ -78,7 +78,7 @@ export const authController = {
 
   /**
    * POST /api/v1/auth/google
-   * Verifies Google OAuth email against the administrator allowlist.
+   * Verifies Google OAuth email against allowlist and initiates mandatory email OTP verification.
    */
   googleLogin: async (req: Request, res: Response): Promise<void> => {
     const email = req.body.email;
@@ -95,11 +95,53 @@ export const authController = {
       sendSuccess(
         res,
         result,
-        'Google administrator identity verified successfully.',
+        `Google identity verified. A mandatory second-factor verification code was sent to ${result.maskedEmail}.`,
         200
       );
     } catch (err: any) {
       sendError(res, err.message, err.errorCode || 'GOOGLE_AUTH_ERROR', err.statusCode || 403);
+    }
+  },
+
+  /**
+   * POST /api/v1/auth/forgot-password
+   * Dispatches a single-use password recovery link to the administrator's registered email.
+   */
+  forgotPassword: async (req: Request, res: Response): Promise<void> => {
+    const { email } = req.body;
+    const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    try {
+      const result = await authService.requestPasswordReset(email, {
+        ipAddress,
+        userAgent,
+      });
+
+      sendSuccess(res, result, result.message, 200);
+    } catch (err: any) {
+      sendError(res, err.message, err.errorCode || 'FORGOT_PASSWORD_ERROR', err.statusCode || 400);
+    }
+  },
+
+  /**
+   * POST /api/v1/auth/reset-password
+   * Resets administrator password with a validated recovery token.
+   */
+  resetPassword: async (req: Request, res: Response): Promise<void> => {
+    const { token, newPassword, confirmPassword } = req.body;
+    const ipAddress = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    try {
+      const result = await authService.resetPassword(token, newPassword, confirmPassword, {
+        ipAddress,
+        userAgent,
+      });
+
+      sendSuccess(res, result, result.message, 200);
+    } catch (err: any) {
+      sendError(res, err.message, err.errorCode || 'RESET_PASSWORD_ERROR', err.statusCode || 400);
     }
   },
 

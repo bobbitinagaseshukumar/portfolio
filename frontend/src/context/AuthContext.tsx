@@ -8,7 +8,9 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<LoginInitiateResponse>;
   verifyOtp: (transactionId: string, otpCode: string) => Promise<VerifyOtpResponse>;
   resendOtp: (transactionId: string) => Promise<{ transactionId: string; resendAvailableInSeconds: number }>;
-  loginWithGoogle: (email: string, emailVerified?: boolean) => Promise<VerifyOtpResponse>;
+  loginWithGoogle: (email: string, emailVerified?: boolean) => Promise<LoginInitiateResponse & { requiresOtp: true }>;
+  forgotPassword: (email: string) => Promise<{ message: string }>;
+  resetPassword: (token: string, newPassword: string, confirmPassword: string) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
 }
 
@@ -49,9 +51,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const loginWithGoogle = useCallback(async (email: string, emailVerified: boolean = true) => {
-    const res = await authService.loginWithGoogle(email, emailVerified);
-    setAdmin(res.admin);
-    return res;
+    return authService.loginWithGoogle(email, emailVerified);
+  }, []);
+
+  const forgotPassword = useCallback(async (email: string) => {
+    return authService.forgotPassword(email);
+  }, []);
+
+  const resetPassword = useCallback(async (token: string, newPassword: string, confirmPassword: string) => {
+    return authService.resetPassword(token, newPassword, confirmPassword);
   }, []);
 
   const logout = useCallback(async () => {
@@ -69,6 +77,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         verifyOtp,
         resendOtp,
         loginWithGoogle,
+        forgotPassword,
+        resetPassword,
         logout,
       }}
     >
