@@ -41,6 +41,7 @@ import { AdminPublishingPage } from './admin/pages/AdminPublishingPage';
 import { AdminAnalyticsPage } from './admin/pages/AdminAnalyticsPage';
 import { AdminQualityPage } from './admin/pages/AdminQualityPage';
 import { AdminBackupsPage } from './admin/pages/AdminBackupsPage';
+import { AdminEmailsPage } from './admin/pages/AdminEmailsPage';
 import { analyticsTracker } from './services/analyticsTracker';
 
 function PortfolioMain({
@@ -264,6 +265,7 @@ export function App() {
 
             {/* Communications */}
             <Route path="messages" element={<AdminMessagesPage />} />
+            <Route path="emails" element={<AdminEmailsPage />} />
           </Route>
 
           {/* Catch-all redirect to public portfolio */}

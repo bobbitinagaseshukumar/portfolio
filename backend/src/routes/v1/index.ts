@@ -19,6 +19,7 @@ import settingsRoutes from './settingsRoutes';
 import analyticsRoutes from './analyticsRoutes';
 import qualityRoutes from './qualityRoutes';
 import backupRoutes from './backupRoutes';
+import emailRoutes from './emailRoutes';
 
 const router = Router();
 
@@ -42,5 +43,6 @@ router.use('/', settingsRoutes);
 router.use('/', analyticsRoutes);
 router.use('/', qualityRoutes);
 router.use('/', backupRoutes);
+router.use('/', emailRoutes);
 
 export default router;

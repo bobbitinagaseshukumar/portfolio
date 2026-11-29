@@ -26,6 +26,7 @@ import {
   BarChart3,
   ShieldCheck,
   Database,
+  Inbox,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -75,7 +76,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Communications',
     items: [
-      { name: 'Contact Messages', path: '/admin/messages', icon: Mail, badge: 'Active' },
+      { name: 'Email Center', path: '/admin/emails', icon: Mail, badge: 'Unified' },
+      { name: 'Contact Messages', path: '/admin/messages', icon: Inbox, badge: 'Active' },
     ],
   },
 ];

@@ -6,8 +6,14 @@ try {
 import { createApp } from './app';
 import { env } from './config/env';
 import { serverConfig } from './config/serverConfig';
+import { initDatabaseSchemas } from './database/schemaInit';
 
 const app = createApp();
+
+// Initialize all required database schemas non-blockingly on server boot
+initDatabaseSchemas().catch((err) => {
+  console.warn('[Schema Init Warning]:', err?.message);
+});
 
 const server = app.listen(env.PORT, () => {
   console.log(`=======================================================`);
