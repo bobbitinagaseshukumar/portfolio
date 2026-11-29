@@ -44,7 +44,7 @@ class ApiClient {
     } else {
       this.baseURL = 'https://portfolio-3v5j.onrender.com/api';
     }
-    this.defaultTimeout = 35000;
+    this.defaultTimeout = 60000;
   }
 
   public setBaseURL(url: string) {
@@ -105,7 +105,10 @@ class ApiClient {
     } catch (err: any) {
       clearTimeout(timeoutId);
       if (err.name === 'AbortError') {
-        throw new ApiError(`Request timeout after ${timeout}ms: ${url}`, 408);
+        throw new ApiError(
+          `Request timeout: The backend server on Render was in hibernation and took longer than ${Math.round(timeout / 1000)}s to wake up. Please wait a few seconds and try again.`,
+          408
+        );
       }
       if (err instanceof ApiError) {
         throw err;

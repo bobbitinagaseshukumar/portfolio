@@ -36,6 +36,7 @@ import { AdminFilesPage } from './admin/pages/AdminFilesPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
+import { AdminPublishingPage } from './admin/pages/AdminPublishingPage';
 
 function PortfolioMain({
   onOpenAdmin,
@@ -139,6 +140,7 @@ export function App() {
           >
             {/* Core Management */}
             <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="publishing" element={<AdminPublishingPage />} />
             <Route path="activity-logs" element={<AdminActivityLogsPage />} />
             <Route
               path="website-settings"

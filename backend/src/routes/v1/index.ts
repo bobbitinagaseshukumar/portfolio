@@ -34,7 +34,7 @@ router.use('/', documentsRoutes);
 router.use('/', socialLinksRoutes);
 router.use('/', contactRoutes);
 router.use('/admin', adminRoutes);
-router.use('/publishing', publishingRoutes);
+router.use('/', publishingRoutes);
 router.use('/', settingsRoutes);
 
 export default router;
