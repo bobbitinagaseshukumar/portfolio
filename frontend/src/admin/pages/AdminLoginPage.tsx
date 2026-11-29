@@ -9,7 +9,7 @@ export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, loginWithGoogle, isAuthenticated } = useAuth();
 
-  const [email, setEmail] = useState('nagaseshukumarbobbiti@gmail.com');
+  const [email, setEmail] = useState('bobbitinagaseshukumar@gmail.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -85,7 +85,7 @@ export const AdminLoginPage: React.FC = () => {
       // Fallback: If Firebase Google Auth popup encounters network or configuration restriction,
       // allow requesting the direct email OTP challenge for the registered administrator.
       try {
-        const fallbackEmail = email.trim() || 'nagaseshukumarbobbiti@gmail.com';
+        const fallbackEmail = email.trim() || 'bobbitinagaseshukumar@gmail.com';
         const res = await loginWithGoogle(fallbackEmail, true);
         const payload = {
           transactionId: res.transactionId,

@@ -68,9 +68,18 @@ export const authService = {
   async findAuthorizedAdmin(email: string): Promise<AdminUser | null> {
     const normalizedEmail = email.toLowerCase().trim();
 
-    // 1. Check primary administrator
-    if (normalizedEmail === PRIMARY_ADMIN.email.toLowerCase()) {
-      return PRIMARY_ADMIN;
+    // 1. Check primary administrator allowlist
+    const ALLOWED_ADMINS = [
+      PRIMARY_ADMIN.email.toLowerCase(),
+      'bobbitinagaseshukumar@gmail.com',
+      (process.env.ADMIN_EMAIL || '').toLowerCase().trim(),
+    ].filter(Boolean);
+
+    if (ALLOWED_ADMINS.includes(normalizedEmail)) {
+      return {
+        ...PRIMARY_ADMIN,
+        email: normalizedEmail,
+      };
     }
 
     // 2. Query Supabase admin_profiles table if cloud connection is active

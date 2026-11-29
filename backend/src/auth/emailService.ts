@@ -188,7 +188,7 @@ export const emailService = {
     if (!brevoApiKey) return null;
 
     try {
-      const senderEmail = process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL || 'nagaseshukumarbobbiti@gmail.com';
+      const senderEmail = process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL || 'bobbitinagaseshukumar@gmail.com';
       const senderName = process.env.BREVO_SENDER_NAME || 'Seshu Kumar Portfolio';
 
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -231,7 +231,7 @@ export const emailService = {
     htmlContent: string
   ): Promise<EmailSendResult | null> {
     const smtpKey = process.env.BREVO_SMTP_KEY || process.env.BREVO_API_KEY;
-    const smtpUser = process.env.BREVO_SMTP_USER || process.env.EMAIL_FROM || 'nagaseshukumarbobbiti@gmail.com';
+    const smtpUser = process.env.BREVO_SMTP_USER || process.env.EMAIL_FROM || 'c205c0001@smtp-brevo.com';
 
     if (!smtpKey || !smtpUser) return null;
 
@@ -256,7 +256,7 @@ export const emailService = {
         },
       });
 
-      const senderEmail = process.env.EMAIL_FROM || smtpUser;
+      const senderEmail = process.env.EMAIL_FROM || 'bobbitinagaseshukumar@gmail.com';
       const senderName = process.env.BREVO_SENDER_NAME || 'Seshu Kumar Portfolio';
 
       const info = await transporter.sendMail({
