@@ -17,10 +17,10 @@
     "start": "npm run start --workspace=backend"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1",
     "concurrently": "^9.1.2"
   },
   "dependencies": {
+    "@types/pg": "^8.23.1",
     "pg": "^8.23.1"
   }
 }

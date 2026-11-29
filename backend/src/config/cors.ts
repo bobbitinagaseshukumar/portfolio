@@ -11,6 +11,7 @@ export const getCorsOptions = (): CorsOptions => {
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'http://localhost:5173',
+    'https://portfolio-nine-psi-36jgt5k3h9.vercel.app',
     'https://portfolio-kumar-three.vercel.app',
   ].filter(Boolean);
 
