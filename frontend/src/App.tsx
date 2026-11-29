@@ -32,7 +32,7 @@ import { AdminProjectsPage } from './admin/pages/AdminProjectsPage';
 import { AdminExperiencePage } from './admin/pages/AdminExperiencePage';
 import { AdminCertificationsPage } from './admin/pages/AdminCertificationsPage';
 import { AdminResumesPage } from './admin/pages/AdminResumesPage';
-import { AdminDocumentsPage } from './admin/pages/AdminDocumentsPage';
+import { AdminFilesPage } from './admin/pages/AdminFilesPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
@@ -198,7 +198,8 @@ export function App() {
             <Route path="certifications" element={<AdminCertificationsPage />} />
             <Route path="resumes" element={<AdminResumesPage />} />
             <Route path="resume" element={<AdminResumesPage />} />
-            <Route path="documents" element={<AdminDocumentsPage />} />
+            <Route path="files" element={<AdminFilesPage />} />
+            <Route path="documents" element={<AdminFilesPage />} />
             <Route
               path="media"
               element={

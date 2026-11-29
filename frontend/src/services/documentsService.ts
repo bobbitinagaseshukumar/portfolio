@@ -1,9 +1,21 @@
+export interface FileVersionItem {
+  version: number;
+  file_url: string;
+  file_name: string;
+  file_size_bytes: number;
+  mime_type?: string;
+  replaced_at: string;
+  replaced_by?: string;
+  note?: string;
+}
+
 export interface DocumentItem {
   id: string;
   title: string;
   description: string;
   category_name: string;
   file_url: string;
+  original_file_url?: string;
   file_path?: string;
   file_name: string;
   file_type: string;
@@ -12,9 +24,13 @@ export interface DocumentItem {
   mime_type: string;
   visibility: 'public' | 'private' | 'restricted';
   status: 'published' | 'draft' | 'archived';
+  is_archived?: boolean;
   is_featured: boolean;
   display_order: number;
   download_count: number;
+  dimensions?: { width: number; height: number };
+  page_count?: number;
+  file_versions?: FileVersionItem[];
   related_section?: string;
   related_project_id?: string;
   related_education_id?: string;
@@ -37,6 +53,12 @@ export interface DocumentStats {
   totalBytesUsed: number;
   totalDownloads: number;
   categoryCounts: Record<string, number>;
+}
+
+export interface FileDependency {
+  type: string;
+  id: string;
+  title: string;
 }
 
 const API_BASE = '/api/v1';
@@ -98,7 +120,7 @@ export const documentsService = {
     return json.data;
   },
 
-  async getDocumentByIdAdmin(id: string): Promise<DocumentItem> {
+  async getDocumentByIdAdmin(id: string): Promise<DocumentItem & { dependencies?: FileDependency[] }> {
     const res = await fetch(`${API_BASE}/admin/documents/${id}`, {
       headers: {
         ...getAuthHeader(),
@@ -137,15 +159,31 @@ export const documentsService = {
     return json.data;
   },
 
-  async deleteDocument(id: string): Promise<{ deletedId: string }> {
-    const res = await fetch(`${API_BASE}/admin/documents/${id}`, {
+  async checkDependencies(id: string): Promise<{ isReferenced: boolean; referenceCount: number; dependencies: FileDependency[] }> {
+    const res = await fetch(`${API_BASE}/admin/documents/${id}/dependencies`, {
+      headers: {
+        ...getAuthHeader(),
+      },
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Failed to check dependencies');
+    return json.data;
+  },
+
+  async deleteDocument(id: string, force = false): Promise<{ deletedId: string }> {
+    const query = force ? '?force=true' : '';
+    const res = await fetch(`${API_BASE}/admin/documents/${id}${query}`, {
       method: 'DELETE',
       headers: {
         ...getAuthHeader(),
       },
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.message || 'Failed to delete document');
+    if (!res.ok) {
+      const err = new Error(json.message || 'Failed to delete document');
+      (err as any).code = json.code;
+      throw err;
+    }
     return json.data;
   },
 
@@ -171,7 +209,30 @@ export const documentsService = {
     return json.data;
   },
 
-  async replaceFile(id: string, payload: any): Promise<DocumentItem> {
+  async multiUpload(files: any[], categoryName?: string): Promise<{ uploaded: DocumentItem[]; errors: any[] }> {
+    const res = await fetch(`${API_BASE}/admin/documents/multi-upload`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify({ files, category_name: categoryName }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Multi-upload failed');
+    return json.data;
+  },
+
+  async replaceFile(id: string, payload: {
+    fileUrl: string;
+    filePath?: string;
+    fileName: string;
+    fileType?: string;
+    fileExtension?: string;
+    fileSizeBytes?: number;
+    mimeType?: string;
+    note?: string;
+  }): Promise<DocumentItem> {
     const res = await fetch(`${API_BASE}/admin/documents/${id}/replace-file`, {
       method: 'POST',
       headers: {
@@ -182,6 +243,68 @@ export const documentsService = {
     });
     const json = await res.json();
     if (!res.ok) throw new Error(json.message || 'Failed to replace file');
+    return json.data;
+  },
+
+  async restoreVersion(id: string, versionNumber: number): Promise<DocumentItem> {
+    const res = await fetch(`${API_BASE}/admin/documents/${id}/restore-version`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify({ versionNumber }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Failed to restore file version');
+    return json.data;
+  },
+
+  async cropImage(id: string, payload: {
+    croppedDataUrl: string;
+    dimensions?: { width: number; height: number };
+    cropPreset?: string;
+  }): Promise<DocumentItem> {
+    const res = await fetch(`${API_BASE}/admin/documents/${id}/crop-image`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Failed to crop image');
+    return json.data;
+  },
+
+  async restoreOriginalImage(id: string): Promise<DocumentItem> {
+    const res = await fetch(`${API_BASE}/admin/documents/${id}/restore-original`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeader(),
+      },
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Failed to restore original image');
+    return json.data;
+  },
+
+  async bulkAction(payload: {
+    ids: string[];
+    action: 'categorize' | 'tag' | 'archive' | 'unarchive' | 'visibility' | 'delete';
+    payload?: any;
+  }): Promise<{ action: string; affectedCount: number; skippedIds: string[] }> {
+    const res = await fetch(`${API_BASE}/admin/documents/bulk`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Bulk operation failed');
     return json.data;
   },
 
@@ -236,6 +359,17 @@ export const documentsService = {
     });
     const json = await res.json();
     if (!res.ok) throw new Error(json.message || 'Failed to restore default documents');
+    return json.data;
+  },
+
+  async getAuthorizedPreviewUrl(id: string): Promise<{ previewUrl: string; expiresInSeconds: number; authorizedToken: string; isPrivate: boolean }> {
+    const res = await fetch(`${API_BASE}/admin/documents/${id}/preview-url`, {
+      headers: {
+        ...getAuthHeader(),
+      },
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.message || 'Failed to generate authorized preview URL');
     return json.data;
   },
 };

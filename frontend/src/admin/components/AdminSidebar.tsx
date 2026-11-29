@@ -60,7 +60,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { name: 'Achievements', path: '/admin/achievements', icon: Trophy },
       { name: 'Certifications', path: '/admin/certifications', icon: Award },
       { name: 'Resume Curriculum', path: '/admin/resumes', icon: FileText },
-      { name: 'Documents Storage', path: '/admin/documents', icon: Files },
+      { name: 'Files & Documents', path: '/admin/files', icon: Files },
       { name: 'Media Library', path: '/admin/media', icon: Image },
     ],
   },
