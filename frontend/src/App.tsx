@@ -28,6 +28,7 @@ import { AdminEducationPage } from './admin/pages/AdminEducationPage';
 import { AdminSkillsPage } from './admin/pages/AdminSkillsPage';
 import { AdminProjectsPage } from './admin/pages/AdminProjectsPage';
 import { AdminExperiencePage } from './admin/pages/AdminExperiencePage';
+import { AdminCertificationsPage } from './admin/pages/AdminCertificationsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
@@ -188,35 +189,7 @@ export function App() {
                 />
               }
             />
-            <Route
-              path="certifications"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="certifications"
-                  title="Professional Certifications"
-                  description="Verified cloud credentials, certifications, and technical accreditations."
-                  searchKey="title"
-                  initialData={[
-                    {
-                      id: 'cert-1',
-                      title: 'AWS Certified Cloud Practitioner',
-                      issuer: 'Amazon Web Services',
-                      status: 'published',
-                    },
-                    {
-                      id: 'cert-2',
-                      title: 'Three.js Journey WebGL Specialization',
-                      issuer: 'Bruno Simon',
-                      status: 'published',
-                    },
-                  ]}
-                  columns={[
-                    { key: 'title', header: 'Certification Title', sortable: true },
-                    { key: 'issuer', header: 'Issuing Body', sortable: true },
-                  ]}
-                />
-              }
-            />
+            <Route path="certifications" element={<AdminCertificationsPage />} />
             <Route
               path="resume"
               element={

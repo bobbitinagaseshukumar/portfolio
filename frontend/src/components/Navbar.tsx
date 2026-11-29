@@ -17,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onReplayIntro, onOpenAdmin }) =>
     { label: 'Projects', sectionId: 'projects', chapterId: 'projects' },
     { label: 'Experience', sectionId: 'experience', chapterId: 'experience' },
     { label: 'Education', sectionId: 'education', chapterId: 'education' },
+    { label: 'Certifications', sectionId: 'certifications', chapterId: 'certifications' },
     { label: 'Journey', sectionId: 'learning', chapterId: 'learning' },
     { label: 'Achievements', sectionId: 'achievements', chapterId: 'achievements' },
     { label: 'Contact', sectionId: 'contact', chapterId: 'contact' },
