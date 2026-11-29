@@ -18,6 +18,7 @@ import publishingRoutes from './publishingRoutes';
 import settingsRoutes from './settingsRoutes';
 import analyticsRoutes from './analyticsRoutes';
 import qualityRoutes from './qualityRoutes';
+import backupRoutes from './backupRoutes';
 
 const router = Router();
 
@@ -40,5 +41,6 @@ router.use('/', publishingRoutes);
 router.use('/', settingsRoutes);
 router.use('/', analyticsRoutes);
 router.use('/', qualityRoutes);
+router.use('/', backupRoutes);
 
 export default router;

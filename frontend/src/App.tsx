@@ -40,6 +40,7 @@ import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
 import { AdminPublishingPage } from './admin/pages/AdminPublishingPage';
 import { AdminAnalyticsPage } from './admin/pages/AdminAnalyticsPage';
 import { AdminQualityPage } from './admin/pages/AdminQualityPage';
+import { AdminBackupsPage } from './admin/pages/AdminBackupsPage';
 import { analyticsTracker } from './services/analyticsTracker';
 
 function PortfolioMain({
@@ -148,6 +149,7 @@ export function App() {
           >
             {/* Core Management */}
             <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="backups" element={<AdminBackupsPage />} />
             <Route path="quality" element={<AdminQualityPage />} />
             <Route path="analytics" element={<AdminAnalyticsPage />} />
             <Route path="publishing" element={<AdminPublishingPage />} />
