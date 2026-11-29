@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, Award, CheckCircle2, GraduationCap, MapPin, Sparkles } from 'lucide-react';
 import { useEducation } from '../hooks/useEducation';
+import { RelatedDocuments } from './RelatedDocuments';
 
 export const EducationSection: React.FC = () => {
   const { records } = useEducation();
@@ -151,6 +152,9 @@ export const EducationSection: React.FC = () => {
                       </div>
                     </div>
                   )}
+
+                  {/* Attached Academic Documents & Transcripts */}
+                  <RelatedDocuments relationType="education" relationId={rec.id} />
                 </div>
               </div>
             );

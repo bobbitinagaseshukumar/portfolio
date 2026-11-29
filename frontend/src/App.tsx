@@ -30,6 +30,7 @@ import { AdminProjectsPage } from './admin/pages/AdminProjectsPage';
 import { AdminExperiencePage } from './admin/pages/AdminExperiencePage';
 import { AdminCertificationsPage } from './admin/pages/AdminCertificationsPage';
 import { AdminResumesPage } from './admin/pages/AdminResumesPage';
+import { AdminDocumentsPage } from './admin/pages/AdminDocumentsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { AdminMessagesPage } from './admin/pages/AdminMessagesPage';
 import { AdminActivityLogsPage } from './admin/pages/AdminActivityLogsPage';
@@ -193,35 +194,7 @@ export function App() {
             <Route path="certifications" element={<AdminCertificationsPage />} />
             <Route path="resumes" element={<AdminResumesPage />} />
             <Route path="resume" element={<AdminResumesPage />} />
-            <Route
-              path="documents"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="documents"
-                  title="Official Documents Storage"
-                  description="Academic transcripts, recommendation letters, and official credentials."
-                  searchKey="title"
-                  initialData={[
-                    {
-                      id: 'doc-1',
-                      title: 'B.Tech Academic Grade Sheet (Sem 1)',
-                      category: 'Academic Record',
-                      status: 'published',
-                    },
-                    {
-                      id: 'doc-2',
-                      title: 'Official Technical Resume (PDF v2.1)',
-                      category: 'Career Document',
-                      status: 'published',
-                    },
-                  ]}
-                  columns={[
-                    { key: 'title', header: 'Document Name', sortable: true },
-                    { key: 'category', header: 'Category', sortable: true },
-                  ]}
-                />
-              }
-            />
+            <Route path="documents" element={<AdminDocumentsPage />} />
             <Route
               path="media"
               element={
