@@ -5,7 +5,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { ErrorState } from '../components/ErrorState';
 import { apiClient } from '../../api/client';
-import { Plus, Download, RefreshCw, Info } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 import { useToast } from '../components/Toast';
 
 interface AdminSectionFoundationProps {
@@ -69,18 +69,35 @@ export const AdminSectionFoundationPage: React.FC<AdminSectionFoundationProps> =
       key: 'updatedAt',
       header: 'Last Modified',
       render: (row) => (
-        <span className="font-mono text-zinc-400">
+        <span className="font-mono text-[#64748B]">
           {row.updatedAt ? new Date(row.updatedAt).toLocaleDateString() : 'Live Synced'}
         </span>
       ),
     },
   ];
 
-  const handleActionNotice = (actionName: string) => {
-    showToast(
-      `${actionName} form will be integrated in upcoming content management prompts. Foundation interface is active.`,
-      'info'
-    );
+  const handleExportCsv = () => {
+    if (data.length === 0) {
+      showToast(`No ${title.toLowerCase()} records to export.`, 'info');
+      return;
+    }
+    const headers = Object.keys(data[0]);
+    const csvRows = [
+      headers.join(','),
+      ...data.map((row) =>
+        headers.map((h) => JSON.stringify(row[h] ?? '')).join(',')
+      ),
+    ];
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${data.length} ${title.toLowerCase()} records.`, 'success');
   };
 
   return (
@@ -89,41 +106,20 @@ export const AdminSectionFoundationPage: React.FC<AdminSectionFoundationProps> =
         <button
           onClick={fetchData}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-bold text-[#334155] transition-colors disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw size={13} className={isLoading ? 'animate-spin' : ''} />
           <span>Refresh</span>
         </button>
 
         <button
-          onClick={() => handleActionNotice(`Export ${title}`)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 transition-colors"
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white transition-colors cursor-pointer"
         >
           <Download size={13} />
           <span>Export CSV</span>
         </button>
-
-        <button
-          onClick={() => handleActionNotice(`Add ${title}`)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono transition-colors shadow-sm"
-        >
-          <Plus size={14} />
-          <span>New Record</span>
-        </button>
       </PageHeader>
-
-      {/* Foundation Notice Banner conforming to boundaries */}
-      <div className="p-4 rounded-xl bg-zinc-900/80 border border-emerald-500/20 flex items-start gap-3 text-xs font-mono text-zinc-300">
-        <Info size={17} className="text-emerald-400 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-bold text-white">
-            Section Management Interface Established ({title})
-          </p>
-          <p className="text-zinc-400 text-[11px] leading-relaxed">
-            Data table, search, filters, pagination, and navigation for {title} are operational. Interactive inline editors, multi-file dropzone uploaders, and real-time schema mutations will be integrated in subsequent prompt stages.
-          </p>
-        </div>
-      </div>
 
       {error && <ErrorState message={error} onRetry={fetchData} />}
 
@@ -138,7 +134,7 @@ export const AdminSectionFoundationPage: React.FC<AdminSectionFoundationProps> =
           emptyTitle={`No ${title} found`}
           emptyMessage={`No ${title.toLowerCase()} have been recorded in the database yet.`}
           actions={
-            <span className="text-xs font-mono text-zinc-500">
+            <span className="text-xs font-mono text-[#64748B]">
               {data.length} Total Record{data.length === 1 ? '' : 's'}
             </span>
           }

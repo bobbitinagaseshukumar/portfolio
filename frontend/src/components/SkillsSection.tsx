@@ -73,7 +73,7 @@ export const SkillsSection: React.FC = () => {
       style={{
         fontFamily: skillsFont.fontFamily ? `'${skillsFont.fontFamily}', system-ui, sans-serif` : undefined,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className="py-24 bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden"
     >
       {/* Ambient Lighting Gradients */}
       <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full bg-gradient-to-bl from-cyan-500/6 via-blue-500/5 to-transparent blur-3xl pointer-events-none -z-10" />

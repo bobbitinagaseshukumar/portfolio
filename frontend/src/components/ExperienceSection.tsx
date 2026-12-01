@@ -64,7 +64,14 @@ export const ExperienceSection: React.FC = () => {
   const expFont = getSectionFont('experience');
 
   const categories = ['all', 'Professional', 'Engineering & Open Source', 'Problem Solving', 'Leadership'];
-  const displayList = experiences.length > 0 ? experiences : DEFAULT_DEV_JOURNEY;
+  const rawList = experiences.length > 0
+    ? experiences
+    : selectedCategory === 'all'
+    ? DEFAULT_DEV_JOURNEY
+    : DEFAULT_DEV_JOURNEY.filter(
+        (exp) => (exp.category || '').toLowerCase() === selectedCategory.toLowerCase()
+      );
+  const displayList = rawList;
 
   return (
     <section

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { PortfolioChapter } from './ChapterRegistry';
-import { ChapterRegistry } from './ChapterRegistry';
+import { ChapterRegistry, PORTFOLIO_CHAPTERS } from './ChapterRegistry';
 import type { ChapterScrollSynchronizer, ChapterProgressState } from './ChapterScrollSynchronizer';
 import type { Engine3D } from '../Engine3D';
 import type { QualityLevel } from '../types';
@@ -61,11 +61,29 @@ export const ChapterProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [engine]);
 
   const navigateToChapter = (chapterId: string) => {
-    synchronizer?.navigateToChapter(chapterId);
+    if (synchronizer) {
+      synchronizer.navigateToChapter(chapterId);
+      return;
+    }
+    navigateToSection(chapterId);
   };
 
   const navigateToSection = (sectionId: string) => {
-    synchronizer?.navigateToSection(sectionId);
+    if (synchronizer) {
+      synchronizer.navigateToSection(sectionId);
+      return;
+    }
+    if (typeof document !== 'undefined') {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        const navOffset = 84;
+        const y = target.getBoundingClientRect().top + window.scrollY - navOffset;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (window.history?.replaceState) {
+          window.history.replaceState(null, '', `#${sectionId}`);
+        }
+      }
+    }
   };
 
   return (
@@ -92,7 +110,32 @@ export const ChapterProvider: React.FC<{ children: React.ReactNode }> = ({ child
 export const useChapter = (): ChapterContextValue => {
   const ctx = useContext(ChapterContext);
   if (!ctx) {
-    throw new Error('useChapter must be used within a ChapterProvider');
+    return {
+      activeChapter: PORTFOLIO_CHAPTERS[0],
+      chapterProgress: 0,
+      globalProgress: 0,
+      scrollDirection: 'down',
+      quality: 'HIGH' as QualityLevel,
+      hasWebGL: false,
+      isEngineReady: false,
+      navigateToChapter: (chapterId: string) => {
+        if (typeof document !== 'undefined') {
+          const el = document.getElementById(chapterId);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+      navigateToSection: (sectionId: string) => {
+        if (typeof document !== 'undefined') {
+          const el = document.getElementById(sectionId);
+          if (el) {
+            const y = el.getBoundingClientRect().top + window.scrollY - 84;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
+        }
+      },
+      setSynchronizer: () => {},
+      setEngine: () => {},
+    };
   }
   return ctx;
 };

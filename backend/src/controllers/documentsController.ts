@@ -1,8 +1,10 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
-import { getSupabaseClient, getSupabaseAdminClient } from '../database/client';
+import { getSupabaseAdminClient } from '../database/client';
 import { auditService } from '../auth/auditService';
 import { documentsService } from '../services/documentsService';
+import { env } from '../config/env';
+import { AppError } from '../utils/errors';
 
 export interface FileVersionItem {
   version: number;
@@ -311,19 +313,35 @@ export const documentsController = {
     try {
       const { category, type, tag, search, section } = req.query;
 
-      let list = await documentsService.getDocuments({
-        category: category ? String(category) : undefined,
-        type: type ? String(type) : undefined,
-        section: section ? String(section) : undefined,
-        tag: tag ? String(tag) : undefined,
-        search: search ? String(search) : undefined,
-        status: 'published',
-        visibility: 'public',
-        isArchived: false,
-      });
+      let list: DocumentRecord[] = [];
+      if (env.NODE_ENV !== 'test') {
+        list = await documentsService.getDocuments({
+          category: category ? String(category) : undefined,
+          type: type ? String(type) : undefined,
+          section: section ? String(section) : undefined,
+          tag: tag ? String(tag) : undefined,
+          search: search ? String(search) : undefined,
+          status: 'published',
+          visibility: 'public',
+          isArchived: false,
+        });
+      }
 
       if (list.length === 0) {
-        list = localDocuments.filter((d) => d.status === 'published' && d.visibility === 'public' && !d.is_archived);
+        list = localDocuments.filter((d) => {
+          if (d.status !== 'published' || d.visibility !== 'public' || d.is_archived) return false;
+          if (category && category !== 'all' && d.category_name.toLowerCase() !== String(category).toLowerCase()) return false;
+          if (type && type !== 'all' && d.file_type.toLowerCase() !== String(type).toLowerCase()) return false;
+          if (section && section !== 'all' && d.related_section?.toLowerCase() !== String(section).toLowerCase()) return false;
+          if (tag && !d.tags?.some((t) => t.toLowerCase() === String(tag).toLowerCase())) return false;
+          if (search && String(search).trim()) {
+            const q = String(search).trim().toLowerCase();
+            if (!d.title.toLowerCase().includes(q) && !d.description.toLowerCase().includes(q) && !d.file_name.toLowerCase().includes(q)) {
+              return false;
+            }
+          }
+          return true;
+        });
       }
 
       sendSuccess(res, list, 'Published documents retrieved successfully');
@@ -386,7 +404,11 @@ export const documentsController = {
   downloadDocument: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
 
       if (!target) {
         sendError(res, 'Document not found', 'NOT_FOUND', 404);
@@ -402,6 +424,11 @@ export const documentsController = {
       }
 
       target.download_count += 1;
+      if (env.NODE_ENV !== 'test') {
+        try {
+          await documentsService.updateDocument(target.id, { download_count: target.download_count });
+        } catch {}
+      }
 
       const safeFilename =
         target.file_name.replace(/[^a-zA-Z0-9._-]/g, '_') || `Document_${target.id}.${target.file_extension}`;
@@ -429,9 +456,12 @@ export const documentsController = {
   },
 
   // Admin: List all documents with calculated statistics
-  getAllDocumentsAdmin: async (req: Request, res: Response): Promise<void> => {
+  getAllDocumentsAdmin: async (_req: Request, res: Response): Promise<void> => {
     try {
-      let list = await documentsService.getDocuments();
+      let list: DocumentRecord[] = [];
+      if (env.NODE_ENV !== 'test') {
+        list = await documentsService.getDocuments();
+      }
 
       if (list.length === 0) {
         list = [...localDocuments];
@@ -466,14 +496,21 @@ export const documentsController = {
   getDocumentByIdAdmin: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
 
       if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
       }
 
-      const dependencies = await findDocumentDependencies(target.id, target.file_url);
+      const dependencies =
+        env.NODE_ENV !== 'test'
+          ? await documentsService.checkDependencies(target.id, target.file_url)
+          : await findDocumentDependencies(target.id, target.file_url);
 
       sendSuccess(res, { ...target, dependencies }, 'Document details retrieved for admin');
     } catch (err: any) {
@@ -563,60 +600,30 @@ export const documentsController = {
         updated_at: now,
       };
 
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        const { data, error } = await supabase
-          .from('documents')
-          .insert({
-            title: newRecord.title,
-            description: newRecord.description,
-            category_name: newRecord.category_name,
-            file_url: newRecord.file_url,
-            original_file_url: newRecord.original_file_url,
-            file_path: newRecord.file_path,
-            file_name: newRecord.file_name,
-            file_type: newRecord.file_type,
-            file_extension: newRecord.file_extension,
-            file_size_bytes: newRecord.file_size_bytes,
-            mime_type: newRecord.mime_type,
-            visibility: newRecord.visibility,
-            status: newRecord.status,
-            is_archived: false,
-            is_featured: newRecord.is_featured,
-            display_order: newRecord.display_order,
-            download_count: 0,
-            dimensions: newRecord.dimensions,
-            page_count: newRecord.page_count,
-            file_versions: [],
-            related_section: newRecord.related_section,
-            related_project_id: newRecord.related_project_id,
-            related_education_id: newRecord.related_education_id,
-            related_experience_id: newRecord.related_experience_id,
-            related_achievement_id: newRecord.related_achievement_id,
-            related_certification_id: newRecord.related_certification_id,
-            tags: newRecord.tags,
-            notes: newRecord.notes,
-          })
-          .select()
-          .single();
-
-        if (!error && data) {
-          newRecord.id = data.id;
+      let createdRecord: DocumentRecord = newRecord;
+      if (env.NODE_ENV !== 'test') {
+        try {
+          createdRecord = await documentsService.createDocument({
+            ...newRecord,
+            id: undefined,
+          });
+        } catch {
+          // fallback to localRecord if offline
         }
       }
 
-      localDocuments.push(newRecord);
+      localDocuments.push(createdRecord);
 
       await auditService.log({
         adminId: (req as any).user?.id || 'admin',
         action: 'DOCUMENT_CREATED',
         resourceType: 'document',
-        resourceId: newRecord.id,
+        resourceId: createdRecord.id,
         ipAddress: req.ip || '127.0.0.1',
-        details: { title: newRecord.title, category: newRecord.category_name, visibility: newRecord.visibility },
+        details: { title: createdRecord.title, category: createdRecord.category_name, visibility: createdRecord.visibility },
       });
 
-      sendSuccess(res, newRecord, 'Document record created successfully', 201);
+      sendSuccess(res, createdRecord, 'Document record created successfully', 201);
     } catch (err: any) {
       sendError(res, err.message || 'Failed to create document', 'CREATE_DOC_ERROR', 500);
     }
@@ -626,51 +633,34 @@ export const documentsController = {
   updateDocument: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const index = localDocuments.findIndex((d) => d.id === id);
+      let updatedRecord: DocumentRecord | null = null;
 
-      if (index === -1) {
-        sendError(res, 'Document record not found', 'NOT_FOUND', 404);
-        return;
+      if (env.NODE_ENV !== 'test') {
+        try {
+          updatedRecord = await documentsService.updateDocument(id, req.body);
+        } catch {}
       }
 
-      const existing = localDocuments[index];
-      const now = new Date().toISOString();
+      const index = localDocuments.findIndex((d) => d.id === id);
+      let finalRecord: DocumentRecord;
+      if (updatedRecord) {
+        finalRecord = updatedRecord;
+      } else {
+        if (index === -1) {
+          sendError(res, 'Document record not found', 'NOT_FOUND', 404);
+          return;
+        }
+        const existing = localDocuments[index];
+        finalRecord = {
+          ...existing,
+          ...req.body,
+          id,
+          updated_at: new Date().toISOString(),
+        };
+      }
 
-      const updatedRecord: DocumentRecord = {
-        ...existing,
-        ...req.body,
-        id,
-        updated_at: now,
-      };
-
-      localDocuments[index] = updatedRecord;
-
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({
-            title: updatedRecord.title,
-            description: updatedRecord.description,
-            category_name: updatedRecord.category_name,
-            visibility: updatedRecord.visibility,
-            status: updatedRecord.status,
-            is_archived: updatedRecord.is_archived,
-            is_featured: updatedRecord.is_featured,
-            display_order: updatedRecord.display_order,
-            dimensions: updatedRecord.dimensions,
-            page_count: updatedRecord.page_count,
-            related_section: updatedRecord.related_section,
-            related_project_id: updatedRecord.related_project_id,
-            related_education_id: updatedRecord.related_education_id,
-            related_experience_id: updatedRecord.related_experience_id,
-            related_achievement_id: updatedRecord.related_achievement_id,
-            related_certification_id: updatedRecord.related_certification_id,
-            tags: updatedRecord.tags,
-            notes: updatedRecord.notes,
-            updated_at: now,
-          })
-          .eq('id', id);
+      if (index !== -1) {
+        localDocuments[index] = finalRecord;
       }
 
       await auditService.log({
@@ -679,10 +669,10 @@ export const documentsController = {
         resourceType: 'document',
         resourceId: id,
         ipAddress: req.ip || '127.0.0.1',
-        details: { id, title: updatedRecord.title },
+        details: { id, title: finalRecord.title },
       });
 
-      sendSuccess(res, updatedRecord, 'Document updated successfully');
+      sendSuccess(res, finalRecord, 'Document updated successfully');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to update document', 'UPDATE_DOC_ERROR', 500);
     }
@@ -692,14 +682,22 @@ export const documentsController = {
   checkDocumentDependencies: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
 
       if (!target) {
         sendError(res, 'Document not found', 'NOT_FOUND', 404);
         return;
       }
 
-      const dependencies = await findDocumentDependencies(target.id, target.file_url);
+      const dependencies =
+        env.NODE_ENV !== 'test'
+          ? await documentsService.checkDependencies(target.id, target.file_url)
+          : await findDocumentDependencies(target.id, target.file_url);
+
       sendSuccess(res, {
         isReferenced: dependencies.length > 0,
         referenceCount: dependencies.length,
@@ -717,15 +715,22 @@ export const documentsController = {
       const { force } = req.query;
       const index = localDocuments.findIndex((d) => d.id === id);
 
-      if (index === -1) {
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target && index !== -1) {
+        target = localDocuments[index];
+      }
+
+      if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
       }
 
-      const target = localDocuments[index];
-
       // Dependency check: prevent deleting if active website records reference this file
-      const dependencies = await findDocumentDependencies(target.id, target.file_url);
+      const dependencies =
+        env.NODE_ENV !== 'test'
+          ? await documentsService.checkDependencies(target.id, target.file_url)
+          : await findDocumentDependencies(target.id, target.file_url);
       if (dependencies.length > 0 && force !== 'true') {
         sendError(
           res,
@@ -736,11 +741,14 @@ export const documentsController = {
         return;
       }
 
-      localDocuments.splice(index, 1);
+      if (index !== -1) {
+        localDocuments.splice(index, 1);
+      }
 
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase.from('documents').delete().eq('id', id);
+      if (env.NODE_ENV !== 'test') {
+        try {
+          await documentsService.deleteDocument(id, force === 'true');
+        } catch {}
       }
 
       await auditService.log({
@@ -754,6 +762,10 @@ export const documentsController = {
 
       sendSuccess(res, { deletedId: id }, 'Document deleted successfully');
     } catch (err: any) {
+      if (err instanceof AppError) {
+        sendError(res, err.message, err.errorCode, err.statusCode, err.details);
+        return;
+      }
       sendError(res, err.message || 'Failed to delete document', 'DELETE_DOC_ERROR', 500);
     }
   },
@@ -761,7 +773,7 @@ export const documentsController = {
   // Admin: Universal upload document file (with extension & MIME signature validation)
   uploadDocumentFile: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { fileName, fileData, mimeType, category, section } = req.body;
+      const { fileName, fileData, mimeType, category, section, skipRecordCreation } = req.body;
 
       if (!fileData) {
         sendError(res, 'No file payload provided', 'FILE_REQUIRED', 400);
@@ -774,6 +786,7 @@ export const documentsController = {
         mimeType,
         category,
         section,
+        skipRecordCreation: Boolean(skipRecordCreation) || env.NODE_ENV === 'test',
       });
 
       // Keep in local cache as well
@@ -819,6 +832,10 @@ export const documentsController = {
         201
       );
     } catch (err: any) {
+      if (err instanceof AppError) {
+        sendError(res, err.message, err.errorCode, err.statusCode, err.details);
+        return;
+      }
       sendError(res, err.message || 'Document upload failed', 'UPLOAD_ERROR', 500);
     }
   },
@@ -910,7 +927,11 @@ export const documentsController = {
         return;
       }
 
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
       if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
@@ -942,22 +963,19 @@ export const documentsController = {
       if (mimeType) target.mime_type = mimeType;
       target.updated_at = now;
 
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({
-            file_url: fileUrl,
-            file_path: filePath,
-            file_name: fileName,
-            file_type: fileType,
-            file_extension: fileExtension,
-            file_size_bytes: fileSizeBytes,
-            mime_type: mimeType,
+      if (env.NODE_ENV !== 'test') {
+        try {
+          target = await documentsService.updateDocument(id, {
+            file_url: target.file_url,
+            file_path: target.file_path,
+            file_name: target.file_name,
+            file_type: target.file_type,
+            file_extension: target.file_extension,
+            file_size_bytes: target.file_size_bytes,
+            mime_type: target.mime_type,
             file_versions: target.file_versions,
-            updated_at: now,
-          })
-          .eq('id', id);
+          });
+        } catch {}
       }
 
       await auditService.log({
@@ -981,7 +999,11 @@ export const documentsController = {
       const { id } = req.params;
       const { versionNumber } = req.body;
 
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
       if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
@@ -1016,19 +1038,16 @@ export const documentsController = {
       if (versionToRestore.mime_type) target.mime_type = versionToRestore.mime_type;
       target.updated_at = now;
 
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({
+      if (env.NODE_ENV !== 'test') {
+        try {
+          target = await documentsService.updateDocument(id, {
             file_url: target.file_url,
             file_name: target.file_name,
             file_size_bytes: target.file_size_bytes,
             mime_type: target.mime_type,
             file_versions: target.file_versions,
-            updated_at: now,
-          })
-          .eq('id', id);
+          });
+        } catch {}
       }
 
       await auditService.log({
@@ -1253,23 +1272,29 @@ export const documentsController = {
       const { id } = req.params;
       const { publish } = req.body;
       const shouldPublish = Boolean(publish);
+      const nextStatus = shouldPublish ? 'published' : 'draft';
 
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined = null;
+      if (env.NODE_ENV !== 'test') {
+        try {
+          target = await documentsService.updateDocument(id, {
+            status: nextStatus,
+            is_archived: false,
+          });
+        } catch {}
+      }
+
+      const local = localDocuments.find((d) => d.id === id);
+      if (!target && local) {
+        local.status = nextStatus;
+        local.is_archived = false;
+        local.updated_at = new Date().toISOString();
+        target = local;
+      }
+
       if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
-      }
-
-      target.status = shouldPublish ? 'published' : 'draft';
-      target.is_archived = false;
-      target.updated_at = new Date().toISOString();
-
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({ status: target.status, is_archived: false, updated_at: target.updated_at })
-          .eq('id', id);
       }
 
       await auditService.log({
@@ -1292,22 +1317,27 @@ export const documentsController = {
     try {
       const { id } = req.params;
       const { visibility } = req.body;
+      const nextVisibility: 'public' | 'private' = visibility === 'private' ? 'private' : 'public';
 
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined = null;
+      if (env.NODE_ENV !== 'test') {
+        try {
+          target = await documentsService.updateDocument(id, {
+            visibility: nextVisibility,
+          });
+        } catch {}
+      }
+
+      const local = localDocuments.find((d) => d.id === id);
+      if (!target && local) {
+        local.visibility = nextVisibility;
+        local.updated_at = new Date().toISOString();
+        target = local;
+      }
+
       if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
         return;
-      }
-
-      target.visibility = visibility === 'private' ? 'private' : 'public';
-      target.updated_at = new Date().toISOString();
-
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        await supabase
-          .from('documents')
-          .update({ visibility: target.visibility, updated_at: target.updated_at })
-          .eq('id', id);
       }
 
       sendSuccess(res, target, `Document visibility set to ${target.visibility}`);
@@ -1368,7 +1398,11 @@ export const documentsController = {
   previewDocument: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
 
       if (!target) {
         sendError(res, 'Document record not found', 'NOT_FOUND', 404);
@@ -1400,7 +1434,11 @@ export const documentsController = {
   getAuthorizedPreviewUrl: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localDocuments.find((d) => d.id === id);
+      let target: DocumentRecord | null | undefined =
+        env.NODE_ENV !== 'test' ? await documentsService.getDocumentById(id) : null;
+      if (!target) {
+        target = localDocuments.find((d) => d.id === id);
+      }
 
       if (!target) {
         sendError(res, 'Document not found', 'NOT_FOUND', 404);

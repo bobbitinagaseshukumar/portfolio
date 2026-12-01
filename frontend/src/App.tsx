@@ -25,7 +25,7 @@ import { AdminVerifyOtpPage } from './admin/pages/AdminVerifyOtpPage';
 import { AdminForgotPasswordPage } from './admin/pages/AdminForgotPasswordPage';
 import { AdminResetPasswordPage } from './admin/pages/AdminResetPasswordPage';
 import { AdminDashboardPage } from './admin/pages/AdminDashboardPage';
-import { AdminSectionFoundationPage } from './admin/pages/AdminSectionFoundationPage';
+import { AdminAchievementsPage } from './admin/pages/AdminAchievementsPage';
 import { AdminProfilePage } from './admin/pages/AdminProfilePage';
 import { AdminEducationPage } from './admin/pages/AdminEducationPage';
 import { AdminSkillsPage } from './admin/pages/AdminSkillsPage';
@@ -204,78 +204,13 @@ export function App() {
                 <Route path="skills" element={<AdminSkillsPage />} />
                 <Route path="projects" element={<AdminProjectsPage />} />
                 <Route path="experience" element={<AdminExperiencePage />} />
-            <Route
-              path="achievements"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="achievements"
-                  title="Honors & Achievements"
-                  description="Academic excellence honors, competitive programming ranks, and hackathons."
-                  searchKey="title"
-                  initialData={[
-                    {
-                      id: 'ach-1',
-                      title: 'Top Academic Performer — 9.2 CGPA',
-                      issuer: "Vignan's Lara Institute of Technology & Science",
-                      year: '2025',
-                      status: 'published',
-                    },
-                    {
-                      id: 'ach-2',
-                      title: 'Code Odyssey Hackathon Finalist',
-                      issuer: 'Regional Engineering Symposium',
-                      year: '2025',
-                      status: 'published',
-                    },
-                  ]}
-                  columns={[
-                    { key: 'title', header: 'Honor / Recognition', sortable: true },
-                    { key: 'issuer', header: 'Issuing Organization', sortable: true },
-                    { key: 'year', header: 'Year' },
-                  ]}
-                />
-              }
-            />
+            <Route path="achievements" element={<AdminAchievementsPage />} />
             <Route path="certifications" element={<AdminCertificationsPage />} />
             <Route path="resumes" element={<AdminResumesPage />} />
             <Route path="resume" element={<AdminResumesPage />} />
             <Route path="files" element={<AdminFilesPage />} />
             <Route path="documents" element={<AdminFilesPage />} />
-            <Route
-              path="media"
-              element={
-                <AdminSectionFoundationPage
-                  sectionKey="media"
-                  title="Media & 3D Assets Library"
-                  description="Project cover images, 3D glTF/GLB models, textures, and environmental maps."
-                  searchKey="title"
-                  initialData={[
-                    {
-                      id: 'media-1',
-                      title: 'cinematic-ground-crater.glb',
-                      category: '3D Mesh',
-                      status: 'active',
-                    },
-                    {
-                      id: 'media-2',
-                      title: 'profile-headshot-seshu.jpg',
-                      category: 'Raster Image',
-                      status: 'published',
-                    },
-                    {
-                      id: 'media-3',
-                      title: 'project-threejs-showcase.png',
-                      category: 'Project Thumbnail',
-                      status: 'published',
-                    },
-                  ]}
-                  columns={[
-                    { key: 'title', header: 'Asset Name', sortable: true },
-                    { key: 'category', header: 'Asset Type', sortable: true },
-                  ]}
-                />
-              }
-            />
+            <Route path="media" element={<AdminFilesPage />} />
 
             {/* Communications */}
             <Route path="messages" element={<AdminMessagesPage />} />

@@ -164,15 +164,15 @@ export const AdminBackupsPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
               Module 10 • Disaster Recovery
             </span>
-            <span className="text-zinc-500 text-xs font-mono">• Cryptographic Checksums</span>
+            <span className="text-[#64748B] text-xs font-mono">• Cryptographic Checksums</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-bold font-mono text-white mt-1">
+          <h1 className="text-xl md:text-2xl font-bold font-mono text-[#0F172A] mt-1">
             Backup, Restore & Migration System
           </h1>
-          <p className="text-xs font-mono text-zinc-400 mt-0.5">
+          <p className="text-xs font-mono text-[#64748B] mt-0.5">
             Snapshot database states, verify SHA-256 integrity, execute atomic restores & export bundles
           </p>
         </div>
@@ -181,25 +181,25 @@ export const AdminBackupsPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setIsExportOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-xs font-mono text-[#334155] flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Download size={13} className="text-cyan-400" />
+            <Download size={13} className="text-sky-600" />
             <span>Export Center</span>
           </button>
 
           <button
             onClick={handleTriggerSchedule}
             disabled={isTriggeringSchedule}
-            className="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-xs font-mono text-[#334155] flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
             title="Execute scheduled backup job right now"
           >
-            <Calendar size={13} className={`text-purple-400 ${isTriggeringSchedule ? 'animate-spin' : ''}`} />
+            <Calendar size={13} className={`text-violet-600 ${isTriggeringSchedule ? 'animate-spin' : ''}`} />
             <span>{isTriggeringSchedule ? 'Running...' : 'Run Scheduled Job'}</span>
           </button>
 
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono flex items-center gap-2 transition-all shadow-lg shadow-emerald-500/20 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-mono flex items-center gap-2 transition-all shadow-lg shadow-emerald-500/20 cursor-pointer"
           >
             <Plus size={14} />
             <span>CREATE BACKUP</span>
@@ -209,24 +209,24 @@ export const AdminBackupsPage: React.FC = () => {
 
       {/* Notifications */}
       {errorMessage && (
-        <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-center justify-between text-xs font-mono text-rose-300">
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-500/40 flex items-center justify-between text-xs font-mono text-rose-700">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={15} className="text-rose-400" />
+            <AlertTriangle size={15} className="text-rose-600" />
             <span>{errorMessage}</span>
           </div>
-          <button onClick={() => setErrorMessage(null)} className="text-zinc-500 hover:text-zinc-300">
+          <button onClick={() => setErrorMessage(null)} className="text-[#64748B] hover:text-[#334155]">
             <X size={14} />
           </button>
         </div>
       )}
 
       {successNotice && (
-        <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between text-xs font-mono text-emerald-300">
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-500/40 flex items-center justify-between text-xs font-mono text-emerald-700">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={15} className="text-emerald-400" />
+            <CheckCircle2 size={15} className="text-emerald-600" />
             <span>{successNotice}</span>
           </div>
-          <button onClick={() => setSuccessNotice(null)} className="text-zinc-500 hover:text-zinc-300">
+          <button onClick={() => setSuccessNotice(null)} className="text-[#64748B] hover:text-[#334155]">
             <X size={14} />
           </button>
         </div>
@@ -234,67 +234,67 @@ export const AdminBackupsPage: React.FC = () => {
 
       {/* Overview Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 space-y-1">
-          <div className="flex items-center justify-between text-zinc-500 text-xs font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="flex items-center justify-between text-[#64748B] text-xs font-mono">
             <span>Total Backups</span>
-            <Database size={14} className="text-emerald-400" />
+            <Database size={14} className="text-emerald-600" />
           </div>
-          <p className="text-2xl font-bold font-mono text-white">{stats?.total_backups ?? 0}</p>
-          <div className="text-[11px] font-mono text-zinc-500">
+          <p className="text-2xl font-bold font-mono text-[#0F172A]">{stats?.total_backups ?? 0}</p>
+          <div className="text-[11px] font-mono text-[#64748B]">
             {stats?.available_recovery_points_count ?? 0} Recovery Points
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 space-y-1">
-          <div className="flex items-center justify-between text-zinc-500 text-xs font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="flex items-center justify-between text-[#64748B] text-xs font-mono">
             <span>Latest Backup</span>
-            <ShieldCheck size={14} className="text-cyan-400" />
+            <ShieldCheck size={14} className="text-sky-600" />
           </div>
-          <p className="text-sm font-bold font-mono text-white truncate">
+          <p className="text-sm font-bold font-mono text-[#0F172A] truncate">
             {stats?.latest_successful_backup
               ? new Date(stats.latest_successful_backup.created_at).toLocaleDateString()
               : 'None'}
           </p>
-          <div className="text-[11px] font-mono text-emerald-400">
+          <div className="text-[11px] font-mono text-emerald-600">
             {stats?.latest_successful_backup ? formatBytes(stats.latest_successful_backup.file_size_bytes) : '0 B'} • Verified
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 space-y-1">
-          <div className="flex items-center justify-between text-zinc-500 text-xs font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="flex items-center justify-between text-[#64748B] text-xs font-mono">
             <span>Storage Usage</span>
-            <Server size={14} className="text-purple-400" />
+            <Server size={14} className="text-violet-600" />
           </div>
-          <p className="text-2xl font-bold font-mono text-white">
+          <p className="text-2xl font-bold font-mono text-[#0F172A]">
             {stats ? formatBytes(stats.total_storage_bytes) : '0 B'}
           </p>
-          <div className="text-[11px] font-mono text-zinc-500">
+          <div className="text-[11px] font-mono text-[#64748B]">
             DB: {stats?.database_status || 'connected'}
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 space-y-1">
-          <div className="flex items-center justify-between text-zinc-500 text-xs font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+          <div className="flex items-center justify-between text-[#64748B] text-xs font-mono">
             <span>Scheduled Cycle</span>
-            <Calendar size={14} className="text-amber-400" />
+            <Calendar size={14} className="text-amber-600" />
           </div>
-          <p className="text-sm font-bold font-mono text-white capitalize">
+          <p className="text-sm font-bold font-mono text-[#0F172A] capitalize">
             {schedule?.frequency || 'daily'} ({schedule?.is_enabled ? 'Active' : 'Paused'})
           </p>
-          <div className="text-[11px] font-mono text-zinc-400 truncate">
+          <div className="text-[11px] font-mono text-[#64748B] truncate">
             Next: {schedule?.next_run_at ? new Date(schedule.next_run_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pending'}
           </div>
         </div>
       </div>
 
       {/* Tabs Bar */}
-      <div className="flex items-center gap-1.5 border-b border-zinc-800 pb-px text-xs font-mono">
+      <div className="flex items-center gap-1.5 border-b border-[#E2E8F0] pb-px text-xs font-mono">
         <button
           onClick={() => setActiveTab('backups')}
           className={`px-4 py-2.5 rounded-t-xl transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
             activeTab === 'backups'
-              ? 'border-emerald-400 text-white bg-zinc-900/60 font-bold'
-              : 'border-transparent text-zinc-500 hover:text-zinc-300'
+              ? 'border-emerald-400 text-[#0F172A] bg-white font-bold'
+              : 'border-transparent text-[#64748B] hover:text-[#334155]'
           }`}
         >
           <Database size={13} />
@@ -305,8 +305,8 @@ export const AdminBackupsPage: React.FC = () => {
           onClick={() => setActiveTab('schedule')}
           className={`px-4 py-2.5 rounded-t-xl transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
             activeTab === 'schedule'
-              ? 'border-emerald-400 text-white bg-zinc-900/60 font-bold'
-              : 'border-transparent text-zinc-500 hover:text-zinc-300'
+              ? 'border-emerald-400 text-[#0F172A] bg-white font-bold'
+              : 'border-transparent text-[#64748B] hover:text-[#334155]'
           }`}
         >
           <Calendar size={13} />
@@ -317,8 +317,8 @@ export const AdminBackupsPage: React.FC = () => {
           onClick={() => setActiveTab('audit')}
           className={`px-4 py-2.5 rounded-t-xl transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
             activeTab === 'audit'
-              ? 'border-emerald-400 text-white bg-zinc-900/60 font-bold'
-              : 'border-transparent text-zinc-500 hover:text-zinc-300'
+              ? 'border-emerald-400 text-[#0F172A] bg-white font-bold'
+              : 'border-transparent text-[#64748B] hover:text-[#334155]'
           }`}
         >
           <History size={13} />
@@ -330,13 +330,13 @@ export const AdminBackupsPage: React.FC = () => {
       {activeTab === 'backups' && (
         <div className="space-y-4">
           {/* Filter Bar */}
-          <div className="p-3 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
             <div className="flex items-center gap-3">
-              <span className="text-zinc-500 font-bold">Filter By:</span>
+              <span className="text-[#64748B] font-bold">Filter By:</span>
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-white focus:outline-none"
+                className="px-2.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] focus:outline-none"
               >
                 <option value="all">All Types</option>
                 <option value="full">Full Backups</option>
@@ -348,7 +348,7 @@ export const AdminBackupsPage: React.FC = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-white focus:outline-none"
+                className="px-2.5 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] focus:outline-none"
               >
                 <option value="all">All Statuses</option>
                 <option value="completed">Completed</option>
@@ -357,15 +357,15 @@ export const AdminBackupsPage: React.FC = () => {
               </select>
             </div>
 
-            <div className="text-zinc-500">
+            <div className="text-[#64748B]">
               Showing {filteredBackups.length} of {backups.length} backups
             </div>
           </div>
 
           {/* Table */}
-          <div className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-zinc-950/60">
+          <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
             <table className="w-full text-left text-xs font-mono">
-              <thead className="border-b border-zinc-800 bg-zinc-900/40 text-zinc-400">
+              <thead className="border-b border-[#E2E8F0] bg-white text-[#64748B]">
                 <tr>
                   <th className="p-3.5">Backup Title</th>
                   <th className="p-3.5">Scope & Type</th>
@@ -375,17 +375,17 @@ export const AdminBackupsPage: React.FC = () => {
                   <th className="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-850">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {isLoading && backups.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-zinc-500">
-                      <RefreshCw size={18} className="animate-spin inline-block text-emerald-400 mr-2" />
+                    <td colSpan={6} className="p-8 text-center text-[#64748B]">
+                      <RefreshCw size={18} className="animate-spin inline-block text-emerald-600 mr-2" />
                       Loading backups registry...
                     </td>
                   </tr>
                 ) : filteredBackups.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-zinc-500">
+                    <td colSpan={6} className="p-8 text-center text-[#64748B]">
                       No backups found matching criteria. Click &quot;CREATE BACKUP&quot; to generate one.
                     </td>
                   </tr>
@@ -395,18 +395,18 @@ export const AdminBackupsPage: React.FC = () => {
                     const isRecPoint = b.is_recovery_point;
 
                     return (
-                      <tr key={b.id} className="hover:bg-zinc-900/30 transition-colors">
+                      <tr key={b.id} className="hover:bg-white transition-colors">
                         <td className="p-3.5">
                           <div className="space-y-0.5">
                             <div className="flex items-center gap-1.5">
                               {isRecPoint && (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-rose-500/20 text-rose-700 border border-rose-500/30">
                                   Recovery Point
                                 </span>
                               )}
-                              <span className="font-bold text-white text-xs">{b.title}</span>
+                              <span className="font-bold text-[#0F172A] text-xs">{b.title}</span>
                             </div>
-                            <div className="text-[10px] text-zinc-500 truncate max-w-xs font-mono">
+                            <div className="text-[10px] text-[#64748B] truncate max-w-xs font-mono">
                               SHA: {b.checksum_sha256 ? `${b.checksum_sha256.slice(0, 16)}...` : 'N/A'}
                             </div>
                           </div>
@@ -414,37 +414,37 @@ export const AdminBackupsPage: React.FC = () => {
 
                         <td className="p-3.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-zinc-900 border border-zinc-800 text-zinc-300">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white border border-[#E2E8F0] text-[#334155]">
                               {b.backup_type}
                             </span>
-                            <span className="text-zinc-500 text-[11px]">
+                            <span className="text-[#64748B] text-[11px]">
                               ({b.categories?.length || 0} cats)
                             </span>
                           </div>
                         </td>
 
-                        <td className="p-3.5 text-zinc-300">{formatBytes(b.file_size_bytes)}</td>
+                        <td className="p-3.5 text-[#334155]">{formatBytes(b.file_size_bytes)}</td>
 
                         <td className="p-3.5">
                           {b.integrity_status === 'verified' ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 w-fit">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-700 border border-emerald-500/40 flex items-center gap-1 w-fit">
                               <ShieldCheck size={11} />
                               <span>Verified</span>
                             </span>
                           ) : b.integrity_status === 'corrupt' ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 w-fit">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-700 border border-rose-500/40 flex items-center gap-1 w-fit">
                               <AlertTriangle size={11} />
                               <span>Corrupt</span>
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 w-fit">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-700 border border-amber-500/40 flex items-center gap-1 w-fit">
                               <FileCheck size={11} />
                               <span>Unverified</span>
                             </span>
                           )}
                         </td>
 
-                        <td className="p-3.5 text-zinc-400 text-[11px]">
+                        <td className="p-3.5 text-[#64748B] text-[11px]">
                           {new Date(b.created_at).toLocaleString([], {
                             month: 'short',
                             day: 'numeric',
@@ -459,16 +459,16 @@ export const AdminBackupsPage: React.FC = () => {
                               type="button"
                               onClick={() => handleVerify(b.id)}
                               disabled={isVerifyingThis}
-                              className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-850 text-zinc-300 border border-zinc-800 transition-colors"
+                              className="p-1.5 rounded-lg bg-white hover:bg-[#F8FAFC] text-[#334155] border border-[#E2E8F0] transition-colors"
                               title="Verify Cryptographic Integrity"
                             >
-                              <ShieldCheck size={13} className={isVerifyingThis ? 'animate-spin text-emerald-400' : 'text-zinc-400'} />
+                              <ShieldCheck size={13} className={isVerifyingThis ? 'animate-spin text-emerald-600' : 'text-[#64748B]'} />
                             </button>
 
                             <button
                               type="button"
                               onClick={() => setRestoreTargetBackup(b)}
-                              className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-bold flex items-center gap-1 transition-all"
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 border border-rose-500/30 text-[11px] font-bold flex items-center gap-1 transition-all"
                               title="Restore Database from this backup"
                             >
                               <RotateCcw size={11} />
@@ -478,7 +478,7 @@ export const AdminBackupsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleDelete(b)}
-                              className="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-950/40 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition-colors"
+                              className="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-[#64748B] hover:text-rose-600 border border-[#E2E8F0] transition-colors"
                               title="Delete Backup"
                             >
                               <Trash2 size={13} />
@@ -497,21 +497,21 @@ export const AdminBackupsPage: React.FC = () => {
 
       {/* Tab 2: Schedule & Policy Form */}
       {activeTab === 'schedule' && schedule && (
-        <form onSubmit={handleSaveSchedule} className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-850 space-y-4 max-w-xl text-xs font-mono">
-          <div className="border-b border-zinc-850 pb-3">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Calendar size={16} className="text-emerald-400" />
+        <form onSubmit={handleSaveSchedule} className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4 max-w-xl text-xs font-mono">
+          <div className="border-b border-[#E2E8F0] pb-3">
+            <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
+              <Calendar size={16} className="text-emerald-600" />
               <span>Automated Backup & Retention Policy</span>
             </h3>
-            <p className="text-zinc-400 text-[11px] mt-0.5">
+            <p className="text-[#64748B] text-[11px] mt-0.5">
               Backend background scheduler preserves state without requiring browser presence
             </p>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E2E8F0]">
             <div>
-              <p className="text-white font-medium">Enable Scheduled Backups</p>
-              <p className="text-[11px] text-zinc-500">Run background snapshot cycles automatically</p>
+              <p className="text-[#0F172A] font-medium">Enable Scheduled Backups</p>
+              <p className="text-[11px] text-[#64748B]">Run background snapshot cycles automatically</p>
             </div>
             <input
               type="checkbox"
@@ -523,11 +523,11 @@ export const AdminBackupsPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-zinc-300 font-medium">Execution Frequency</label>
+              <label className="text-[#334155] font-medium">Execution Frequency</label>
               <select
                 value={schedule.frequency}
                 onChange={(e) => setSchedule({ ...schedule, frequency: e.target.value as any })}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] focus:outline-none"
               >
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -536,34 +536,34 @@ export const AdminBackupsPage: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-zinc-300 font-medium">Retention Period (Days)</label>
+              <label className="text-[#334155] font-medium">Retention Period (Days)</label>
               <input
                 type="number"
                 min={1}
                 max={365}
                 value={schedule.retention_days}
                 onChange={(e) => setSchedule({ ...schedule, retention_days: parseInt(e.target.value, 10) || 30 })}
-                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-zinc-300 font-medium">Maximum Retained Backups Count</label>
+            <label className="text-[#334155] font-medium">Maximum Retained Backups Count</label>
             <input
               type="number"
               min={3}
               max={100}
               value={schedule.max_backup_count}
               onChange={(e) => setSchedule({ ...schedule, max_backup_count: parseInt(e.target.value, 10) || 15 })}
-              className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E2E8F0]">
             <div>
-              <p className="text-white font-medium">Auto-Verify Integrity on Scheduled Snapshot</p>
-              <p className="text-[11px] text-zinc-500">Computes SHA-256 checksum and tests table integrity</p>
+              <p className="text-[#0F172A] font-medium">Auto-Verify Integrity on Scheduled Snapshot</p>
+              <p className="text-[11px] text-[#64748B]">Computes SHA-256 checksum and tests table integrity</p>
             </div>
             <input
               type="checkbox"
@@ -575,7 +575,7 @@ export const AdminBackupsPage: React.FC = () => {
 
           <button
             type="submit"
-            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold transition-all cursor-pointer"
           >
             Save Schedule Policy
           </button>
@@ -584,9 +584,9 @@ export const AdminBackupsPage: React.FC = () => {
 
       {/* Tab 3: Security Audit Log Table */}
       {activeTab === 'audit' && (
-        <div className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-zinc-950/60 text-xs font-mono">
+        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-mono">
           <table className="w-full text-left">
-            <thead className="border-b border-zinc-800 bg-zinc-900/40 text-zinc-400">
+            <thead className="border-b border-[#E2E8F0] bg-white text-[#64748B]">
               <tr>
                 <th className="p-3.5">Action</th>
                 <th className="p-3.5">Operator</th>
@@ -594,26 +594,26 @@ export const AdminBackupsPage: React.FC = () => {
                 <th className="p-3.5">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-850">
+            <tbody className="divide-y divide-[#E2E8F0]">
               {auditLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-zinc-500">
+                  <td colSpan={4} className="p-8 text-center text-[#64748B]">
                     No recovery audit events recorded yet.
                   </td>
                 </tr>
               ) : (
                 auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-900/30 transition-colors">
-                    <td className="p-3.5 font-bold text-white">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] uppercase bg-zinc-900 border border-zinc-800 text-zinc-300">
+                  <tr key={log.id} className="hover:bg-white transition-colors">
+                    <td className="p-3.5 font-bold text-[#0F172A]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] uppercase bg-white border border-[#E2E8F0] text-[#334155]">
                         {log.action}
                       </span>
                     </td>
-                    <td className="p-3.5 text-emerald-400">{log.performed_by}</td>
-                    <td className="p-3.5 text-zinc-400 font-mono text-[11px]">
+                    <td className="p-3.5 text-emerald-600">{log.performed_by}</td>
+                    <td className="p-3.5 text-[#64748B] font-mono text-[11px]">
                       {JSON.stringify(log.details)}
                     </td>
-                    <td className="p-3.5 text-zinc-500 text-[11px]">
+                    <td className="p-3.5 text-[#64748B] text-[11px]">
                       {new Date(log.created_at).toLocaleString()}
                     </td>
                   </tr>

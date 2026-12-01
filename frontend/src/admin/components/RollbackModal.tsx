@@ -35,73 +35,76 @@ export const RollbackModal: React.FC<RollbackModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-zinc-900 border-b border-zinc-800">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg bg-white border border-[#CBD5E1] rounded-2xl shadow-2xl overflow-hidden text-[#0F172A]">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
               <RotateCcw size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">Confirm Version Rollback</h3>
-              <p className="text-xs text-zinc-400">Safe state restoration with audit tracking</p>
+              <h3 className="text-sm font-bold text-[#0F172A]">Confirm Version Rollback</h3>
+              <p className="text-xs text-[#64748B]">Safe state restoration with audit tracking</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg transition"
+            aria-label="Close rollback dialog"
+            className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
           >
             <X size={17} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-500/10 border-b border-red-500/20 text-xs text-red-400 flex items-center gap-2">
+          <div className="p-3 bg-rose-50 border-b border-rose-200 text-xs text-rose-700 flex items-center gap-2">
             <AlertTriangle size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Content Body */}
         <div className="p-5 space-y-4 text-xs">
-          <div className="p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl space-y-1 text-amber-300">
-            <p className="font-semibold flex items-center gap-1.5">
-              <AlertTriangle size={14} />
+          <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1 text-amber-900">
+            <p className="font-bold flex items-center gap-1.5">
+              <AlertTriangle size={14} className="text-amber-600" />
               <span>Restoration Warning</span>
             </p>
-            <p className="text-[11px] text-amber-400/90">
+            <p className="text-[11px] text-amber-800 leading-relaxed">
               Restoring this snapshot will overwrite currently live data for{' '}
-              <strong className="text-zinc-200">{revision.entity_type}</strong>. A new rollback change event will be recorded in the audit history.
+              <strong className="text-amber-950">{revision.entity_type}</strong>. A new rollback change event will be recorded in the audit history.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <div className="flex justify-between text-zinc-400">
+          <div className="space-y-2 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="flex justify-between text-[#64748B]">
               <span>Target Revision ID:</span>
-              <span className="font-mono text-zinc-200">{revision.id}</span>
+              <span className="font-mono font-semibold text-[#0F172A]">{revision.id}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-[#64748B]">
               <span>Version Number:</span>
-              <span className="font-mono text-emerald-400 font-semibold">v{revision.version_number}</span>
+              <span className="font-mono text-indigo-600 font-bold">v{revision.version_number}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-[#64748B]">
               <span>Original Timestamp:</span>
-              <span className="text-zinc-300">{new Date(revision.created_at).toLocaleString()}</span>
+              <span className="text-[#334155] font-medium">{new Date(revision.created_at).toLocaleString()}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-[#64748B]">
               <span>Change Summary:</span>
-              <span className="text-zinc-300 text-right max-w-[200px] truncate">
+              <span className="text-[#0F172A] font-medium text-right max-w-[220px] truncate">
                 {revision.revision_summary || 'Standard update'}
               </span>
             </div>
           </div>
 
-          {/* JSON Snapshot Preview */}
           <div>
-            <label className="text-zinc-400 block mb-1 font-medium">State Being Restored:</label>
-            <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 max-h-44 overflow-y-auto font-mono text-[11px] text-emerald-400">
+            <label className="text-[#475569] block mb-1.5 font-bold">State Being Restored:</label>
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] max-h-44 overflow-y-auto font-mono text-[11px] text-indigo-700">
               <pre className="whitespace-pre-wrap break-all">
                 {JSON.stringify(revision.previous_state || revision.new_state, null, 2)}
               </pre>
@@ -109,12 +112,11 @@ export const RollbackModal: React.FC<RollbackModalProps> = ({
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 bg-zinc-900 border-t border-zinc-800">
+        <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs rounded-xl transition"
+            className="px-4 py-2 bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] font-semibold text-xs rounded-xl transition cursor-pointer"
           >
             Cancel
           </button>
@@ -122,7 +124,7 @@ export const RollbackModal: React.FC<RollbackModalProps> = ({
             type="button"
             onClick={handleRollback}
             disabled={isSubmitting}
-            className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-xl transition shadow-md disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition shadow-xs disabled:opacity-50 cursor-pointer"
           >
             <RotateCcw size={14} />
             <span>{isSubmitting ? 'Restoring State...' : 'Confirm Rollback'}</span>

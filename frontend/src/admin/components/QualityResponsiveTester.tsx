@@ -53,9 +53,7 @@ export const QualityResponsiveTester: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Control Toolbar */}
-      <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 flex flex-wrap items-center justify-between gap-4">
-        {/* Presets Button Group */}
+      <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center flex-wrap gap-1.5">
           {PRESETS.map((p) => {
             const Icon = p.icon;
@@ -64,10 +62,10 @@ export const QualityResponsiveTester: React.FC = () => {
               <button
                 key={p.id}
                 onClick={() => setSelectedPreset(p)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/20'
-                    : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]'
                 }`}
               >
                 <Icon size={13} />
@@ -77,18 +75,15 @@ export const QualityResponsiveTester: React.FC = () => {
           })}
         </div>
 
-        {/* Dimension & Controls */}
-        <div className="flex items-center gap-3">
-          {/* Dimension Indicator Pill */}
-          <div className="px-3 py-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-emerald-400">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-mono font-bold text-indigo-700">
             {effectiveWidth} × {effectiveHeight} px {isLandscape ? '(Landscape)' : '(Portrait)'}
           </div>
 
-          {/* Section Jumper */}
           <select
             value={activeSection}
             onChange={(e) => setActiveSection(e.target.value)}
-            className="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 focus:outline-none focus:border-emerald-500"
+            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-xs font-medium text-[#0F172A] focus:outline-none focus:border-indigo-500"
           >
             <option value="all">Full Portfolio Page</option>
             <option value="hero">Hero Section</option>
@@ -102,24 +97,22 @@ export const QualityResponsiveTester: React.FC = () => {
             <option value="contact">Contact Section</option>
           </select>
 
-          {/* Rotate Orientation Button */}
           <button
             onClick={toggleOrientation}
-            className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
+            className={`p-2 rounded-xl border transition-colors cursor-pointer ${
               isLandscape
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800'
+                ? 'bg-indigo-50 text-indigo-600 border-indigo-300'
+                : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-[#F1F5F9]'
             }`}
             title="Rotate Device Orientation"
           >
             <RotateCw size={14} />
           </button>
 
-          {/* Zoom Factor */}
           <select
             value={scale}
             onChange={(e) => setScale(parseFloat(e.target.value))}
-            className="px-2 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 focus:outline-none"
+            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-xs font-mono text-[#0F172A] focus:outline-none"
           >
             <option value="0.65">65% Zoom</option>
             <option value="0.75">75% Zoom</option>
@@ -127,21 +120,19 @@ export const QualityResponsiveTester: React.FC = () => {
             <option value="1.0">100% Zoom</option>
           </select>
 
-          {/* Refresh Frame */}
           <button
             onClick={handleRefreshIframe}
-            className="p-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#475569] transition-colors cursor-pointer"
             title="Reload Preview Frame"
           >
             <RefreshCw size={14} />
           </button>
 
-          {/* Open Public Page */}
           <a
             href={targetUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-emerald-400 transition-colors"
+            className="p-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#475569] hover:text-indigo-600 transition-colors"
             title="Open Live URL in New Tab"
           >
             <ExternalLink size={14} />
@@ -149,21 +140,18 @@ export const QualityResponsiveTester: React.FC = () => {
         </div>
       </div>
 
-      {/* Quality Responsive Viewport Diagnostic Banner */}
-      <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 text-xs font-mono text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-white border border-[#E2E8F0] text-xs text-[#64748B]">
         <div className="flex items-center gap-2">
-          <CheckCircle2 size={14} className="text-emerald-400" />
-          <span>Simulated Viewport: {selectedPreset.name}</span>
+          <CheckCircle2 size={14} className="text-emerald-600" />
+          <span className="font-semibold text-[#0F172A]">Simulated Viewport: {selectedPreset.name}</span>
         </div>
-        <div className="flex items-center gap-4 text-[11px]">
-          <span>Horizontal Overflow: <strong className="text-emerald-400 font-bold">Contained (0px overflow)</strong></span>
-          <span>Touch Targets: <strong className="text-emerald-400 font-bold">Pass (&ge;44px)</strong></span>
-          <span>Font Scaling: <strong className="text-emerald-400 font-bold">Dynamic Clamp</strong></span>
+        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
+          <span>Target Width: <strong className="text-indigo-600">{effectiveWidth}px</strong></span>
+          <span>Live Iframe Sandbox</span>
         </div>
       </div>
 
-      {/* Device Shell & Iframe Sandbox */}
-      <div className="w-full overflow-auto p-8 rounded-2xl bg-[#040605] border border-zinc-850 flex items-center justify-center min-h-[640px]">
+      <div className="w-full overflow-auto p-6 sm:p-8 rounded-2xl bg-[#EEF2F7] border border-[#CBD5E1] flex items-center justify-center min-h-[640px]">
         <div
           style={{
             width: `${effectiveWidth}px`,
@@ -171,15 +159,13 @@ export const QualityResponsiveTester: React.FC = () => {
             transform: `scale(${scale})`,
             transformOrigin: 'top center',
           }}
-          className="relative transition-all duration-300 rounded-[36px] p-3.5 bg-zinc-900 border-4 border-zinc-700/80 shadow-2xl shadow-black/80 shrink-0"
+          className="relative transition-all duration-300 rounded-[36px] p-3 bg-slate-900 border-4 border-slate-700 shadow-2xl shrink-0"
         >
-          {/* Camera Notch on Mobile */}
           {selectedPreset.category === 'mobile' && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-4 bg-black rounded-full z-30 pointer-events-none" />
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-3.5 bg-slate-950 rounded-full z-30 pointer-events-none" />
           )}
 
-          {/* Live Preview Iframe */}
-          <div className="w-full h-full rounded-[24px] overflow-hidden bg-black relative">
+          <div className="w-full h-full rounded-[24px] overflow-hidden bg-white relative">
             <iframe
               key={iframeKey}
               src={targetUrl}

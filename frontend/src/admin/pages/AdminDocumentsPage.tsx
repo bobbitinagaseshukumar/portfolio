@@ -359,10 +359,10 @@ export const AdminDocumentsPage: React.FC = () => {
   };
 
   const renderFileIcon = (fileType: string) => {
-    if (fileType === 'pdf') return <FileText size={20} className="text-red-400" />;
-    if (fileType === 'image') return <ImageIcon size={20} className="text-emerald-400" />;
-    if (fileType === 'text') return <FileCode size={20} className="text-blue-400" />;
-    return <FileSpreadsheet size={20} className="text-amber-400" />;
+    if (fileType === 'pdf') return <FileText size={20} className="text-rose-600" />;
+    if (fileType === 'image') return <ImageIcon size={20} className="text-emerald-600" />;
+    if (fileType === 'text') return <FileCode size={20} className="text-blue-600" />;
+    return <FileSpreadsheet size={20} className="text-amber-600" />;
   };
 
   return (
@@ -370,14 +370,14 @@ export const AdminDocumentsPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-emerald-400 uppercase mb-1">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-emerald-600 uppercase mb-1">
             <Files size={14} />
             <span>Asset Management</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
             Centralized Document Library
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#64748B] mt-1">
             Manage academic grade sheets, certificates, architecture whitepapers, project documentation, and credentials.
           </p>
         </div>
@@ -385,7 +385,7 @@ export const AdminDocumentsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={handleRestoreDefaults}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] text-xs font-medium transition-colors"
             title="Restore baseline documents"
           >
             <RefreshCw size={14} />
@@ -394,7 +394,7 @@ export const AdminDocumentsPage: React.FC = () => {
 
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-sm transition-all shadow-lg glow-green cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-[#0F172A] font-semibold text-sm transition-all shadow-lg glow-green cursor-pointer"
           >
             <Plus size={16} />
             <span>Upload Document</span>
@@ -404,24 +404,24 @@ export const AdminDocumentsPage: React.FC = () => {
 
       {/* Toast Alert */}
       {successMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-sm flex items-center justify-between shadow-lg">
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-500/40 text-emerald-700 text-sm flex items-center justify-between shadow-lg">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 size={18} className="text-emerald-400" />
+            <CheckCircle2 size={18} className="text-emerald-600" />
             <span>{successMessage}</span>
           </div>
-          <button onClick={() => setSuccessMessage(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessMessage(null)} className="text-emerald-600 hover:text-[#0F172A]">
             <X size={16} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-sm flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-rose-50 border border-red-500/40 text-rose-700 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle size={18} className="text-red-400" />
+            <AlertTriangle size={18} className="text-rose-600" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-rose-600 hover:text-[#0F172A]">
             <X size={16} />
           </button>
         </div>
@@ -429,64 +429,64 @@ export const AdminDocumentsPage: React.FC = () => {
 
       {/* Dynamic Storage Statistics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-zinc-400 font-medium">Total Documents</span>
-          <span className="text-2xl font-bold text-white mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-[#64748B] font-medium">Total Documents</span>
+          <span className="text-2xl font-bold text-[#0F172A] mt-1 font-mono">
             {stats?.total ?? documents.length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Stored records</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Stored records</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-emerald-400 font-medium">Published</span>
-          <span className="text-2xl font-bold text-emerald-300 mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-emerald-600 font-medium">Published</span>
+          <span className="text-2xl font-bold text-emerald-700 mt-1 font-mono">
             {stats?.published ?? documents.filter((d) => d.status === 'published').length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Live in portfolio</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Live in portfolio</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-amber-400 font-medium">Draft Documents</span>
-          <span className="text-2xl font-bold text-amber-300 mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-amber-600 font-medium">Draft Documents</span>
+          <span className="text-2xl font-bold text-amber-700 mt-1 font-mono">
             {stats?.draft ?? documents.filter((d) => d.status === 'draft').length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Unpublished</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Unpublished</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-purple-400 font-medium">Private Access</span>
-          <span className="text-2xl font-bold text-purple-300 mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-violet-600 font-medium">Private Access</span>
+          <span className="text-2xl font-bold text-violet-700 mt-1 font-mono">
             {stats?.privateCount ?? documents.filter((d) => d.visibility === 'private').length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Restricted internal</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Restricted internal</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-blue-500/20 bg-blue-950/10 flex flex-col col-span-2 sm:col-span-1">
-          <span className="text-xs text-blue-400 font-medium">Total Storage Used</span>
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-blue-500/20 bg-blue-50 flex flex-col col-span-2 sm:col-span-1">
+          <span className="text-xs text-blue-600 font-medium">Total Storage Used</span>
           <span className="text-2xl font-bold text-blue-300 mt-1 font-mono">
             {formatFileSize(stats?.totalBytesUsed ?? documents.reduce((acc, d) => acc + (d.file_size_bytes || 0), 0))}
           </span>
-          <span className="text-[11px] text-blue-400/80 mt-1">Cloud storage bucket usage</span>
+          <span className="text-[11px] text-blue-600/80 mt-1">Cloud storage bucket usage</span>
         </div>
       </div>
 
       {/* Toolbar & Filters */}
-      <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-850 flex flex-col gap-4">
+      <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col gap-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, description, filename, or tag..."
-              className="w-full pl-10 pr-4 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
               >
                 <X size={14} />
               </button>
@@ -498,7 +498,7 @@ export const AdminDocumentsPage: React.FC = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-emerald-500"
+              className="bg-white border border-[#E2E8F0] rounded-xl px-3 py-1.5 text-xs text-[#334155] focus:outline-none focus:border-emerald-500"
             >
               <option value="order">Sort: Display Order</option>
               <option value="date">Sort: Upload Date</option>
@@ -506,13 +506,13 @@ export const AdminDocumentsPage: React.FC = () => {
               <option value="size">Sort: File Size</option>
             </select>
 
-            <div className="flex items-center rounded-xl bg-zinc-900 border border-zinc-800 p-0.5">
+            <div className="flex items-center rounded-xl bg-white border border-[#E2E8F0] p-0.5">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-emerald-500/20 text-emerald-400'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-emerald-500/20 text-emerald-600'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
                 title="Grid View"
               >
@@ -522,8 +522,8 @@ export const AdminDocumentsPage: React.FC = () => {
                 onClick={() => setViewMode('table')}
                 className={`p-1.5 rounded-lg transition-colors ${
                   viewMode === 'table'
-                    ? 'bg-emerald-500/20 text-emerald-400'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-emerald-500/20 text-emerald-600'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
                 title="Table View"
               >
@@ -534,8 +534,8 @@ export const AdminDocumentsPage: React.FC = () => {
         </div>
 
         {/* Filter Dropdowns / Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-900">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400 mr-1">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0]">
+          <div className="flex items-center gap-1.5 text-xs text-[#64748B] mr-1">
             <Filter size={13} />
             <span>Filters:</span>
           </div>
@@ -544,7 +544,7 @@ export const AdminDocumentsPage: React.FC = () => {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300"
+            className="bg-white border border-[#E2E8F0] rounded-xl px-2.5 py-1 text-xs text-[#334155]"
           >
             <option value="all">All Categories</option>
             {DOCUMENT_CATEGORIES.map((cat) => (
@@ -558,7 +558,7 @@ export const AdminDocumentsPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300"
+            className="bg-white border border-[#E2E8F0] rounded-xl px-2.5 py-1 text-xs text-[#334155]"
           >
             <option value="all">All Statuses</option>
             <option value="published">Published</option>
@@ -570,7 +570,7 @@ export const AdminDocumentsPage: React.FC = () => {
           <select
             value={visibilityFilter}
             onChange={(e) => setVisibilityFilter(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300"
+            className="bg-white border border-[#E2E8F0] rounded-xl px-2.5 py-1 text-xs text-[#334155]"
           >
             <option value="all">All Visibility</option>
             <option value="public">Public</option>
@@ -581,7 +581,7 @@ export const AdminDocumentsPage: React.FC = () => {
           <select
             value={fileTypeFilter}
             onChange={(e) => setFileTypeFilter(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300"
+            className="bg-white border border-[#E2E8F0] rounded-xl px-2.5 py-1 text-xs text-[#334155]"
           >
             <option value="all">All Types</option>
             <option value="pdf">PDF Documents</option>
@@ -595,14 +595,14 @@ export const AdminDocumentsPage: React.FC = () => {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-44 rounded-2xl bg-zinc-950/60 border border-zinc-850 animate-pulse" />
+            <div key={i} className="h-44 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] animate-pulse" />
           ))}
         </div>
       ) : filteredDocuments.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl bg-zinc-950/50 border border-dashed border-zinc-800 flex flex-col items-center">
-          <FolderOpen size={40} className="text-zinc-400 mb-3" />
-          <h3 className="text-lg font-semibold text-white">No documents match your filter</h3>
-          <p className="text-sm text-zinc-400 max-w-sm mt-1">
+        <div className="py-16 text-center rounded-2xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] flex flex-col items-center">
+          <FolderOpen size={40} className="text-[#64748B] mb-3" />
+          <h3 className="text-lg font-semibold text-[#0F172A]">No documents match your filter</h3>
+          <p className="text-sm text-[#64748B] max-w-sm mt-1">
             Try adjusting search terms, clearing filters, or uploading a new file to the library.
           </p>
           <button
@@ -622,23 +622,23 @@ export const AdminDocumentsPage: React.FC = () => {
             return (
               <div
                 key={doc.id}
-                className="p-5 rounded-2xl bg-zinc-950/90 border border-zinc-850 hover:border-zinc-750 transition-all flex flex-col justify-between group"
+                className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-indigo-300 transition-all flex flex-col justify-between group"
               >
                 <div>
                   {/* Top Bar */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center shrink-0">
                       {renderFileIcon(doc.file_type)}
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       {isPrivate ? (
-                        <span className="p-1 rounded-md bg-purple-950/50 border border-purple-500/30 text-purple-400 text-[10px] flex items-center gap-0.5">
+                        <span className="p-1 rounded-md bg-violet-50 border border-purple-500/30 text-violet-600 text-[10px] flex items-center gap-0.5">
                           <Lock size={10} />
                           <span>Private</span>
                         </span>
                       ) : (
-                        <span className="p-1 rounded-md bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-[10px] flex items-center gap-0.5">
+                        <span className="p-1 rounded-md bg-emerald-50 border border-emerald-500/30 text-emerald-600 text-[10px] flex items-center gap-0.5">
                           <Globe size={10} />
                           <span>Public</span>
                         </span>
@@ -647,8 +647,8 @@ export const AdminDocumentsPage: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
                           isPub
-                            ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
-                            : 'bg-amber-950/40 border-amber-500/30 text-amber-300'
+                            ? 'bg-emerald-50 border-emerald-500/30 text-emerald-700'
+                            : 'bg-amber-50 border-amber-500/30 text-amber-700'
                         }`}
                       >
                         {doc.status}
@@ -657,27 +657,27 @@ export const AdminDocumentsPage: React.FC = () => {
                   </div>
 
                   {/* Title & Category */}
-                  <h3 className="text-sm font-bold text-white tracking-tight line-clamp-1 group-hover:text-emerald-300 transition-colors">
+                  <h3 className="text-sm font-bold text-[#0F172A] tracking-tight line-clamp-1 group-hover:text-emerald-700 transition-colors">
                     {doc.title}
                   </h3>
-                  <span className="text-[11px] text-zinc-400 font-mono block mt-0.5">
+                  <span className="text-[11px] text-[#64748B] font-mono block mt-0.5">
                     {doc.category_name}
                   </span>
 
                   {/* Description */}
-                  <p className="text-xs text-zinc-400 line-clamp-2 mt-2 leading-relaxed">
+                  <p className="text-xs text-[#64748B] line-clamp-2 mt-2 leading-relaxed">
                     {doc.description || 'No description provided.'}
                   </p>
 
                   {/* File Metadata */}
-                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-zinc-900 text-[11px] text-zinc-400">
-                    <span className="font-mono text-zinc-300 truncate max-w-[130px]">{doc.file_name}</span>
+                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-[#E2E8F0] text-[11px] text-[#64748B]">
+                    <span className="font-mono text-[#334155] truncate max-w-[130px]">{doc.file_name}</span>
                     <span>•</span>
                     <span>{formatFileSize(doc.file_size_bytes)}</span>
                     {doc.related_section && (
                       <>
                         <span>•</span>
-                        <span className="text-emerald-400 capitalize">{doc.related_section}</span>
+                        <span className="text-emerald-600 capitalize">{doc.related_section}</span>
                       </>
                     )}
                   </div>
@@ -688,7 +688,7 @@ export const AdminDocumentsPage: React.FC = () => {
                       {doc.tags.slice(0, 3).map((t) => (
                         <span
                           key={t}
-                          className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400"
+                          className="px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-[10px] text-[#64748B]"
                         >
                           #{t}
                         </span>
@@ -698,12 +698,12 @@ export const AdminDocumentsPage: React.FC = () => {
                 </div>
 
                 {/* Card Actions */}
-                <div className="flex items-center justify-between gap-1 mt-4 pt-3 border-t border-zinc-900">
+                <div className="flex items-center justify-between gap-1 mt-4 pt-3 border-t border-[#E2E8F0]">
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleMoveOrder(index, 'up')}
                       disabled={index === 0}
-                      className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
+                      className="p-1 rounded bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] disabled:opacity-30"
                       title="Move Up"
                     >
                       <ArrowUp size={12} />
@@ -711,7 +711,7 @@ export const AdminDocumentsPage: React.FC = () => {
                     <button
                       onClick={() => handleMoveOrder(index, 'down')}
                       disabled={index === filteredDocuments.length - 1}
-                      className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 disabled:opacity-30"
+                      className="p-1 rounded bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] disabled:opacity-30"
                       title="Move Down"
                     >
                       <ArrowDown size={12} />
@@ -721,7 +721,7 @@ export const AdminDocumentsPage: React.FC = () => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setPreviewDoc(doc)}
-                      className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-emerald-400 transition-colors"
+                      className="p-1.5 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] hover:text-emerald-600 transition-colors"
                       title="Preview Document"
                     >
                       <Eye size={13} />
@@ -732,7 +732,7 @@ export const AdminDocumentsPage: React.FC = () => {
                       download={doc.file_name}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-blue-400 transition-colors"
+                      className="p-1.5 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] hover:text-blue-600 transition-colors"
                       title="Download File"
                     >
                       <Download size={13} />
@@ -740,7 +740,7 @@ export const AdminDocumentsPage: React.FC = () => {
 
                     <button
                       onClick={() => handleTogglePublish(doc.id, doc.status)}
-                      className="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] text-zinc-300 transition-colors"
+                      className="px-2 py-1 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[10px] text-[#334155] transition-colors"
                       title={isPub ? 'Unpublish' : 'Publish'}
                     >
                       {isPub ? 'Draft' : 'Live'}
@@ -748,7 +748,7 @@ export const AdminDocumentsPage: React.FC = () => {
 
                     <button
                       onClick={() => openEditModal(doc)}
-                      className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                      className="p-1.5 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] hover:text-[#0F172A] transition-colors"
                       title="Edit Document"
                     >
                       <Edit2 size={13} />
@@ -756,7 +756,7 @@ export const AdminDocumentsPage: React.FC = () => {
 
                     <button
                       onClick={() => setDeleteConfirmationId(doc.id)}
-                      className="p-1.5 rounded-lg bg-zinc-900 hover:bg-red-950/40 border border-zinc-800 text-zinc-400 hover:text-red-400 transition-colors"
+                      className="p-1.5 rounded-lg bg-white hover:bg-rose-50 border border-[#E2E8F0] text-[#64748B] hover:text-rose-600 transition-colors"
                       title="Delete Document"
                     >
                       <Trash2 size={13} />
@@ -769,9 +769,9 @@ export const AdminDocumentsPage: React.FC = () => {
         </div>
       ) : (
         /* TABLE VIEW */
-        <div className="rounded-2xl bg-zinc-950 border border-zinc-850 overflow-x-auto">
-          <table className="w-full text-left text-xs text-zinc-300">
-            <thead className="bg-zinc-900/60 border-b border-zinc-850 text-zinc-400 font-mono text-[11px] uppercase tracking-wider">
+        <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] overflow-x-auto">
+          <table className="w-full text-left text-xs text-[#334155]">
+            <thead className="bg-white border-b border-[#E2E8F0] text-[#64748B] font-mono text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4">Document</th>
                 <th className="py-3 px-4">Category</th>
@@ -789,27 +789,27 @@ export const AdminDocumentsPage: React.FC = () => {
                 const isPrivate = doc.visibility === 'private';
 
                 return (
-                  <tr key={doc.id} className="hover:bg-zinc-900/40 transition-colors">
+                  <tr key={doc.id} className="hover:bg-white transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="shrink-0">{renderFileIcon(doc.file_type)}</div>
                         <div className="min-w-0">
-                          <span className="font-semibold text-white block truncate max-w-xs">{doc.title}</span>
-                          <span className="text-[11px] text-zinc-400 truncate max-w-xs block">{doc.file_name}</span>
+                          <span className="font-semibold text-[#0F172A] block truncate max-w-xs">{doc.title}</span>
+                          <span className="text-[11px] text-[#64748B] truncate max-w-xs block">{doc.file_name}</span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-zinc-300 font-mono">{doc.category_name}</td>
-                    <td className="py-3 px-4 uppercase text-[11px] font-mono text-zinc-400">{doc.file_extension}</td>
+                    <td className="py-3 px-4 text-[#334155] font-mono">{doc.category_name}</td>
+                    <td className="py-3 px-4 uppercase text-[11px] font-mono text-[#64748B]">{doc.file_extension}</td>
                     <td className="py-3 px-4 font-mono">{formatFileSize(doc.file_size_bytes)}</td>
-                    <td className="py-3 px-4 capitalize text-emerald-400">{doc.related_section || '—'}</td>
+                    <td className="py-3 px-4 capitalize text-emerald-600">{doc.related_section || '—'}</td>
                     <td className="py-3 px-4">
                       <button
                         onClick={() => handleToggleVisibility(doc.id, doc.visibility)}
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border ${
                           isPrivate
-                            ? 'bg-purple-950/40 border-purple-500/30 text-purple-300'
-                            : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
+                            ? 'bg-violet-50 border-purple-500/30 text-violet-700'
+                            : 'bg-emerald-50 border-emerald-500/30 text-emerald-700'
                         }`}
                       >
                         {isPrivate ? <Lock size={10} /> : <Globe size={10} />}
@@ -820,8 +820,8 @@ export const AdminDocumentsPage: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
                           isPub
-                            ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
-                            : 'bg-amber-950/40 border-amber-500/30 text-amber-300'
+                            ? 'bg-emerald-50 border-emerald-500/30 text-emerald-700'
+                            : 'bg-amber-50 border-amber-500/30 text-amber-700'
                         }`}
                       >
                         {doc.status}
@@ -831,7 +831,7 @@ export const AdminDocumentsPage: React.FC = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setPreviewDoc(doc)}
-                          className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-400"
+                          className="p-1 rounded bg-white hover:bg-[#F1F5F9] text-[#334155] hover:text-emerald-600"
                           title="Preview"
                         >
                           <Eye size={13} />
@@ -841,21 +841,21 @@ export const AdminDocumentsPage: React.FC = () => {
                           download={doc.file_name}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-blue-400"
+                          className="p-1 rounded bg-white hover:bg-[#F1F5F9] text-[#334155] hover:text-blue-600"
                           title="Download"
                         >
                           <Download size={13} />
                         </a>
                         <button
                           onClick={() => openEditModal(doc)}
-                          className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white"
+                          className="p-1 rounded bg-white hover:bg-[#F1F5F9] text-[#334155] hover:text-[#0F172A]"
                           title="Edit"
                         >
                           <Edit2 size={13} />
                         </button>
                         <button
                           onClick={() => setDeleteConfirmationId(doc.id)}
-                          className="p-1 rounded bg-zinc-900 hover:bg-red-950/40 text-zinc-400 hover:text-red-400"
+                          className="p-1 rounded bg-white hover:bg-rose-50 text-[#64748B] hover:text-rose-600"
                           title="Delete"
                         >
                           <Trash2 size={13} />
@@ -872,25 +872,25 @@ export const AdminDocumentsPage: React.FC = () => {
 
       {/* CREATE & EDIT DRAWER MODAL */}
       {editingDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-zinc-950 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl my-8">
-            <div className="flex items-center justify-between pb-5 border-b border-zinc-850">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 sm:p-8 shadow-2xl my-8">
+            <div className="flex items-center justify-between pb-5 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                   <Files size={18} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-white">
+                  <h2 className="text-lg font-bold text-[#0F172A]">
                     {editingDoc.id ? 'Edit Document Details' : 'Upload & Register Document'}
                   </h2>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-[#64748B]">
                     Manage metadata, file uploads, portfolio section links, and publication visibility.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setEditingDoc(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-white transition-colors"
               >
                 <X size={18} />
               </button>
@@ -899,13 +899,13 @@ export const AdminDocumentsPage: React.FC = () => {
             <form onSubmit={handleSaveDoc} className="space-y-6 pt-6">
               {/* SECTION 1: Document Details */}
               <div className="space-y-4">
-                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400">
+                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-600">
                   1. Identification & Classification
                 </h4>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Document Title <span className="text-emerald-400">*</span>
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">
+                    Document Title <span className="text-emerald-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -913,17 +913,17 @@ export const AdminDocumentsPage: React.FC = () => {
                     value={editingDoc.title || ''}
                     onChange={(e) => setEditingDoc({ ...editingDoc, title: e.target.value })}
                     placeholder="e.g. B.Tech Semester Grade Sheet — First Year"
-                    className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Category</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Category</label>
                     <select
                       value={editingDoc.category_name || 'Academic Documents'}
                       onChange={(e) => setEditingDoc({ ...editingDoc, category_name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       {DOCUMENT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -934,13 +934,13 @@ export const AdminDocumentsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">
                       Related Portfolio Section
                     </label>
                     <select
                       value={editingDoc.related_section || ''}
                       onChange={(e) => setEditingDoc({ ...editingDoc, related_section: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       {PORTFOLIO_SECTIONS.map((sec) => (
                         <option key={sec.value} value={sec.value}>
@@ -952,19 +952,19 @@ export const AdminDocumentsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">Description</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">Description</label>
                   <textarea
                     rows={2}
                     value={editingDoc.description || ''}
                     onChange={(e) => setEditingDoc({ ...editingDoc, description: e.target.value })}
                     placeholder="Context, credentials verified, or document purpose..."
-                    className="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 {/* Tags */}
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">Tags</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">Tags</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -977,12 +977,12 @@ export const AdminDocumentsPage: React.FC = () => {
                         }
                       }}
                       placeholder="Add tag and press Enter (e.g. CGPA, Spec, VLITS)..."
-                      className="flex-1 px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                      className="flex-1 px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                     />
                     <button
                       type="button"
                       onClick={handleAddTag}
-                      className="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white transition-colors"
+                      className="px-3.5 py-2 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-xs font-medium text-white transition-colors"
                     >
                       Add
                     </button>
@@ -992,14 +992,14 @@ export const AdminDocumentsPage: React.FC = () => {
                       {editingDoc.tags.map((t) => (
                         <span
                           key={t}
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-500/30 text-emerald-700 text-xs"
                         >
                           <Tag size={10} />
                           <span>{t}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveTag(t)}
-                            className="hover:text-white ml-0.5"
+                            className="hover:text-[#0F172A] ml-0.5"
                           >
                             ×
                           </button>
@@ -1011,8 +1011,8 @@ export const AdminDocumentsPage: React.FC = () => {
               </div>
 
               {/* SECTION 2: Document File Upload */}
-              <div className="space-y-4 pt-4 border-t border-zinc-850">
-                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400">
+              <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
+                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-600">
                   2. Document File (Max 25MB • PDF, Images, DOCX, TXT)
                 </h4>
 
@@ -1026,39 +1026,39 @@ export const AdminDocumentsPage: React.FC = () => {
 
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="p-6 rounded-2xl border-2 border-dashed border-zinc-800 hover:border-emerald-500/50 bg-zinc-900/50 hover:bg-zinc-900/80 transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2"
+                  className="p-6 rounded-2xl border-2 border-dashed border-[#E2E8F0] hover:border-emerald-500/50 bg-white hover:bg-white transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2"
                 >
-                  <div className="w-12 h-12 rounded-full bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                     <Upload size={20} />
                   </div>
                   <div>
-                    <span className="text-sm font-semibold text-white">Click or drag file to upload</span>
-                    <span className="text-xs text-zinc-400 block mt-0.5">
+                    <span className="text-sm font-semibold text-[#0F172A]">Click or drag file to upload</span>
+                    <span className="text-xs text-[#64748B] block mt-0.5">
                       Accepts PDF, PNG, JPG, WebP, DOCX, and TXT files up to 25MB
                     </span>
                   </div>
                   {isUploading && (
                     <div className="w-full max-w-xs mt-2">
-                      <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                         <div
                           className="h-full bg-emerald-500 transition-all duration-300"
                           style={{ width: `${uploadProgress || 50}%` }}
                         />
                       </div>
-                      <span className="text-[11px] text-zinc-400 mt-1 block">Uploading & verifying file...</span>
+                      <span className="text-[11px] text-[#64748B] mt-1 block">Uploading & verifying file...</span>
                     </div>
                   )}
                 </div>
 
                 {editingDoc.file_url && (
-                  <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
+                  <div className="p-3.5 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       {renderFileIcon(editingDoc.file_type || 'pdf')}
                       <div>
-                        <span className="text-xs font-semibold text-white block">
+                        <span className="text-xs font-semibold text-[#0F172A] block">
                           {editingDoc.file_name || 'Selected Document'}
                         </span>
-                        <span className="text-[11px] text-zinc-400">
+                        <span className="text-[11px] text-[#64748B]">
                           {formatFileSize(editingDoc.file_size_bytes)} • {editingDoc.file_extension?.toUpperCase()}
                         </span>
                       </div>
@@ -1066,7 +1066,7 @@ export const AdminDocumentsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-xs text-emerald-400 hover:text-emerald-300 font-medium"
+                      className="text-xs text-emerald-600 hover:text-emerald-700 font-medium"
                     >
                       Replace File
                     </button>
@@ -1075,18 +1075,18 @@ export const AdminDocumentsPage: React.FC = () => {
               </div>
 
               {/* SECTION 3: Visibility & Publication */}
-              <div className="space-y-4 pt-4 border-t border-zinc-850">
-                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400">
+              <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
+                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-600">
                   3. Publication & Visibility
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Status</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Status</label>
                     <select
                       value={editingDoc.status || 'published'}
                       onChange={(e) => setEditingDoc({ ...editingDoc, status: e.target.value as any })}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       <option value="published">Published</option>
                       <option value="draft">Draft</option>
@@ -1095,11 +1095,11 @@ export const AdminDocumentsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Visibility</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Visibility</label>
                     <select
                       value={editingDoc.visibility || 'public'}
                       onChange={(e) => setEditingDoc({ ...editingDoc, visibility: e.target.value as any })}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       <option value="public">Public Access</option>
                       <option value="private">Private Internal</option>
@@ -1107,18 +1107,18 @@ export const AdminDocumentsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Display Order</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Display Order</label>
                     <input
                       type="number"
                       value={editingDoc.display_order ?? 1}
                       onChange={(e) => setEditingDoc({ ...editingDoc, display_order: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
 
                 <div className="pt-2">
-                  <label className="flex items-center gap-3 p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer">
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={editingDoc.is_featured || false}
@@ -1126,10 +1126,10 @@ export const AdminDocumentsPage: React.FC = () => {
                       className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 focus:ring-offset-zinc-950"
                     />
                     <div>
-                      <span className="text-xs font-semibold text-white block">
+                      <span className="text-xs font-semibold text-[#0F172A] block">
                         Feature this Document
                       </span>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-[11px] text-[#64748B]">
                         Highlight in related portfolio section documentation cards.
                       </span>
                     </div>
@@ -1137,23 +1137,23 @@ export const AdminDocumentsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">Internal Notes</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">Internal Notes</label>
                   <input
                     type="text"
                     value={editingDoc.notes || ''}
                     onChange={(e) => setEditingDoc({ ...editingDoc, notes: e.target.value })}
                     placeholder="e.g. Verified official college seal"
-                    className="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               {/* Form Footer */}
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-850">
+              <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setEditingDoc(null)}
-                  className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#334155] text-xs font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -1161,7 +1161,7 @@ export const AdminDocumentsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-xs transition-all shadow-lg glow-green disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-[#0F172A] font-semibold text-xs transition-all shadow-lg glow-green disabled:opacity-50"
                 >
                   <Save size={14} />
                   <span>{isSaving ? 'Saving...' : editingDoc.id ? 'Save Changes' : 'Save Document'}</span>
@@ -1174,19 +1174,19 @@ export const AdminDocumentsPage: React.FC = () => {
 
       {/* DOCUMENT PREVIEW MODAL */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="relative w-full max-w-4xl h-[90vh] bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md">
+          <div className="relative w-full max-w-4xl h-[90vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 shadow-2xl flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-850 shrink-0">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0] shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center">
                   {renderFileIcon(previewDoc.file_type)}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
                     {previewDoc.title}
                   </h3>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-[#64748B]">
                     {previewDoc.file_name} • {previewDoc.category_name} • {formatFileSize(previewDoc.file_size_bytes)}
                   </p>
                 </div>
@@ -1198,15 +1198,15 @@ export const AdminDocumentsPage: React.FC = () => {
                   <>
                     <button
                       onClick={() => setPreviewZoom((z) => Math.max(50, z - 15))}
-                      className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                      className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]"
                       title="Zoom Out"
                     >
                       <ZoomOut size={16} />
                     </button>
-                    <span className="text-xs font-mono text-zinc-400 w-12 text-center">{previewZoom}%</span>
+                    <span className="text-xs font-mono text-[#64748B] w-12 text-center">{previewZoom}%</span>
                     <button
                       onClick={() => setPreviewZoom((z) => Math.min(200, z + 15))}
-                      className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                      className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]"
                       title="Zoom In"
                     >
                       <ZoomIn size={16} />
@@ -1218,7 +1218,7 @@ export const AdminDocumentsPage: React.FC = () => {
                   href={previewDoc.file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] text-xs font-medium transition-colors"
                 >
                   <ExternalLink size={14} />
                   <span>Open Raw</span>
@@ -1235,7 +1235,7 @@ export const AdminDocumentsPage: React.FC = () => {
 
                 <button
                   onClick={() => setPreviewDoc(null)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors ml-2"
+                  className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-white transition-colors ml-2"
                 >
                   <X size={20} />
                 </button>
@@ -1243,7 +1243,7 @@ export const AdminDocumentsPage: React.FC = () => {
             </div>
 
             {/* Viewer Body */}
-            <div className="flex-1 mt-4 rounded-2xl bg-zinc-900 border border-zinc-850 overflow-hidden relative flex items-center justify-center">
+            <div className="flex-1 mt-4 rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden relative flex items-center justify-center">
               {previewDoc.file_type === 'image' ? (
                 <img
                   src={previewDoc.file_url}
@@ -1254,17 +1254,17 @@ export const AdminDocumentsPage: React.FC = () => {
                 <iframe
                   src={`${previewDoc.file_url}#zoom=${previewZoom}`}
                   title={previewDoc.title}
-                  className="w-full h-full border-0 bg-zinc-900"
+                  className="w-full h-full border-0 bg-white"
                 />
               ) : previewDoc.file_type === 'text' && previewDoc.file_url.startsWith('data:') ? (
-                <pre className="w-full h-full p-6 text-zinc-300 font-mono text-xs overflow-auto whitespace-pre-wrap">
+                <pre className="w-full h-full p-6 text-[#334155] font-mono text-xs overflow-auto whitespace-pre-wrap">
                   {atob(previewDoc.file_url.replace(/^data:[^;]+;base64,/, ''))}
                 </pre>
               ) : (
-                <div className="text-center p-8 text-zinc-400">
-                  <FileSpreadsheet size={40} className="mx-auto text-emerald-400 mb-3" />
-                  <p className="text-sm font-semibold text-white">{previewDoc.file_name}</p>
-                  <p className="text-xs text-zinc-400 mt-1 max-w-sm">
+                <div className="text-center p-8 text-[#64748B]">
+                  <FileSpreadsheet size={40} className="mx-auto text-emerald-600 mb-3" />
+                  <p className="text-sm font-semibold text-[#0F172A]">{previewDoc.file_name}</p>
+                  <p className="text-xs text-[#64748B] mt-1 max-w-sm">
                     In-browser preview is not directly supported for {previewDoc.file_extension.toUpperCase()} documents. You can download or open the file in an external application.
                   </p>
                   <a
@@ -1284,26 +1284,26 @@ export const AdminDocumentsPage: React.FC = () => {
 
       {/* DELETION CONFIRMATION DIALOG */}
       {deleteConfirmationId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-red-400 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-red-950/60 border border-red-500/30 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 shadow-2xl">
+            <div className="flex items-center gap-3 text-rose-600 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-red-500/30 flex items-center justify-center">
                 <Trash2 size={20} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Delete Document Record?</h3>
-                <p className="text-xs text-zinc-400">This action will remove the document metadata.</p>
+                <h3 className="text-base font-bold text-[#0F172A]">Delete Document Record?</h3>
+                <p className="text-xs text-[#64748B]">This action will remove the document metadata.</p>
               </div>
             </div>
 
-            <p className="text-xs text-zinc-400 leading-relaxed mb-6">
+            <p className="text-xs text-[#64748B] leading-relaxed mb-6">
               Are you sure you want to delete this document? Any portfolio section or project linking to this document will no longer show this attachment.
             </p>
 
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirmationId(null)}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#334155] text-xs font-medium transition-colors"
               >
                 Cancel
               </button>

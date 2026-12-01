@@ -193,6 +193,7 @@ export const documentsService = {
     mimeType: string;
     category?: string;
     section?: string;
+    skipRecordCreation?: boolean;
   }): Promise<{
     fileUrl: string;
     filePath?: string;
@@ -201,6 +202,7 @@ export const documentsService = {
     fileExtension: string;
     fileSizeBytes: number;
     mimeType: string;
+    documentId?: string;
   }> {
     const res = await fetch(`${API_BASE}/admin/documents/upload`, {
       method: 'POST',

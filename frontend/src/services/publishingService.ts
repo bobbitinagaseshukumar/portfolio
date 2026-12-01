@@ -84,7 +84,9 @@ export interface MaintenanceConfig {
   updated_at: string;
 }
 
-const API_BASE = '/api/v1';
+import { apiClient } from './apiClient';
+
+const getApiBase = () => `${apiClient.getBaseURL()}/v1`;
 
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
@@ -93,7 +95,7 @@ function getAuthHeader(): Record<string, string> {
 
 export const publishingService = {
   async getDashboardStatus(): Promise<PublishingDashboardOverview> {
-    const res = await fetch(`${API_BASE}/admin/publishing/status`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/status`, {
       headers: { ...getAuthHeader() },
     });
     const json = await res.json();
@@ -102,7 +104,7 @@ export const publishingService = {
   },
 
   async getAllDrafts(): Promise<DraftItem[]> {
-    const res = await fetch(`${API_BASE}/admin/publishing/drafts`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/drafts`, {
       headers: { ...getAuthHeader() },
     });
     const json = await res.json();
@@ -119,7 +121,7 @@ export const publishingService = {
     isAutosaved?: boolean;
     changeSummary?: string;
   }): Promise<DraftItem> {
-    const res = await fetch(`${API_BASE}/admin/publishing/drafts`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/drafts`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -133,7 +135,7 @@ export const publishingService = {
   },
 
   async getDraftByEntity(entityType: string, entityId: string): Promise<{ draft: DraftItem; diff: any }> {
-    const res = await fetch(`${API_BASE}/admin/publishing/drafts/${entityType}/${entityId}`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/drafts/${entityType}/${entityId}`, {
       headers: { ...getAuthHeader() },
     });
     const json = await res.json();
@@ -142,7 +144,7 @@ export const publishingService = {
   },
 
   async discardDraft(entityType: string, entityId: string): Promise<{ discarded: boolean }> {
-    const res = await fetch(`${API_BASE}/admin/publishing/drafts/${entityType}/${entityId}`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/drafts/${entityType}/${entityId}`, {
       method: 'DELETE',
       headers: { ...getAuthHeader() },
     });
@@ -157,7 +159,7 @@ export const publishingService = {
     warningCount: number;
     issues: ValidationIssue[];
   }> {
-    const res = await fetch(`${API_BASE}/admin/publishing/validate`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/validate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -177,7 +179,7 @@ export const publishingService = {
     hasChanges: boolean;
     summary: string;
   }> {
-    const res = await fetch(`${API_BASE}/admin/publishing/compare`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/compare`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -198,7 +200,7 @@ export const publishingService = {
     dataToPublish?: any;
     previousSnapshot?: any;
   }): Promise<{ publishedAt: string; revision: ContentRevision; publishingEvent: any }> {
-    const res = await fetch(`${API_BASE}/admin/publishing/publish`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/publish`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -223,7 +225,7 @@ export const publishingService = {
     payload: any;
     scheduledAt: string;
   }): Promise<ScheduledItem> {
-    const res = await fetch(`${API_BASE}/admin/publishing/schedule`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/schedule`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -237,7 +239,7 @@ export const publishingService = {
   },
 
   async getScheduledPublications(): Promise<ScheduledItem[]> {
-    const res = await fetch(`${API_BASE}/admin/publishing/schedules`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/schedules`, {
       headers: { ...getAuthHeader() },
     });
     const json = await res.json();
@@ -246,7 +248,7 @@ export const publishingService = {
   },
 
   async cancelScheduledPublication(id: string): Promise<ScheduledItem> {
-    const res = await fetch(`${API_BASE}/admin/publishing/schedules/${id}`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/schedules/${id}`, {
       method: 'DELETE',
       headers: { ...getAuthHeader() },
     });
@@ -256,7 +258,7 @@ export const publishingService = {
   },
 
   async publishScheduledNow(id: string): Promise<ScheduledItem> {
-    const res = await fetch(`${API_BASE}/admin/publishing/schedules/${id}/publish-now`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/schedules/${id}/publish-now`, {
       method: 'POST',
       headers: { ...getAuthHeader() },
     });
@@ -266,7 +268,7 @@ export const publishingService = {
   },
 
   async getPublishingHistory(): Promise<ContentRevision[]> {
-    const res = await fetch(`${API_BASE}/admin/publishing/history`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/history`, {
       headers: { ...getAuthHeader() },
     });
     const json = await res.json();
@@ -279,7 +281,7 @@ export const publishingService = {
     newRevision: ContentRevision;
     restoredData: any;
   }> {
-    const res = await fetch(`${API_BASE}/admin/publishing/rollback`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/rollback`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -293,7 +295,7 @@ export const publishingService = {
   },
 
   async getMaintenanceConfig(): Promise<MaintenanceConfig> {
-    const res = await fetch(`${API_BASE}/admin/publishing/maintenance`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/maintenance`, {
       headers: { ...getAuthHeader() },
     });
     const json = await res.json();
@@ -302,7 +304,7 @@ export const publishingService = {
   },
 
   async updateMaintenanceConfig(config: Partial<MaintenanceConfig>): Promise<MaintenanceConfig> {
-    const res = await fetch(`${API_BASE}/admin/publishing/maintenance`, {
+    const res = await fetch(`${getApiBase()}/admin/publishing/maintenance`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

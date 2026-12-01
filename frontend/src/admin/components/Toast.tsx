@@ -34,27 +34,28 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto p-3.5 rounded-xl border shadow-xl flex items-start gap-3 text-xs font-mono backdrop-blur-md animate-in slide-in-from-bottom-2 duration-200 ${
+            className={`pointer-events-auto p-3.5 rounded-2xl border shadow-xl flex items-start gap-3 text-xs font-medium backdrop-blur-md animate-in slide-in-from-bottom-2 duration-200 ${
               toast.type === 'success'
-                ? 'bg-zinc-900/95 border-emerald-500/40 text-emerald-300'
+                ? 'bg-white/95 border-emerald-200 text-emerald-900 shadow-emerald-950/5'
                 : toast.type === 'error'
-                ? 'bg-zinc-900/95 border-rose-500/40 text-rose-300'
-                : 'bg-zinc-900/95 border-zinc-700 text-zinc-200'
+                ? 'bg-white/95 border-rose-200 text-rose-900 shadow-rose-950/5'
+                : 'bg-white/95 border-indigo-200 text-[#0F172A] shadow-slate-950/5'
             }`}
           >
             <div className="mt-0.5 shrink-0">
-              {toast.type === 'success' && <CheckCircle2 size={16} className="text-emerald-400" />}
-              {toast.type === 'error' && <AlertCircle size={16} className="text-rose-400" />}
-              {toast.type === 'info' && <Info size={16} className="text-cyan-400" />}
+              {toast.type === 'success' && <CheckCircle2 size={16} className="text-emerald-600" />}
+              {toast.type === 'error' && <AlertCircle size={16} className="text-rose-600" />}
+              {toast.type === 'info' && <Info size={16} className="text-indigo-600" />}
             </div>
             <p className="flex-1 leading-snug">{toast.message}</p>
             <button
               onClick={() => removeToast(toast.id)}
-              className="text-zinc-500 hover:text-white transition-colors shrink-0"
+              aria-label="Dismiss notification"
+              className="text-[#94A3B8] hover:text-[#0F172A] transition-colors shrink-0 cursor-pointer"
             >
               <X size={14} />
             </button>

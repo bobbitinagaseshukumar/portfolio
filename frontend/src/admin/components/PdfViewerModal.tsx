@@ -78,44 +78,65 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
   };
 
   const handleDownload = () => {
+    if (
+      !documentId ||
+      documentId === fileUrl ||
+      documentId.startsWith('http://') ||
+      documentId.startsWith('https://') ||
+      documentId.startsWith('data:') ||
+      documentId.startsWith('/')
+    ) {
+      const targetUrl = resolvedUrl || fileUrl;
+      const a = document.createElement('a');
+      a.href = targetUrl;
+      a.download = `${title || 'document'}.pdf`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return;
+    }
     window.open(documentsService.getDownloadUrl(documentId), '_blank');
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
-        className={`flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
+        className={`flex flex-col bg-white border border-[#CBD5E1] rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
           isFullscreen ? 'w-full h-full rounded-none' : 'w-full max-w-5xl h-[88vh]'
         }`}
       >
-        {/* Top Header & Controls */}
-        <div className="flex items-center justify-between px-4 py-3 bg-zinc-900/90 border-b border-zinc-800 shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0">
           <div className="flex items-center gap-3 overflow-hidden mr-2">
-            <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
               <FileText size={18} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-zinc-100 truncate">{title}</h3>
+                <h3 className="text-sm font-bold text-[#0F172A] truncate">{title}</h3>
                 {isPrivate && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 shrink-0">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-semibold shrink-0">
                     Private (Authorized Preview)
                   </span>
                 )}
               </div>
-              <p className="text-xs text-zinc-400 truncate">Professional Document Inspector</p>
+              <p className="text-xs text-[#64748B] truncate">Document Inspector</p>
             </div>
           </div>
 
-          {/* Action Toolbar */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Zoom Controls */}
-            <div className="hidden sm:flex items-center bg-zinc-800/80 rounded-lg p-0.5 border border-zinc-700/50">
+            <div className="hidden sm:flex items-center bg-white rounded-xl p-0.5 border border-[#CBD5E1]">
               <button
                 type="button"
                 onClick={handleZoomOut}
                 disabled={zoom <= 50}
-                className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700/50 rounded transition disabled:opacity-40"
+                className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-lg transition disabled:opacity-40 cursor-pointer"
                 title="Zoom Out"
               >
                 <ZoomOut size={15} />
@@ -123,7 +144,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               <button
                 type="button"
                 onClick={handleResetZoom}
-                className="px-2 text-xs font-mono text-zinc-300 hover:text-white"
+                className="px-2 text-xs font-mono font-bold text-[#0F172A] cursor-pointer"
                 title="Reset Zoom"
               >
                 {zoom}%
@@ -132,73 +153,69 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
                 type="button"
                 onClick={handleZoomIn}
                 disabled={zoom >= 250}
-                className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700/50 rounded transition disabled:opacity-40"
+                className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-lg transition disabled:opacity-40 cursor-pointer"
                 title="Zoom In"
               >
                 <ZoomIn size={15} />
               </button>
             </div>
 
-            {/* Rotate */}
             <button
               type="button"
               onClick={handleRotate}
-              className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition"
+              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-xl transition cursor-pointer"
               title="Rotate 90°"
             >
               <RotateCw size={16} />
             </button>
 
-            {/* Fullscreen */}
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition"
+              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-xl transition cursor-pointer"
               title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
 
-            {/* Download */}
             <button
               type="button"
               onClick={handleDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium rounded-lg transition shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
               title="Download Document"
             >
               <Download size={14} />
               <span className="hidden md:inline">Download</span>
             </button>
 
-            {/* Close */}
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition ml-1"
+              aria-label="Close document preview"
+              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-xl transition ml-1 cursor-pointer"
             >
               <X size={18} />
             </button>
           </div>
         </div>
 
-        {/* Viewer Body Area */}
-        <div className="relative flex-1 bg-zinc-900/50 overflow-auto flex items-center justify-center p-4">
+        <div className="relative flex-1 bg-[#F1F5F9] overflow-auto flex items-center justify-center p-4">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center gap-3 text-zinc-400">
-              <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs">Loading document preview...</p>
+            <div className="flex flex-col items-center justify-center gap-3 text-[#64748B]">
+              <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs font-medium">Loading document preview...</p>
             </div>
           ) : authError ? (
-            <div className="flex flex-col items-center justify-center gap-2 p-6 text-center max-w-md">
-              <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+            <div className="flex flex-col items-center justify-center gap-2 p-6 text-center max-w-md bg-white rounded-2xl border border-rose-200 shadow-xs">
+              <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
                 <ShieldAlert size={24} />
               </div>
-              <p className="text-sm font-semibold text-zinc-200">Authorized Preview Access Failed</p>
-              <p className="text-xs text-zinc-400">{authError}</p>
+              <p className="text-sm font-bold text-[#0F172A]">Authorized Preview Access Failed</p>
+              <p className="text-xs text-[#475569]">{authError}</p>
             </div>
           ) : (
             <div
-              className="transition-transform duration-200 shadow-2xl rounded-lg overflow-hidden border border-zinc-800 bg-white"
+              className="transition-transform duration-200 shadow-xl rounded-xl overflow-hidden border border-[#CBD5E1] bg-white"
               style={{
                 transform: `scale(${zoom / 100}) rotate(${rotation}deg)`,
                 transformOrigin: 'center center',
@@ -216,12 +233,11 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
           )}
         </div>
 
-        {/* Bottom Pagination & Quick Links */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-950 border-t border-zinc-850 text-xs text-zinc-400 shrink-0">
+        <div className="flex items-center justify-between px-4 py-2.5 bg-[#F8FAFC] border-t border-[#E2E8F0] text-xs text-[#64748B] shrink-0">
           <div className="flex items-center gap-2">
-            <span>Page {currentPage} of {totalPages}</span>
-            <span className="text-zinc-600">|</span>
-            <span className="truncate max-w-[200px] sm:max-w-xs">{title}</span>
+            <span className="font-mono">Page {currentPage} of {totalPages}</span>
+            <span className="text-[#CBD5E1]">|</span>
+            <span className="truncate max-w-[200px] sm:max-w-xs font-medium text-[#0F172A]">{title}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -229,7 +245,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               href={resolvedUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 hover:text-emerald-400 transition"
+              className="flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-700 transition"
             >
               <span>Open in new tab</span>
               <ExternalLink size={12} />

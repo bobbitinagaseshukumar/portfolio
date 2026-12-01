@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { queryPg } from '../database/client';
+import { AppError, NotFoundError, ValidationError } from '../utils/errors';
 
 export interface FileVersionItem {
   version: number;
@@ -221,7 +222,7 @@ export const documentsService = {
         related_certification_id, tags, notes, uploaded_at, created_at, updated_at
       ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-        $13::public.visibility_type, $14::public.content_status, $15, $16, $17, $18,
+        $13::public.document_visibility, $14::public.content_status, $15, $16, $17, $18,
         $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32
       )
       RETURNING *;
@@ -273,7 +274,7 @@ export const documentsService = {
   async updateDocument(id: string, updates: Partial<DocumentRecord>): Promise<DocumentRecord> {
     const existing = await this.getDocumentById(id);
     if (!existing) {
-      throw new Error(`Document with ID "${id}" not found.`);
+      throw new NotFoundError(`Document with ID "${id}" not found.`);
     }
 
     const now = new Date().toISOString();
@@ -297,7 +298,7 @@ export const documentsService = {
         file_extension = $10,
         file_size_bytes = $11,
         mime_type = $12,
-        visibility = $13::public.visibility_type,
+        visibility = $13::public.document_visibility,
         status = $14::public.content_status,
         is_archived = $15,
         is_featured = $16,
@@ -363,14 +364,16 @@ export const documentsService = {
   async deleteDocument(id: string, force = false): Promise<void> {
     const existing = await this.getDocumentById(id);
     if (!existing) {
-      throw new Error(`Document with ID "${id}" not found.`);
+      throw new NotFoundError(`Document with ID "${id}" not found.`);
     }
 
     if (!force) {
       const deps = await this.checkDependencies(id, existing.file_url);
       if (deps.length > 0) {
-        throw new Error(
-          `Cannot delete document because it is currently referenced by ${deps.length} active website record(s).`
+        throw new AppError(
+          `Cannot delete document because it is currently referenced by ${deps.length} active website record(s).`,
+          409,
+          'DEPENDENCY_CONFLICT'
         );
       }
     }
@@ -385,6 +388,7 @@ export const documentsService = {
     mimeType: string;
     category?: string;
     section?: string;
+    skipRecordCreation?: boolean;
   }): Promise<{
     fileUrl: string;
     filePath?: string;
@@ -395,14 +399,18 @@ export const documentsService = {
     mimeType: string;
     documentId?: string;
   }> {
-    const { fileName, fileData, mimeType, category, section } = payload;
+    const { fileName, fileData, mimeType, category, section, skipRecordCreation } = payload;
     if (!fileData) {
-      throw new Error('No file payload provided for upload.');
+      throw new AppError('No file payload provided for upload.', 400, 'FILE_REQUIRED');
     }
 
     const lowerName = (fileName || '').toLowerCase();
     if (DANGEROUS_EXT_REGEX.test(lowerName)) {
-      throw new Error('Executable, binary, and script uploads are strictly prohibited for system security.');
+      throw new AppError(
+        'Executable, binary, and script uploads are strictly prohibited for system security.',
+        400,
+        'UNSAFE_FILE'
+      );
     }
 
     const cleanName = sanitizeFileName(fileName || 'file');
@@ -412,30 +420,36 @@ export const documentsService = {
 
     const safeMeta = SAFE_MIME_WHITELIST[effectiveMime];
     if (safeMeta && approxBytes > safeMeta.maxSize) {
-      throw new Error(
-        `File exceeds maximum permitted size of ${Math.round(safeMeta.maxSize / (1024 * 1024))}MB.`
+      throw new AppError(
+        `File exceeds maximum permitted size of ${Math.round(safeMeta.maxSize / (1024 * 1024))}MB.`,
+        400,
+        'FILE_TOO_LARGE'
       );
     }
 
     const docType = safeMeta?.type || (ext.match(/(png|jpg|jpeg|webp|gif|svg)/i) ? 'image' : ext === 'pdf' ? 'pdf' : 'document');
     const destinationPath = `uploads/${Date.now()}-${cleanName}`;
 
-    // Create document record in Neon PostgreSQL
-    const doc = await this.createDocument({
-      title: cleanName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
-      category_name: category || 'General Documents',
-      file_url: fileData,
-      original_file_url: fileData,
-      file_path: destinationPath,
-      file_name: cleanName,
-      file_type: docType,
-      file_extension: ext,
-      file_size_bytes: approxBytes,
-      mime_type: effectiveMime,
-      related_section: section || undefined,
-      visibility: 'public',
-      status: 'published',
-    });
+    let documentId: string | undefined;
+    if (!skipRecordCreation) {
+      // Create document record in Neon PostgreSQL
+      const doc = await this.createDocument({
+        title: cleanName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
+        category_name: category || 'General Documents',
+        file_url: fileData,
+        original_file_url: fileData,
+        file_path: destinationPath,
+        file_name: cleanName,
+        file_type: docType,
+        file_extension: ext,
+        file_size_bytes: approxBytes,
+        mime_type: effectiveMime,
+        related_section: section || undefined,
+        visibility: 'public',
+        status: 'published',
+      });
+      documentId = doc.id;
+    }
 
     return {
       fileUrl: fileData,
@@ -445,7 +459,7 @@ export const documentsService = {
       fileExtension: ext,
       fileSizeBytes: approxBytes,
       mimeType: effectiveMime,
-      documentId: doc.id,
+      documentId,
     };
   },
 
@@ -458,11 +472,11 @@ export const documentsService = {
   ): Promise<DocumentRecord> {
     const doc = await this.getDocumentById(id);
     if (!doc) {
-      throw new Error(`Document with ID "${id}" not found.`);
+      throw new NotFoundError(`Document with ID "${id}" not found.`);
     }
 
     if (doc.file_type !== 'image') {
-      throw new Error('Cropping is only supported for image assets.');
+      throw new ValidationError('Cropping is only supported for image assets.');
     }
 
     const now = new Date().toISOString();
@@ -497,11 +511,11 @@ export const documentsService = {
   async restoreOriginalImage(id: string): Promise<DocumentRecord> {
     const doc = await this.getDocumentById(id);
     if (!doc) {
-      throw new Error(`Document with ID "${id}" not found.`);
+      throw new NotFoundError(`Document with ID "${id}" not found.`);
     }
 
     if (!doc.original_file_url) {
-      throw new Error('No original asset version available for restoration.');
+      throw new ValidationError('No original asset version available for restoration.');
     }
 
     return await this.updateDocument(id, {

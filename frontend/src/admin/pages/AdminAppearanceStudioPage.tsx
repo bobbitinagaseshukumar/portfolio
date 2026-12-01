@@ -310,7 +310,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
             )}
             <span>{statusMessage.text}</span>
           </div>
-          <button onClick={() => setStatusMessage(null)} className="text-gray-400 hover:text-gray-600 text-xs">
+          <button onClick={() => setStatusMessage(null)} className="text-[#64748B] hover:text-gray-600 text-xs">
             Dismiss
           </button>
         </div>
@@ -448,7 +448,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     <div>
                       <div className="text-xs font-bold text-gray-900">{preset.name}</div>
                       <div className="text-[11px] text-gray-500 mt-0.5 leading-snug">{preset.description}</div>
-                      <div className="text-[10px] font-mono text-gray-400 mt-1">{preset.accent}</div>
+                      <div className="text-[10px] font-mono text-[#64748B] mt-1">{preset.accent}</div>
                     </div>
                   </button>
                 );
@@ -484,7 +484,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     className="flex-1 text-xs font-mono px-3 py-2 bg-white border border-gray-200 rounded-lg"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400">Buttons, highlights, badges, and active state indicators</p>
+                <p className="text-[11px] text-[#64748B]">Buttons, highlights, badges, and active state indicators</p>
               </div>
 
               {/* Accent Hover */}
@@ -504,7 +504,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     className="flex-1 text-xs font-mono px-3 py-2 bg-white border border-gray-200 rounded-lg"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400">Interactive button hover and click states</p>
+                <p className="text-[11px] text-[#64748B]">Interactive button hover and click states</p>
               </div>
 
               {/* Accent Light / Tint */}
@@ -524,7 +524,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     className="flex-1 text-xs font-mono px-3 py-2 bg-white border border-gray-200 rounded-lg"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400">Background of status badges, tags, and icon chips</p>
+                <p className="text-[11px] text-[#64748B]">Background of status badges, tags, and icon chips</p>
               </div>
 
               {/* Main Canvas Background */}
@@ -544,7 +544,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     className="flex-1 text-xs font-mono px-3 py-2 bg-white border border-gray-200 rounded-lg"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400">Pure white default canvas (#FFFFFF)</p>
+                <p className="text-[11px] text-[#64748B]">Pure white default canvas (#FFFFFF)</p>
               </div>
 
               {/* Card Surface */}
@@ -564,7 +564,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     className="flex-1 text-xs font-mono px-3 py-2 bg-white border border-gray-200 rounded-lg"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400">Background for project, skill, and credential cards</p>
+                <p className="text-[11px] text-[#64748B]">Background for project, skill, and credential cards</p>
               </div>
 
               {/* Subtle Border */}
@@ -584,7 +584,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                     className="flex-1 text-xs font-mono px-3 py-2 bg-white border border-gray-200 rounded-lg"
                   />
                 </div>
-                <p className="text-[11px] text-gray-400">Delicate border lines separating content blocks</p>
+                <p className="text-[11px] text-[#64748B]">Delicate border lines separating content blocks</p>
               </div>
             </div>
           </div>
@@ -622,7 +622,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                 onChange={(e) => handleLayoutChange('card_radius', `${e.target.value}px`)}
                 className="w-full accent-[#315EFB] cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-gray-400 font-mono">
+              <div className="flex justify-between text-[10px] text-[#64748B] font-mono">
                 <span>0px (Sharp)</span>
                 <span>16px (Smooth)</span>
                 <span>32px (Pill)</span>
@@ -646,7 +646,7 @@ export const AdminAppearanceStudioPage: React.FC = () => {
                 onChange={(e) => handleLayoutChange('button_radius', `${e.target.value}px`)}
                 className="w-full accent-[#315EFB] cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-gray-400 font-mono">
+              <div className="flex justify-between text-[10px] text-[#64748B] font-mono">
                 <span>0px (Square)</span>
                 <span>10px (Modern)</span>
                 <span>24px (Rounded)</span>

@@ -319,8 +319,8 @@ export const AdminEmailsPage: React.FC = () => {
     <div className="min-h-screen bg-[#F9FAFB] text-[#111827] pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#111827] text-white px-5 py-3 rounded-lg shadow-xl border border-gray-700 animate-slide-up">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#111827] text-[#0F172A] px-5 py-3 rounded-lg shadow-xl border border-[#CBD5E1] animate-slide-up">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
@@ -423,12 +423,12 @@ export const AdminEmailsPage: React.FC = () => {
                     : 'border-transparent text-[#6B7280] hover:text-[#111827] hover:border-gray-300'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-[#315EFB]' : 'text-gray-400'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'text-[#315EFB]' : 'text-[#64748B]'}`} />
                 {tab.label}
                 {tab.count !== undefined && (
                   <span
                     className={`ml-1 px-2 py-0.5 text-xs rounded-full font-medium ${
-                      isActive ? 'bg-[#111827] text-white' : 'bg-gray-100 text-gray-600'
+                      isActive ? 'bg-[#111827] text-[#0F172A]' : 'bg-gray-100 text-gray-600'
                     }`}
                   >
                     {tab.count}
@@ -455,7 +455,7 @@ export const AdminEmailsPage: React.FC = () => {
                     onClick={() => setSelectedCategory(c.id)}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap border ${
                       selectedCategory === c.id
-                        ? 'bg-[#111827] text-white border-[#111827]'
+                        ? 'bg-[#111827] text-[#0F172A] border-[#111827]'
                         : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-gray-50'
                     }`}
                   >
@@ -466,7 +466,7 @@ export const AdminEmailsPage: React.FC = () => {
 
               {/* Search box */}
               <div className="relative min-w-[260px]">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search template name, subject, key..."
@@ -485,7 +485,7 @@ export const AdminEmailsPage: React.FC = () => {
                   onClick={() => setSelectedCategory(c.id)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap border ${
                     selectedCategory === c.id
-                      ? 'bg-[#111827] text-white border-[#111827]'
+                      ? 'bg-[#111827] text-[#0F172A] border-[#111827]'
                       : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-gray-50'
                   }`}
                 >
@@ -512,7 +512,7 @@ export const AdminEmailsPage: React.FC = () => {
                   <tbody className="divide-y divide-[#E5E7EB]">
                     {filteredTemplates.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-12 text-center text-gray-400">
+                        <td colSpan={7} className="py-12 text-center text-[#64748B]">
                           No email templates found matching your criteria.
                         </td>
                       </tr>
@@ -521,7 +521,7 @@ export const AdminEmailsPage: React.FC = () => {
                         <tr key={t.templateId} className="hover:bg-gray-50/70 transition">
                           <td className="py-3.5 px-4">
                             <span className="font-semibold text-[#111827] block text-sm">{t.name}</span>
-                            <span className="text-[11px] font-mono text-gray-500 block">{t.templateId}</span>
+                            <span className="text-[11px] font-mono text-[#64748B] block">{t.templateId}</span>
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-gray-100 text-gray-700">
@@ -530,9 +530,9 @@ export const AdminEmailsPage: React.FC = () => {
                           </td>
                           <td className="py-3.5 px-4 max-w-xs">
                             <span className="text-[#374151] font-medium block truncate">{t.subject}</span>
-                            <span className="text-[11px] text-gray-400 block truncate">{t.previewText || 'Pure white layout'}</span>
+                            <span className="text-[11px] text-[#64748B] block truncate">{t.previewText || 'Pure white layout'}</span>
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono text-[11px] text-gray-500">
+                          <td className="py-3.5 px-4 text-center font-mono text-[11px] text-[#64748B]">
                             {t.triggerEvent}
                           </td>
                           <td className="py-3.5 px-4 text-center">
@@ -541,7 +541,7 @@ export const AdminEmailsPage: React.FC = () => {
                               className={`px-2.5 py-1 text-[11px] font-semibold rounded-full border transition ${
                                 t.isEnabled
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                  : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                                  : 'bg-gray-100 text-[#64748B] border-gray-200 hover:bg-gray-200'
                               }`}
                             >
                               {t.isEnabled ? 'Active' : 'Disabled'}
@@ -561,7 +561,7 @@ export const AdminEmailsPage: React.FC = () => {
                                   });
                                   setPreviewVars(vars);
                                 }}
-                                className="p-1.5 text-gray-500 hover:text-[#111827] hover:bg-gray-100 rounded transition"
+                                className="p-1.5 text-[#64748B] hover:text-[#111827] hover:bg-gray-100 rounded transition"
                                 title="Live Preview"
                               >
                                 <Eye className="w-4 h-4" />
@@ -575,14 +575,14 @@ export const AdminEmailsPage: React.FC = () => {
                                   });
                                   setPreviewVars(vars);
                                 }}
-                                className="p-1.5 text-gray-500 hover:text-[#315EFB] hover:bg-blue-50 rounded transition"
+                                className="p-1.5 text-[#64748B] hover:text-[#315EFB] hover:bg-blue-50 rounded transition"
                                 title="Send Test Email"
                               >
                                 <Send className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => setEditingTemplate({ ...t })}
-                                className="p-1.5 text-gray-500 hover:text-[#111827] hover:bg-gray-100 rounded transition"
+                                className="p-1.5 text-[#64748B] hover:text-[#111827] hover:bg-gray-100 rounded transition"
                                 title="Edit Template Content"
                               >
                                 <Edit3 className="w-4 h-4" />
@@ -605,7 +605,7 @@ export const AdminEmailsPage: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-base font-bold text-[#111827]">Incoming Inquiries Pipeline</h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#64748B]">
                   Client proposals, recruiters, collaborations, and contact messages submitted via public website.
                 </p>
               </div>
@@ -630,7 +630,7 @@ export const AdminEmailsPage: React.FC = () => {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {inquiries.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-gray-400">
+                      <td colSpan={7} className="py-12 text-center text-[#64748B]">
                         No inquiries received yet. Submit a test through the portfolio contact form.
                       </td>
                     </tr>
@@ -644,8 +644,8 @@ export const AdminEmailsPage: React.FC = () => {
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-semibold text-[#111827] block">{inq.name}</span>
-                          <span className="text-gray-500 block">{inq.email}</span>
-                          {inq.organization && <span className="text-gray-400 block text-[10px]">{inq.organization}</span>}
+                          <span className="text-[#64748B] block">{inq.email}</span>
+                          {inq.organization && <span className="text-[#64748B] block text-[10px]">{inq.organization}</span>}
                         </td>
                         <td className="py-3 px-4 font-medium text-[#111827]">
                           {inq.subject || 'Portfolio Inquiry'}
@@ -658,13 +658,13 @@ export const AdminEmailsPage: React.FC = () => {
                             {inq.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right text-gray-500 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right text-[#64748B] whitespace-nowrap">
                           {new Date(inq.createdAt).toLocaleDateString()}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <a
                             href={`mailto:${inq.email}?subject=Re: ${encodeURIComponent(inq.subject || 'Portfolio Inquiry')}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#111827] rounded hover:bg-gray-800 transition"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] bg-[#111827] rounded hover:bg-[#F1F5F9] transition"
                           >
                             <Mail className="w-3 h-3" /> Reply
                           </a>
@@ -684,7 +684,7 @@ export const AdminEmailsPage: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-base font-bold text-[#111827]">Newsletter Audience List</h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#64748B]">
                   Strictly double opt-in subscribers receiving technical updates and project announcements.
                 </p>
               </div>
@@ -707,7 +707,7 @@ export const AdminEmailsPage: React.FC = () => {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {subscribers.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-gray-400">
+                      <td colSpan={5} className="py-12 text-center text-[#64748B]">
                         No subscribers registered yet.
                       </td>
                     </tr>
@@ -723,14 +723,14 @@ export const AdminEmailsPage: React.FC = () => {
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : sub.status === 'pending'
                                 ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : 'bg-gray-100 text-gray-500'
+                                : 'bg-gray-100 text-[#64748B]'
                             }`}
                           >
                             {sub.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-center font-mono text-[10px] text-gray-500">{sub.source}</td>
-                        <td className="py-3 px-4 text-right text-gray-500">
+                        <td className="py-3 px-4 text-center font-mono text-[10px] text-[#64748B]">{sub.source}</td>
+                        <td className="py-3 px-4 text-right text-[#64748B]">
                           {new Date(sub.createdAt).toLocaleDateString()}
                         </td>
                       </tr>
@@ -748,7 +748,7 @@ export const AdminEmailsPage: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-base font-bold text-[#111827]">Outbound Email Audit Trail</h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#64748B]">
                   Every outbound email logged with recipient, delivery provider, and timestamp.
                 </p>
               </div>
@@ -772,7 +772,7 @@ export const AdminEmailsPage: React.FC = () => {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {logs.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-gray-400">
+                      <td colSpan={6} className="py-12 text-center text-[#64748B]">
                         No email activity logged yet.
                       </td>
                     </tr>
@@ -781,7 +781,7 @@ export const AdminEmailsPage: React.FC = () => {
                       <tr key={l.id} className="hover:bg-gray-50 transition">
                         <td className="py-3 px-4 font-semibold text-[#111827]">{l.recipient}</td>
                         <td className="py-3 px-4 text-gray-700 max-w-xs truncate">{l.subject}</td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-gray-500">{l.templateId || 'direct'}</td>
+                        <td className="py-3 px-4 font-mono text-[11px] text-[#64748B]">{l.templateId || 'direct'}</td>
                         <td className="py-3 px-4 text-center">
                           <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-gray-100 text-gray-700 uppercase">
                             {l.provider}
@@ -798,7 +798,7 @@ export const AdminEmailsPage: React.FC = () => {
                             {l.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right text-gray-500 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right text-[#64748B] whitespace-nowrap">
                           {new Date(l.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                         </td>
                       </tr>
@@ -814,7 +814,7 @@ export const AdminEmailsPage: React.FC = () => {
         {activeTab === 'settings' && (
           <div className="bg-white border border-[#E5E7EB] rounded-xl p-8 shadow-xs max-w-4xl">
             <h2 className="text-base font-bold text-[#111827] mb-1">Global Email Configuration</h2>
-            <p className="text-xs text-gray-500 mb-8">
+            <p className="text-xs text-[#64748B] mb-8">
               Configure sender identity, administrative notification destinations, and automated digest schedules.
             </p>
 
@@ -872,7 +872,7 @@ export const AdminEmailsPage: React.FC = () => {
 
               {/* Instant Notification Alerts Switches */}
               <div className="pt-4 border-t border-[#E5E7EB]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3">
                   Instant Admin Alert Triggers
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -903,14 +903,14 @@ export const AdminEmailsPage: React.FC = () => {
 
               {/* Automated Digests */}
               <div className="pt-4 border-t border-[#E5E7EB]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3">
                   Automated Digest Schedules
                 </h3>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-3.5 border border-[#E5E7EB] rounded-lg">
                     <div>
                       <span className="text-xs font-bold text-[#111827] block">Daily Visitor &amp; Activity Brief</span>
-                      <span className="text-[11px] text-gray-500 block">Dispatched every morning at 08:00 AM IST</span>
+                      <span className="text-[11px] text-[#64748B] block">Dispatched every morning at 08:00 AM IST</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <button
@@ -931,7 +931,7 @@ export const AdminEmailsPage: React.FC = () => {
                   <div className="flex items-center justify-between p-3.5 border border-[#E5E7EB] rounded-lg">
                     <div>
                       <span className="text-xs font-bold text-[#111827] block">Weekly Performance &amp; Insights Report</span>
-                      <span className="text-[11px] text-gray-500 block">Dispatched every Monday morning</span>
+                      <span className="text-[11px] text-[#64748B] block">Dispatched every Monday morning</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <button
@@ -956,7 +956,7 @@ export const AdminEmailsPage: React.FC = () => {
                 <button
                   onClick={handleSaveSettings}
                   disabled={savingSettings}
-                  className="px-6 py-2.5 text-xs font-semibold text-white bg-[#111827] rounded-lg hover:bg-gray-800 transition disabled:opacity-50"
+                  className="px-6 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#111827] rounded-lg hover:bg-[#F1F5F9] transition disabled:opacity-50"
                 >
                   {savingSettings ? 'Saving Settings...' : 'Save Email Preferences'}
                 </button>
@@ -987,7 +987,7 @@ export const AdminEmailsPage: React.FC = () => {
                   <button
                     onClick={() => setPreviewMode('desktop')}
                     className={`px-2.5 py-1 text-xs font-semibold rounded-md transition ${
-                      previewMode === 'desktop' ? 'bg-white shadow-xs text-[#111827]' : 'text-gray-500'
+                      previewMode === 'desktop' ? 'bg-white shadow-xs text-[#111827]' : 'text-[#64748B]'
                     }`}
                   >
                     <Monitor className="w-3.5 h-3.5 inline mr-1" /> Desktop
@@ -995,7 +995,7 @@ export const AdminEmailsPage: React.FC = () => {
                   <button
                     onClick={() => setPreviewMode('mobile')}
                     className={`px-2.5 py-1 text-xs font-semibold rounded-md transition ${
-                      previewMode === 'mobile' ? 'bg-white shadow-xs text-[#111827]' : 'text-gray-500'
+                      previewMode === 'mobile' ? 'bg-white shadow-xs text-[#111827]' : 'text-[#64748B]'
                     }`}
                   >
                     <Smartphone className="w-3.5 h-3.5 inline mr-1" /> Mobile (375px)
@@ -1004,7 +1004,7 @@ export const AdminEmailsPage: React.FC = () => {
 
                 <button
                   onClick={() => setPreviewTemplate(null)}
-                  className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+                  className="p-1.5 text-[#64748B] hover:text-gray-600 rounded-lg hover:bg-gray-100"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1048,12 +1048,12 @@ export const AdminEmailsPage: React.FC = () => {
 
             {/* Modal Footer */}
             <div className="px-6 py-3 border-t border-[#E5E7EB] bg-white flex justify-between items-center">
-              <span className="text-xs text-gray-500 font-mono">
+              <span className="text-xs text-[#64748B] font-mono">
                 Trigger: {previewTemplate.triggerEvent}
               </span>
               <button
                 onClick={() => setPreviewTemplate(null)}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#111827] rounded-lg hover:bg-gray-800"
+                className="px-4 py-2 text-xs font-semibold text-[#0F172A] bg-[#111827] rounded-lg hover:bg-[#F1F5F9]"
               >
                 Close Preview
               </button>
@@ -1075,10 +1075,10 @@ export const AdminEmailsPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#111827]">Send Real Test Email</h3>
-                  <span className="text-[11px] text-gray-500">{testModalTemplate.name}</span>
+                  <span className="text-[11px] text-[#64748B]">{testModalTemplate.name}</span>
                 </div>
               </div>
-              <button onClick={() => setTestModalTemplate(null)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setTestModalTemplate(null)} className="text-[#64748B] hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1108,7 +1108,7 @@ export const AdminEmailsPage: React.FC = () => {
                 <button
                   onClick={handleSendTest}
                   disabled={testSending || !testRecipient}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#111827] rounded-lg hover:bg-gray-800 disabled:opacity-50 inline-flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold text-[#0F172A] bg-[#111827] rounded-lg hover:bg-[#F1F5F9] disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
                   {testSending && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   {testSending ? 'Dispatching...' : 'Dispatch Test'}
@@ -1132,7 +1132,7 @@ export const AdminEmailsPage: React.FC = () => {
                 </span>
                 <h3 className="text-base font-bold text-[#111827]">{editingTemplate.name}</h3>
               </div>
-              <button onClick={() => setEditingTemplate(null)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setEditingTemplate(null)} className="text-[#64748B] hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1190,7 +1190,7 @@ export const AdminEmailsPage: React.FC = () => {
               </button>
               <button
                 onClick={handleSaveTemplate}
-                className="px-5 py-2 text-xs font-semibold text-white bg-[#111827] rounded-lg hover:bg-gray-800"
+                className="px-5 py-2 text-xs font-semibold text-[#0F172A] bg-[#111827] rounded-lg hover:bg-[#F1F5F9]"
               >
                 Save Changes
               </button>

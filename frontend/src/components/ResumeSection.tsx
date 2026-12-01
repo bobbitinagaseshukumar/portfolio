@@ -12,15 +12,30 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { useResumes } from '../hooks/useResumes';
-import { resumeService, type ResumeItem } from '../services/resumeService';
+import { type ResumeItem } from '../services/resumeService';
 import { analyticsTracker } from '../services/analyticsTracker';
 import { useAppearance } from '../context/AppearanceContext';
+import { triggerResumeDownload, resolveAssetUrl } from '../utils/resumeDownload';
 
 export const ResumeSection: React.FC = () => {
   const { resumes, defaultResume, loading } = useResumes(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewResume, setPreviewResume] = useState<ResumeItem | null>(null);
   const [previewZoom, setPreviewZoom] = useState<number>(100);
+  const [downloadMsg, setDownloadMsg] = useState<string | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownloadActive = async (target: ResumeItem) => {
+    if (isDownloading) return;
+    setIsDownloading(true);
+    setDownloadMsg(null);
+    analyticsTracker.trackDocumentDownload(target.id, target.title, 'resume');
+    const res = await triggerResumeDownload(target);
+    setIsDownloading(false);
+    if (!res.ok) {
+      setDownloadMsg(res.message);
+    }
+  };
   const { getSectionFont } = useAppearance();
   const resumeFont = getSectionFont('resume');
 
@@ -147,21 +162,15 @@ export const ResumeSection: React.FC = () => {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap sm:flex-nowrap gap-3 shrink-0 w-full sm:w-auto">
-                <a
-                  href={resumeService.getDownloadUrl(activeResume.id)}
-                  download={activeResume.file_name}
-                  onClick={() =>
-                    analyticsTracker.trackDocumentDownload(
-                      activeResume.id,
-                      activeResume.title,
-                      'resume'
-                    )
-                  }
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm transition-all shadow-md shadow-indigo-500/25 cursor-pointer flex-1 sm:flex-none hover:-translate-y-0.5"
+                <button
+                  type="button"
+                  onClick={() => handleDownloadActive(activeResume)}
+                  disabled={isDownloading}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm transition-all shadow-md shadow-indigo-500/25 cursor-pointer flex-1 sm:flex-none hover:-translate-y-0.5 disabled:opacity-60"
                 >
                   <Download size={16} />
-                  <span>Download Resume (PDF)</span>
-                </a>
+                  <span>{isDownloading ? 'Preparing PDF...' : 'Download Resume (PDF)'}</span>
+                </button>
 
                 <button
                   onClick={() => {
@@ -179,6 +188,12 @@ export const ResumeSection: React.FC = () => {
                   <span>Preview in Browser</span>
                 </button>
               </div>
+            </div>
+          )}
+
+          {downloadMsg && (
+            <div className="mt-4 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+              {downloadMsg}
             </div>
           )}
         </div>
@@ -226,9 +241,9 @@ export const ResumeSection: React.FC = () => {
             </div>
 
             <div className="flex-1 overflow-auto rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center p-4">
-              {previewResume.file_url ? (
+              {resolveAssetUrl(previewResume.file_url) ? (
                 <iframe
-                  src={previewResume.file_url}
+                  src={resolveAssetUrl(previewResume.file_url) || ''}
                   title={previewResume.title}
                   className="w-full h-full min-h-[500px] rounded-xl"
                   style={{ transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' }}
@@ -245,14 +260,14 @@ export const ResumeSection: React.FC = () => {
               <span className="text-xs font-mono text-[#94A3B8]">
                 {formatFileSize(previewResume.file_size_bytes)} · PDF Document
               </span>
-              <a
-                href={resumeService.getDownloadUrl(previewResume.id)}
-                download={previewResume.file_name}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-indigo-600 text-white text-xs font-bold transition-colors"
+              <button
+                type="button"
+                onClick={() => handleDownloadActive(previewResume)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-indigo-600 text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 <Download size={13} />
                 <span>Download PDF</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

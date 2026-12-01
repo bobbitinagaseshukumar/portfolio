@@ -72,6 +72,7 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
   // Active file details
   const [fileName, setFileName] = useState<string>('');
   const [fileSize, setFileSize] = useState<number>(0);
+  const [documentId, setDocumentId] = useState<string>('');
   const [dimensions, setDimensions] = useState<{ width?: number; height?: number }>({});
 
   // Modals state
@@ -102,9 +103,11 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
     }
   };
 
-  const isPdf = value.toLowerCase().endsWith('.pdf') || value.includes('application/pdf');
-  const isVideo = type === 'video' || value.match(/\.(mp4|webm|mov)$/i);
-  const isImage = (!isPdf && !isVideo) || type === 'image';
+  const lowerVal = value.toLowerCase();
+  const isPdf = type === 'resume' || lowerVal.endsWith('.pdf') || lowerVal.includes('application/pdf');
+  const isVideo = type === 'video' || Boolean(lowerVal.match(/\.(mp4|webm|mov)(\?|$)/i)) || lowerVal.startsWith('data:video/');
+  const isDocExtension = Boolean(lowerVal.match(/\.(doc|docx|xls|xlsx|ppt|pptx|txt|csv)(\?|$)/i));
+  const isImage = !isPdf && !isVideo && !isDocExtension && (type === 'image' || type === 'certificate' || lowerVal.startsWith('data:image/') || Boolean(lowerVal.match(/\.(png|jpg|jpeg|webp|gif|svg)(\?|$)/i)));
 
   // Process selected local file
   const handleFileProcess = async (file: File) => {
@@ -136,14 +139,28 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
           fileName: file.name,
           fileData,
           mimeType: file.type || 'application/octet-stream',
+          category: sectionContext || undefined,
+          section: sectionContext?.toLowerCase() || undefined,
         });
 
         setUploadProgress(100);
         setFileName(file.name);
         setFileSize(file.size);
+        if (res.documentId) {
+          setDocumentId(res.documentId);
+        }
+
+        const uploadedIsPdf =
+          res.fileType === 'pdf' ||
+          file.type === 'application/pdf' ||
+          file.name.toLowerCase().endsWith('.pdf');
+        const uploadedIsImage =
+          res.fileType === 'image' ||
+          file.type.startsWith('image/') ||
+          Boolean(file.name.match(/\.(png|jpg|jpeg|webp|gif)$/i));
 
         // If it's an image and crop is allowed, open crop modal immediately
-        if (isImage && allowCrop && !isPdf) {
+        if (uploadedIsImage && allowCrop && !uploadedIsPdf) {
           setCropSourceUrl(res.fileUrl);
           setCropModalOpen(true);
         } else {
@@ -153,7 +170,7 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
             fileName: file.name,
             fileSizeBytes: file.size,
             mimeType: file.type,
-            documentId: (res as any).documentId,
+            documentId: res.documentId,
           });
         }
       } catch (err: any) {
@@ -195,6 +212,16 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
   // Crop completion callback
   const handleCropComplete = (cropResult: CropResult) => {
     setDimensions({ width: cropResult.width, height: cropResult.height });
+    setFileSize(cropResult.sizeBytes);
+    if (documentId) {
+      documentsService
+        .cropImage(documentId, {
+          croppedDataUrl: cropResult.dataUrl,
+          dimensions: { width: cropResult.width, height: cropResult.height },
+          cropPreset: cropResult.aspectRatio,
+        })
+        .catch(() => {});
+    }
     onChange(cropResult.dataUrl, {
       fileUrl: cropResult.dataUrl,
       originalUrl: cropSourceUrl || value,
@@ -204,6 +231,7 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
       width: cropResult.width,
       height: cropResult.height,
       aspectRatio: cropResult.aspectRatio,
+      documentId: documentId || undefined,
     });
   };
 
@@ -211,6 +239,7 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
   const handleMediaSelect = (item: DocumentItem) => {
     setFileName(item.file_name);
     setFileSize(item.file_size_bytes);
+    setDocumentId(item.id);
     if (item.dimensions) {
       setDimensions(item.dimensions);
     }
@@ -232,6 +261,7 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
     onChange('', undefined);
     setFileName('');
     setFileSize(0);
+    setDocumentId('');
     setDimensions({});
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -340,7 +370,15 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
             {/* Asset Metadata */}
             <div className="min-w-0">
               <span className="block text-xs font-bold text-gray-900 truncate">
-                {fileName || value.split('/').pop()?.split('?')[0] || 'Active Asset'}
+                {fileName ||
+                  (value.startsWith('data:')
+                    ? isPdf
+                      ? 'Embedded PDF Document'
+                      : isVideo
+                      ? 'Embedded Video'
+                      : 'Embedded Image'
+                    : value.split('/').pop()?.split('?')[0]) ||
+                  'Active Asset'}
               </span>
               <div className="flex flex-wrap items-center gap-2 mt-1">
                 {fileSize > 0 && (
@@ -522,7 +560,7 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
         <PdfViewerModal
           isOpen={pdfViewerOpen}
           onClose={() => setPdfViewerOpen(false)}
-          documentId={value}
+          documentId={documentId || value}
           title={fileName || label || 'Document Viewer'}
           fileUrl={value}
         />

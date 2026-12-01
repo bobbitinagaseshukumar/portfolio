@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Smartphone,
   Tablet,
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 import { sectionsService, type SectionRecord } from '../../services/sectionsService';
 import { appearanceService } from '../../services/appearanceService';
+import { publishingService } from '../../services/publishingService';
 import { useAppearance } from '../../context/AppearanceContext';
 import { HeroSection } from '../../components/HeroSection';
 import { AboutSection } from '../../components/AboutSection';
@@ -69,11 +71,14 @@ export const VisualWebsiteEditorPage: React.FC = () => {
   const { typography, refreshAppearance } = useAppearance();
 
   const [device, setDevice] = useState<DeviceMode>('desktop');
+  const [mobilePane, setMobilePane] = useState<'tree' | 'preview' | 'inspector'>('preview');
+  const [dbSections, setDbSections] = useState<SectionRecord[]>([]);
   const [sections, setSections] = useState<SectionNode[]>(DEFAULT_TREE_SECTIONS);
   const [selectedSectionKey, setSelectedSectionKey] = useState<string>('hero');
   const [activeTab, setActiveTab] = useState<'content' | 'layout' | 'typography' | 'visibility'>('content');
   const [isSaving, setIsSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Section Config State for contextual inspector
   const [sectionConfigs, setSectionConfigs] = useState<Record<string, any>>({
@@ -158,12 +163,21 @@ export const VisualWebsiteEditorPage: React.FC = () => {
       .getAllSections()
       .then((items: SectionRecord[]) => {
         if (items && items.length > 0) {
-          // Merge with tree items
+          setDbSections(items);
           const merged = DEFAULT_TREE_SECTIONS.map((dt) => {
             const found = items.find((i: SectionRecord) => i.sectionKey === dt.key);
             return found ? { ...dt, isVisible: found.isEnabled } : dt;
           });
           setSections(merged.sort((a, b) => a.order - b.order));
+          setSectionConfigs((prev) => {
+            const next = { ...prev };
+            for (const item of items) {
+              if (item.settings && typeof item.settings === 'object') {
+                next[item.sectionKey] = { ...(next[item.sectionKey] || {}), ...item.settings };
+              }
+            }
+            return next;
+          });
         }
       })
       .catch(() => {});
@@ -182,10 +196,20 @@ export const VisualWebsiteEditorPage: React.FC = () => {
     }));
   };
 
-  const handleToggleSectionVisibility = (key: string) => {
+  const handleToggleSectionVisibility = async (key: string) => {
+    const targetNode = sections.find((s) => s.key === key);
+    const nextVisible = targetNode ? !targetNode.isVisible : true;
     setSections((prev) =>
-      prev.map((s) => (s.key === key ? { ...s, isVisible: !s.isVisible } : s))
+      prev.map((s) => (s.key === key ? { ...s, isVisible: nextVisible } : s))
     );
+    const dbMatch = dbSections.find((s) => s.sectionKey === key);
+    if (dbMatch) {
+      try {
+        await sectionsService.toggleEnabled(dbMatch.id, nextVisible);
+      } catch {
+        // Reverted only if user refreshes; feedback shown on explicit save/publish
+      }
+    }
   };
 
   const handleMoveSection = (key: string, direction: 'up' | 'down') => {
@@ -199,7 +223,6 @@ export const VisualWebsiteEditorPage: React.FC = () => {
     copy[idx] = copy[targetIdx];
     copy[targetIdx] = temp;
 
-    // renumber
     const updated = copy.map((s, i) => ({ ...s, order: i + 1 }));
     setSections(updated);
   };
@@ -207,13 +230,23 @@ export const VisualWebsiteEditorPage: React.FC = () => {
   const handleSaveDraft = async () => {
     setIsSaving(true);
     setSaveFeedback(null);
+    setSaveError(null);
     try {
-      // Sync section configurations to backend
-      await new Promise((r) => setTimeout(r, 600));
-      setSaveFeedback('Draft saved & synchronized to database.');
+      await publishingService.saveDraft({
+        entityType: 'section',
+        entityId: selectedSectionKey,
+        title: `${selectedNode.name} Draft Configuration`,
+        draftData: {
+          sectionKey: selectedSectionKey,
+          config: currentConfig,
+          sectionsOrder: sections.map((s) => ({ key: s.key, order: s.order, isVisible: s.isVisible })),
+        },
+        changeSummary: `Updated draft configuration for ${selectedNode.name}`,
+      });
+      setSaveFeedback(`Draft staged for ${selectedNode.name}.`);
       setTimeout(() => setSaveFeedback(null), 3500);
-    } catch {
-      setSaveFeedback('Error saving configuration.');
+    } catch (err: any) {
+      setSaveError(err?.message || 'Failed to save draft.');
     } finally {
       setIsSaving(false);
     }
@@ -222,12 +255,40 @@ export const VisualWebsiteEditorPage: React.FC = () => {
   const handlePublishLive = async () => {
     setIsSaving(true);
     setSaveFeedback(null);
+    setSaveError(null);
     try {
-      await new Promise((r) => setTimeout(r, 800));
-      setSaveFeedback('Published live! Changes are visible on the website with zero redeployment.');
+      const dbMatch = dbSections.find((s) => s.sectionKey === selectedSectionKey);
+      if (dbMatch) {
+        const updated = await sectionsService.updateSection(dbMatch.id, {
+          displayTitle: currentConfig.heading || dbMatch.displayTitle,
+          subtitle: currentConfig.subtitle || dbMatch.subtitle,
+          layoutVariant: currentConfig.layoutStyle || dbMatch.layoutVariant,
+          paddingY: currentConfig.paddingY || dbMatch.paddingY,
+          isEnabled: selectedNode.isVisible,
+          settings: {
+            ...(dbMatch.settings || {}),
+            ...currentConfig,
+          },
+        });
+        setDbSections((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      }
+
+      await publishingService.executePublish({
+        entityType: 'section',
+        entityId: selectedSectionKey,
+        changeSummary: `Published ${selectedNode.name} configuration live`,
+        dataToPublish: {
+          sectionKey: selectedSectionKey,
+          config: currentConfig,
+          sectionsOrder: sections.map((s) => ({ key: s.key, order: s.order, isVisible: s.isVisible })),
+        },
+      });
+
+      await refreshAppearance();
+      setSaveFeedback(`Published ${selectedNode.name} live to Neon DB.`);
       setTimeout(() => setSaveFeedback(null), 4000);
-    } catch {
-      setSaveFeedback('Error publishing changes.');
+    } catch (err: any) {
+      setSaveError(err?.message || 'Error publishing changes to server.');
     } finally {
       setIsSaving(false);
     }
@@ -326,7 +387,12 @@ export const VisualWebsiteEditorPage: React.FC = () => {
         </div>
 
         {/* Right: Save & Publish Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {saveError && (
+            <span className="text-xs font-mono font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-xl border border-rose-200">
+              {saveError}
+            </span>
+          )}
           {saveFeedback && (
             <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200 animate-in fade-in flex items-center gap-1.5">
               <CheckCircle2 size={13} />
@@ -354,11 +420,29 @@ export const VisualWebsiteEditorPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Mobile/Tablet Pane Switcher */}
+      <div className="lg:hidden px-4 py-2 bg-white border-b border-[#E2E8F0] grid grid-cols-3 gap-1.5 shrink-0">
+        {(['tree', 'preview', 'inspector'] as const).map((pane) => (
+          <button
+            key={pane}
+            type="button"
+            onClick={() => setMobilePane(pane)}
+            className={`py-1.5 rounded-xl text-xs font-bold capitalize border transition-colors cursor-pointer ${
+              mobilePane === pane
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
+            }`}
+          >
+            {pane === 'tree' ? 'Sections' : pane === 'preview' ? 'Live Canvas' : 'Inspector'}
+          </button>
+        ))}
+      </div>
+
       {/* 3-Pane Body: Left Tree, Center Canvas, Right Inspector */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         
         {/* LEFT PANE: Structure Tree (280px) */}
-        <div className="w-72 bg-white border-r border-[#E2E8F0] flex flex-col shrink-0 z-10">
+        <div className={`${mobilePane === 'tree' ? 'flex' : 'hidden'} lg:flex w-full lg:w-72 bg-white border-r border-[#E2E8F0] flex-col shrink-0 z-10`}>
           <div className="p-3 border-b border-[#F1F5F9] flex items-center justify-between">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#64748B] flex items-center gap-2">
               <Layers size={13} className="text-indigo-600" />
@@ -425,18 +509,18 @@ export const VisualWebsiteEditorPage: React.FC = () => {
           </div>
 
           <div className="p-3 border-t border-[#F1F5F9] bg-[#F8FAFC]">
-            <a
-              href="/admin/sections"
+            <Link
+              to="/admin/sections"
               className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center justify-between"
             >
               <span>Manage All Sections</span>
               <ChevronRight size={13} />
-            </a>
+            </Link>
           </div>
         </div>
 
         {/* CENTER PANE: Live Interactive Preview Canvas */}
-        <div className="flex-1 bg-[#F1F5F9] overflow-y-auto flex justify-center p-4 sm:p-6">
+        <div className={`${mobilePane === 'preview' ? 'flex' : 'hidden'} lg:flex flex-1 bg-[#F1F5F9] overflow-y-auto justify-center p-4 sm:p-6`}>
           <div
             className={`transition-all duration-300 bg-white rounded-3xl border border-[#CBD5E1] shadow-2xl overflow-hidden flex flex-col ${getDeviceWidth()}`}
           >
@@ -489,7 +573,7 @@ export const VisualWebsiteEditorPage: React.FC = () => {
         </div>
 
         {/* RIGHT PANE: Dynamic Contextual Inspector Panel (340px) */}
-        <div className="w-84 bg-white border-l border-[#E2E8F0] flex flex-col shrink-0 z-10">
+        <div className={`${mobilePane === 'inspector' ? 'flex' : 'hidden'} lg:flex w-full lg:w-84 bg-white border-l border-[#E2E8F0] flex-col shrink-0 z-10`}>
           
           {/* Inspector Header */}
           <div className="p-4 border-b border-[#F1F5F9] pb-3">
@@ -682,12 +766,12 @@ export const VisualWebsiteEditorPage: React.FC = () => {
                       <p className="text-[11px] text-[#64748B]">
                         Reads directly from your verified skills table in Neon DB.
                       </p>
-                      <a
-                        href="/admin/skills"
+                      <Link
+                        to="/admin/skills"
                         className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1"
                       >
                         <span>Open Skills Database →</span>
-                      </a>
+                      </Link>
                     </div>
                   </>
                 )}
@@ -710,12 +794,12 @@ export const VisualWebsiteEditorPage: React.FC = () => {
                       <p className="text-[11px] text-[#64748B]">
                         First featured project receives the large 2-column editorial showcase.
                       </p>
-                      <a
-                        href="/admin/projects"
+                      <Link
+                        to="/admin/projects"
                         className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1"
                       >
                         <span>Manage Projects Catalog →</span>
-                      </a>
+                      </Link>
                     </div>
                   </>
                 )}

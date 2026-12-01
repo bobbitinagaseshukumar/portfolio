@@ -92,6 +92,7 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
             fileName: file.name,
             fileData,
             mimeType: file.type || 'application/pdf',
+            skipRecordCreation: true,
           });
 
           // Create document record
@@ -140,47 +141,51 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-4xl h-[85vh] overflow-hidden shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-zinc-900 border-b border-zinc-800 shrink-0">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex flex-col bg-white border border-[#CBD5E1] rounded-2xl w-full max-w-4xl h-[85vh] overflow-hidden shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <FolderOpen size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-              <p className="text-xs text-zinc-400">
-                Context: <span className="text-emerald-400 font-medium">{contextSection || 'Universal Asset Selection'}</span>
+              <h3 className="text-sm font-bold text-[#0F172A]">{title}</h3>
+              <p className="text-xs text-[#64748B]">
+                Context: <span className="text-indigo-600 font-semibold">{contextSection || 'Universal Asset Selection'}</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition"
+            aria-label="Close file selector"
+            className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {uploadError && (
-          <div className="px-5 py-2 bg-red-500/10 border-b border-red-500/20 text-xs text-red-400 flex items-center gap-2">
+          <div className="px-5 py-2 bg-rose-50 border-b border-rose-200 text-xs text-rose-700 flex items-center gap-2">
             <AlertCircle size={14} />
             <span>{uploadError}</span>
           </div>
         )}
 
-        {/* Toolbar: Search, Category Filter & Upload Trigger */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 px-5 py-3 bg-zinc-900/40 border-b border-zinc-850 shrink-0">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 px-5 py-3 bg-[#F8FAFC]/60 border-b border-[#E2E8F0] shrink-0">
           <div className="relative flex-1 w-full sm:w-auto">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
             <input
               type="text"
               placeholder="Search files by title, file name, or tags..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-9 pr-3 py-2 bg-white border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -188,7 +193,7 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-zinc-300 px-3 py-1.5 focus:outline-none focus:border-emerald-500"
+              className="bg-white border border-[#CBD5E1] rounded-xl text-xs font-medium text-[#334155] px-3 py-2 focus:outline-none focus:border-indigo-500"
             >
               <option value="all">All Categories ({documents.length})</option>
               {categories.map((cat) => (
@@ -198,8 +203,8 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
               ))}
             </select>
 
-            <label className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium rounded-lg cursor-pointer transition border border-zinc-700 shrink-0">
-              <Upload size={13} className="text-emerald-400" />
+            <label className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl cursor-pointer transition border border-indigo-200 shrink-0">
+              <Upload size={13} className="text-indigo-600" />
               <span>{isUploading ? 'Uploading...' : 'Upload New'}</span>
               <input
                 type="file"
@@ -211,15 +216,14 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
           </div>
         </div>
 
-        {/* File Grid */}
-        <div className="flex-1 p-4 overflow-y-auto bg-zinc-950">
+        <div className="flex-1 p-4 overflow-y-auto bg-[#F8FAFC]">
           {isLoading ? (
-            <div className="flex items-center justify-center h-48 text-xs text-zinc-500">
+            <div className="flex items-center justify-center h-48 text-xs text-[#64748B]">
               Loading library files...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-48 text-zinc-500 text-center">
-              <FileText size={32} className="mb-2 text-zinc-600" />
+            <div className="flex flex-col items-center justify-center h-48 text-[#64748B] text-center">
+              <FileText size={32} className="mb-2 text-[#94A3B8]" />
               <p className="text-xs">No matching files found in this category</p>
             </div>
           ) : (
@@ -230,19 +234,19 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
                   <div
                     key={doc.id}
                     onClick={() => setSelectedDoc(doc)}
-                    className={`group relative p-3 rounded-xl border cursor-pointer transition-all ${
+                    className={`group relative p-3 rounded-xl border cursor-pointer transition-all bg-white ${
                       isSelected
-                        ? 'bg-emerald-500/10 border-emerald-500 shadow-md ring-1 ring-emerald-500/40'
-                        : 'bg-zinc-900/50 border-zinc-800/80 hover:bg-zinc-900 hover:border-zinc-700'
+                        ? 'border-indigo-500 shadow-md ring-2 ring-indigo-500/20'
+                        : 'border-[#E2E8F0] hover:border-indigo-300 hover:shadow-xs'
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-zinc-800/80 border border-zinc-700/50 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0 overflow-hidden">
                         {doc.file_type === 'image' ? (
                           <img
                             src={doc.file_url}
                             alt=""
-                            className="w-full h-full object-cover rounded-lg"
+                            className="w-full h-full object-cover"
                           />
                         ) : (
                           getIconForType(doc.file_type)
@@ -251,22 +255,22 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h4 className="text-xs font-semibold text-zinc-200 truncate group-hover:text-emerald-300">
+                          <h4 className="text-xs font-bold text-[#0F172A] truncate group-hover:text-indigo-700">
                             {doc.title}
                           </h4>
                           {doc.visibility === 'private' ? (
                             <span title="Private Document" className="shrink-0">
-                              <Lock size={11} className="text-amber-400" />
+                              <Lock size={11} className="text-amber-600" />
                             </span>
                           ) : (
                             <span title="Public Document" className="shrink-0">
-                              <Globe size={11} className="text-emerald-400" />
+                              <Globe size={11} className="text-emerald-600" />
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-zinc-400 truncate mt-0.5">{doc.file_name}</p>
-                        <div className="flex items-center gap-2 mt-1.5 text-[10px] text-zinc-500">
-                          <span className="uppercase font-mono">{doc.file_extension}</span>
+                        <p className="text-[11px] text-[#64748B] truncate mt-0.5">{doc.file_name}</p>
+                        <div className="flex items-center gap-2 mt-1.5 text-[10px] text-[#64748B]">
+                          <span className="uppercase font-mono font-semibold">{doc.file_extension}</span>
                           <span>•</span>
                           <span>{Math.round(doc.file_size_bytes / 1024)} KB</span>
                           <span>•</span>
@@ -275,7 +279,7 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
                       </div>
 
                       {isSelected && (
-                        <div className="w-5 h-5 rounded-full bg-emerald-500 text-black flex items-center justify-center shrink-0 shadow">
+                        <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow">
                           <Check size={12} strokeWidth={3} />
                         </div>
                       )}
@@ -287,13 +291,12 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between px-5 py-3 bg-zinc-900 border-t border-zinc-800 shrink-0">
-          <div className="text-xs text-zinc-400">
+        <div className="flex items-center justify-between px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
+          <div className="text-xs text-[#64748B]">
             {selectedDoc ? (
               <span>
-                Selected: <strong className="text-zinc-200">{selectedDoc.title}</strong>{' '}
-                <span className="text-zinc-500 font-mono">({selectedDoc.file_extension.toUpperCase()})</span>
+                Selected: <strong className="text-[#0F172A]">{selectedDoc.title}</strong>{' '}
+                <span className="text-[#64748B] font-mono">({selectedDoc.file_extension.toUpperCase()})</span>
               </span>
             ) : (
               <span>Click a file from the list or upload a new one</span>
@@ -304,7 +307,7 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition"
+              className="px-3.5 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-xl transition cursor-pointer"
             >
               Cancel
             </button>
@@ -317,7 +320,7 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
                   onClose();
                 }
               }}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition disabled:opacity-40 shadow-sm"
+              className="flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition disabled:opacity-40 shadow-xs cursor-pointer"
             >
               <Check size={14} />
               <span>Confirm Selection</span>

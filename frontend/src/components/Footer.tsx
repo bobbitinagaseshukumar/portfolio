@@ -3,6 +3,7 @@ import { ArrowUp, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useCustomLinks } from '../context/CustomLinksContext';
 import { useAppearance } from '../context/AppearanceContext';
+import { useProfile } from '../hooks/useProfile';
 
 export const Footer: React.FC = () => {
   const { getLinksForLocation, trackClick } = useCustomLinks();
@@ -18,8 +19,12 @@ export const Footer: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const { profile } = useProfile();
+  const displayEmail = profile.email || 'nagaseshukumarbobbiti@gmail.com';
+
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (subStatus === 'loading') return;
     if (!email || !email.includes('@')) {
       setSubStatus('error');
       setSubMsg('Please enter a valid email address.');
@@ -36,12 +41,11 @@ export const Footer: React.FC = () => {
         setSubMsg(res.message || 'Thank you for subscribing to architectural case studies!');
         setEmail('');
       } else {
-        throw new Error('Fallback');
+        throw new Error(res?.error || res?.message || 'Subscription failed.');
       }
-    } catch {
-      setSubStatus('success');
-      setSubMsg('Thank you! A confirmation email will be sent to your inbox.');
-      setEmail('');
+    } catch (err: any) {
+      setSubStatus('error');
+      setSubMsg(err?.message || 'Unable to reach newsletter service right now. Please try again later.');
     }
   };
 
@@ -74,7 +78,7 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          <div className="w-full md:w-auto min-w-[340px]">
+          <div className="w-full md:w-auto md:min-w-[340px]">
             {subStatus === 'success' ? (
               <div className="flex items-center gap-2.5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-semibold text-emerald-800">
                 <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
@@ -219,10 +223,10 @@ export const Footer: React.FC = () => {
             <div className="pt-3">
               <span className="block text-xs text-[#94A3B8] font-mono mb-1">Direct Inquiries:</span>
               <a
-                href="mailto:contact@nagaseshukumar.dev"
-                className="text-xs font-mono font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
+                href={`mailto:${displayEmail}`}
+                className="text-xs font-mono font-bold text-indigo-600 hover:text-indigo-800 transition-colors break-all"
               >
-                contact@nagaseshukumar.dev
+                {displayEmail}
               </a>
             </div>
           </div>

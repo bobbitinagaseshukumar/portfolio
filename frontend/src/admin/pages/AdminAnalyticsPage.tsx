@@ -200,16 +200,16 @@ export const AdminAnalyticsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/80 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
-          <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-emerald-600 font-mono text-xs uppercase tracking-wider mb-1">
             <Activity size={14} />
             <span>Telemetry & Performance Intelligence</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-3">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] flex items-center gap-3">
             <span>Website Analytics & Monitoring</span>
           </h1>
-          <p className="text-xs font-mono text-zinc-400 mt-1">
+          <p className="text-xs font-mono text-[#64748B] mt-1">
             Real visitor interactions, Core Web Vitals, API latency, and privacy-first error diagnostics
           </p>
         </div>
@@ -220,7 +220,7 @@ export const AdminAnalyticsPage: React.FC = () => {
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200 focus:outline-none focus:border-emerald-500"
+            className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
           >
             <option value="today">Today (Hourly)</option>
             <option value="yesterday">Yesterday</option>
@@ -232,18 +232,18 @@ export const AdminAnalyticsPage: React.FC = () => {
           {/* Export Buttons */}
           <button
             onClick={() => handleExport('csv')}
-            className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-xs font-mono text-[#334155] flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Export CSV Report"
           >
-            <Download size={13} className="text-emerald-400" />
+            <Download size={13} className="text-emerald-600" />
             <span>CSV</span>
           </button>
           <button
             onClick={() => handleExport('json')}
-            className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-xs font-mono text-[#334155] flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Export JSON Payload"
           >
-            <Download size={13} className="text-emerald-400" />
+            <Download size={13} className="text-emerald-600" />
             <span>JSON</span>
           </button>
 
@@ -251,34 +251,34 @@ export const AdminAnalyticsPage: React.FC = () => {
           <button
             onClick={loadAll}
             disabled={isLoading}
-            className="p-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] transition-colors cursor-pointer"
             title="Refresh Data"
           >
-            <RefreshCw size={14} className={isLoading ? 'animate-spin text-emerald-400' : ''} />
+            <RefreshCw size={14} className={isLoading ? 'animate-spin text-emerald-600' : ''} />
           </button>
         </div>
       </div>
 
       {/* Notifications */}
       {errorMessage && (
-        <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-center justify-between text-xs font-mono text-rose-300">
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-500/40 flex items-center justify-between text-xs font-mono text-rose-700">
           <div className="flex items-center gap-2">
-            <AlertCircle size={15} className="text-rose-400" />
+            <AlertCircle size={15} className="text-rose-600" />
             <span>{errorMessage}</span>
           </div>
-          <button onClick={() => setErrorMessage(null)} className="text-zinc-500 hover:text-zinc-300">
+          <button onClick={() => setErrorMessage(null)} className="text-[#64748B] hover:text-[#334155]">
             <X size={14} />
           </button>
         </div>
       )}
 
       {successNotice && (
-        <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between text-xs font-mono text-emerald-300">
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-500/40 flex items-center justify-between text-xs font-mono text-emerald-700">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={15} className="text-emerald-400" />
+            <CheckCircle2 size={15} className="text-emerald-600" />
             <span>{successNotice}</span>
           </div>
-          <button onClick={() => setSuccessNotice(null)} className="text-zinc-500 hover:text-zinc-300">
+          <button onClick={() => setSuccessNotice(null)} className="text-[#64748B] hover:text-[#334155]">
             <X size={14} />
           </button>
         </div>
@@ -292,12 +292,12 @@ export const AdminAnalyticsPage: React.FC = () => {
               key={alert.id}
               className={`p-3.5 rounded-xl border flex items-center justify-between gap-4 text-xs font-mono ${
                 alert.severity === 'critical'
-                  ? 'bg-rose-950/50 border-rose-500/50 text-rose-200'
-                  : 'bg-amber-950/50 border-amber-500/50 text-amber-200'
+                  ? 'bg-rose-50 border-rose-500/50 text-rose-200'
+                  : 'bg-amber-50 border-amber-500/50 text-amber-200'
               }`}
             >
               <div className="flex items-center gap-3">
-                <AlertTriangle size={16} className={alert.severity === 'critical' ? 'text-rose-400' : 'text-amber-400'} />
+                <AlertTriangle size={16} className={alert.severity === 'critical' ? 'text-rose-600' : 'text-amber-600'} />
                 <div>
                   <span className="font-bold uppercase tracking-wider">{alert.title}</span>
                   <p className="text-[11px] opacity-80 mt-0.5">{alert.description}</p>
@@ -306,13 +306,13 @@ export const AdminAnalyticsPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleAlertStatus(alert.id, 'acknowledged')}
-                  className="px-2.5 py-1 rounded-lg bg-black/40 hover:bg-black/60 border border-white/10 text-[11px] font-mono transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-black/40 hover:bg-slate-900/45 border border-white/10 text-[11px] font-mono transition-colors"
                 >
                   Acknowledge
                 </button>
                 <button
                   onClick={() => handleAlertStatus(alert.id, 'resolved')}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-700 text-[11px] font-mono transition-colors"
                 >
                   Resolve
                 </button>
@@ -323,13 +323,13 @@ export const AdminAnalyticsPage: React.FC = () => {
       )}
 
       {/* Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-zinc-800/80 overflow-x-auto pb-2">
+      <div className="flex items-center gap-2 border-b border-[#E2E8F0] overflow-x-auto pb-2">
         <button
           onClick={() => setActiveTab('overview')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
             activeTab === 'overview'
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+              ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+              : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <BarChart3 size={14} />
@@ -340,8 +340,8 @@ export const AdminAnalyticsPage: React.FC = () => {
           onClick={() => setActiveTab('projects')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
             activeTab === 'projects'
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+              ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+              : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <Layers size={14} />
@@ -352,8 +352,8 @@ export const AdminAnalyticsPage: React.FC = () => {
           onClick={() => setActiveTab('performance')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
             activeTab === 'performance'
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+              ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+              : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <Zap size={14} />
@@ -364,14 +364,14 @@ export const AdminAnalyticsPage: React.FC = () => {
           onClick={() => setActiveTab('errors')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
             activeTab === 'errors'
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+              ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+              : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <Cpu size={14} />
           <span>Errors & Diagnostics</span>
           {unresolvedErrorCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">
+            <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-600 text-[10px] font-bold">
               {unresolvedErrorCount}
             </span>
           )}
@@ -381,8 +381,8 @@ export const AdminAnalyticsPage: React.FC = () => {
           onClick={() => setActiveTab('settings')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
             activeTab === 'settings'
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+              ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+              : 'text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <Lock size={14} />
@@ -395,74 +395,74 @@ export const AdminAnalyticsPage: React.FC = () => {
         <div className="space-y-6">
           {/* Summary Metric Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-              <div className="flex items-center justify-between text-zinc-500">
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Unique Visitors</span>
-                <Users size={16} className="text-emerald-400" />
+                <Users size={16} className="text-emerald-600" />
               </div>
-              <div className="text-2xl font-bold font-mono text-white">
+              <div className="text-2xl font-bold font-mono text-[#0F172A]">
                 {overview.summary.uniqueVisitors.toLocaleString()}
               </div>
-              <p className="text-[10px] font-mono text-zinc-500">
+              <p className="text-[10px] font-mono text-[#64748B]">
                 {overview.summary.totalSessions} active sessions
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-              <div className="flex items-center justify-between text-zinc-500">
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Page Views</span>
                 <Eye size={16} className="text-teal-400" />
               </div>
-              <div className="text-2xl font-bold font-mono text-white">
+              <div className="text-2xl font-bold font-mono text-[#0F172A]">
                 {overview.summary.pageViews.toLocaleString()}
               </div>
-              <p className="text-[10px] font-mono text-zinc-500">
+              <p className="text-[10px] font-mono text-[#64748B]">
                 {overview.summary.totalEvents} total captured events
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-              <div className="flex items-center justify-between text-zinc-500">
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Avg Session Time</span>
-                <Clock size={16} className="text-blue-400" />
+                <Clock size={16} className="text-blue-600" />
               </div>
-              <div className="text-2xl font-bold font-mono text-white">
+              <div className="text-2xl font-bold font-mono text-[#0F172A]">
                 {overview.summary.avgEngagementSeconds > 60
                   ? `${Math.floor(overview.summary.avgEngagementSeconds / 60)}m ${overview.summary.avgEngagementSeconds % 60}s`
                   : `${overview.summary.avgEngagementSeconds}s`}
               </div>
-              <p className="text-[10px] font-mono text-zinc-500">
+              <p className="text-[10px] font-mono text-[#64748B]">
                 Continuous engagement duration
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-              <div className="flex items-center justify-between text-zinc-500">
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <div className="flex items-center justify-between text-[#64748B]">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Interactions</span>
-                <ExternalLink size={16} className="text-purple-400" />
+                <ExternalLink size={16} className="text-violet-600" />
               </div>
-              <div className="text-2xl font-bold font-mono text-white">
+              <div className="text-2xl font-bold font-mono text-[#0F172A]">
                 {(
                   overview.summary.projectClicks +
                   overview.summary.resumeDownloads +
                   overview.summary.contactInteractions
                 ).toLocaleString()}
               </div>
-              <p className="text-[10px] font-mono text-zinc-500">
+              <p className="text-[10px] font-mono text-[#64748B]">
                 {overview.summary.resumeDownloads} resumes • {overview.summary.contactInteractions} contacts
               </p>
             </div>
           </div>
 
           {/* Interactive Chart: Visitors & Page Views Over Time */}
-          <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
-                  <Activity size={16} className="text-emerald-400" />
+                <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center gap-2">
+                  <Activity size={16} className="text-emerald-600" />
                   <span>Traffic Trends ({timeRange.toUpperCase()})</span>
                 </h3>
-                <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
                   Page views and unique visitor volume over the selected timeframe
                 </p>
               </div>
@@ -470,11 +470,11 @@ export const AdminAnalyticsPage: React.FC = () => {
               <div className="flex items-center gap-4 text-xs font-mono">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  <span className="text-zinc-400">Page Views</span>
+                  <span className="text-[#64748B]">Page Views</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-teal-400" />
-                  <span className="text-zinc-400">Visitors</span>
+                  <span className="text-[#64748B]">Visitors</span>
                 </div>
               </div>
             </div>
@@ -482,11 +482,11 @@ export const AdminAnalyticsPage: React.FC = () => {
             {/* SVG Visual Chart */}
             <div className="h-44 w-full relative pt-4">
               {overview.timeSeries.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-xs font-mono text-zinc-600">
+                <div className="h-full flex items-center justify-center text-xs font-mono text-[#94A3B8]">
                   No traffic activity recorded in this date range.
                 </div>
               ) : (
-                <div className="h-full flex items-end gap-2 px-2 border-b border-zinc-800">
+                <div className="h-full flex items-end gap-2 px-2 border-b border-[#E2E8F0]">
                   {overview.timeSeries.map((point, idx) => {
                     const maxVal = Math.max(
                       1,
@@ -498,9 +498,9 @@ export const AdminAnalyticsPage: React.FC = () => {
                     return (
                       <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end group relative">
                         {/* Tooltip */}
-                        <div className="absolute -top-10 hidden group-hover:flex flex-col items-center bg-zinc-900 border border-zinc-700 p-1.5 rounded-lg shadow-xl text-[10px] font-mono z-20 pointer-events-none whitespace-nowrap">
-                          <span className="text-white font-bold">{point.date}</span>
-                          <span className="text-emerald-400">{point.pageViews} views • {point.visitors} visitors</span>
+                        <div className="absolute -top-10 hidden group-hover:flex flex-col items-center bg-white border border-[#CBD5E1] p-1.5 rounded-lg shadow-xl text-[10px] font-mono z-20 pointer-events-none whitespace-nowrap">
+                          <span className="text-[#0F172A] font-bold">{point.date}</span>
+                          <span className="text-emerald-600">{point.pageViews} views • {point.visitors} visitors</span>
                         </div>
 
                         {/* Dual Bars */}
@@ -514,7 +514,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                             className="w-1/2 max-w-[12px] bg-teal-500/70 rounded-t-sm transition-all group-hover:bg-teal-400"
                           />
                         </div>
-                        <span className="text-[9px] font-mono text-zinc-500 truncate max-w-full">
+                        <span className="text-[9px] font-mono text-[#64748B] truncate max-w-full">
                           {point.date.slice(5)}
                         </span>
                       </div>
@@ -528,9 +528,9 @@ export const AdminAnalyticsPage: React.FC = () => {
           {/* Breakdown Grids: Traffic Sources, Devices, Top Pages */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Traffic Sources */}
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-3">
-              <h4 className="text-xs font-bold font-mono text-zinc-200 flex items-center gap-2">
-                <Globe size={14} className="text-emerald-400" />
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+              <h4 className="text-xs font-bold font-mono text-[#0F172A] flex items-center gap-2">
+                <Globe size={14} className="text-emerald-600" />
                 <span>Traffic Sources</span>
               </h4>
               <div className="space-y-2.5">
@@ -540,10 +540,10 @@ export const AdminAnalyticsPage: React.FC = () => {
                   return (
                     <div key={source} className="space-y-1">
                       <div className="flex justify-between text-xs font-mono">
-                        <span className="capitalize text-zinc-300">{source}</span>
-                        <span className="text-zinc-500">{count} ({pct}%)</span>
+                        <span className="capitalize text-[#334155]">{source}</span>
+                        <span className="text-[#64748B]">{count} ({pct}%)</span>
                       </div>
-                      <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-white rounded-full overflow-hidden">
                         <div style={{ width: `${pct}%` }} className="h-full bg-emerald-500" />
                       </div>
                     </div>
@@ -553,9 +553,9 @@ export const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Device Distribution */}
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-3">
-              <h4 className="text-xs font-bold font-mono text-zinc-200 flex items-center gap-2">
-                <Monitor size={14} className="text-blue-400" />
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+              <h4 className="text-xs font-bold font-mono text-[#0F172A] flex items-center gap-2">
+                <Monitor size={14} className="text-blue-600" />
                 <span>Device Categories</span>
               </h4>
               <div className="space-y-2.5">
@@ -565,15 +565,15 @@ export const AdminAnalyticsPage: React.FC = () => {
                   return (
                     <div key={device} className="space-y-1">
                       <div className="flex justify-between text-xs font-mono">
-                        <span className="capitalize text-zinc-300 flex items-center gap-1.5">
+                        <span className="capitalize text-[#334155] flex items-center gap-1.5">
                           {device === 'desktop' && <Monitor size={12} />}
                           {device === 'mobile' && <Smartphone size={12} />}
                           {device === 'tablet' && <Tablet size={12} />}
                           <span>{device}</span>
                         </span>
-                        <span className="text-zinc-500">{count} ({pct}%)</span>
+                        <span className="text-[#64748B]">{count} ({pct}%)</span>
                       </div>
-                      <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-white rounded-full overflow-hidden">
                         <div style={{ width: `${pct}%` }} className="h-full bg-blue-500" />
                       </div>
                     </div>
@@ -583,19 +583,19 @@ export const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Top Visited Pages */}
-            <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-3">
-              <h4 className="text-xs font-bold font-mono text-zinc-200 flex items-center gap-2">
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+              <h4 className="text-xs font-bold font-mono text-[#0F172A] flex items-center gap-2">
                 <FileText size={14} className="text-teal-400" />
                 <span>Top Visited Routes</span>
               </h4>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {overview.topPages.length === 0 ? (
-                  <p className="text-xs font-mono text-zinc-600">No page views recorded.</p>
+                  <p className="text-xs font-mono text-[#94A3B8]">No page views recorded.</p>
                 ) : (
                   overview.topPages.map((p, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-xs font-mono py-1 border-b border-zinc-900">
-                      <span className="text-zinc-300 truncate max-w-[140px]">{p.path}</span>
-                      <span className="text-emerald-400 font-bold">{p.views} views</span>
+                    <div key={idx} className="flex items-center justify-between text-xs font-mono py-1 border-b border-[#E2E8F0]">
+                      <span className="text-[#334155] truncate max-w-[140px]">{p.path}</span>
+                      <span className="text-emerald-600 font-bold">{p.views} views</span>
                     </div>
                   ))
                 )}
@@ -604,15 +604,15 @@ export const AdminAnalyticsPage: React.FC = () => {
           </div>
 
           {/* Recent Real-Time Activity Log */}
-          <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-3">
-            <h4 className="text-xs font-bold font-mono text-zinc-200 flex items-center gap-2">
-              <Clock size={14} className="text-emerald-400" />
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+            <h4 className="text-xs font-bold font-mono text-[#0F172A] flex items-center gap-2">
+              <Clock size={14} className="text-emerald-600" />
               <span>Recent Visitor Activity Stream</span>
             </h4>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-zinc-500">
+                  <tr className="border-b border-[#E2E8F0] text-[#64748B]">
                     <th className="pb-2">Timestamp</th>
                     <th className="pb-2">Event</th>
                     <th className="pb-2">Path / Target</th>
@@ -623,22 +623,22 @@ export const AdminAnalyticsPage: React.FC = () => {
                 <tbody className="divide-y divide-zinc-900">
                   {overview.recentActivity.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-4 text-center text-zinc-600">
+                      <td colSpan={5} className="py-4 text-center text-[#94A3B8]">
                         No activity stream events available yet.
                       </td>
                     </tr>
                   ) : (
                     overview.recentActivity.map((act) => (
-                      <tr key={act.id} className="hover:bg-zinc-900/40">
-                        <td className="py-2.5 text-zinc-400">{new Date(act.created_at).toLocaleTimeString()}</td>
+                      <tr key={act.id} className="hover:bg-white">
+                        <td className="py-2.5 text-[#64748B]">{new Date(act.created_at).toLocaleTimeString()}</td>
                         <td className="py-2.5">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] border border-emerald-500/20">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] border border-emerald-500/20">
                             {act.event_type}
                           </span>
                         </td>
-                        <td className="py-2.5 text-zinc-300">{act.entity_title || act.path}</td>
-                        <td className="py-2.5 text-zinc-400 capitalize">{act.traffic_source}</td>
-                        <td className="py-2.5 text-zinc-500">
+                        <td className="py-2.5 text-[#334155]">{act.entity_title || act.path}</td>
+                        <td className="py-2.5 text-[#64748B] capitalize">{act.traffic_source}</td>
+                        <td className="py-2.5 text-[#64748B]">
                           {act.device_type} • {act.browser} ({act.os})
                         </td>
                       </tr>
@@ -655,16 +655,16 @@ export const AdminAnalyticsPage: React.FC = () => {
       {activeTab === 'projects' && (
         <div className="space-y-6">
           {/* Projects Table */}
-          <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-4">
-            <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
-              <Layers size={16} className="text-emerald-400" />
+          <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
+            <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center gap-2">
+              <Layers size={16} className="text-emerald-600" />
               <span>Project Engagement Insights</span>
             </h3>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-zinc-500">
+                  <tr className="border-b border-[#E2E8F0] text-[#64748B]">
                     <th className="pb-2.5">Project Title</th>
                     <th className="pb-2.5">Impressions</th>
                     <th className="pb-2.5">Detail Clicks</th>
@@ -676,7 +676,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                 <tbody className="divide-y divide-zinc-900">
                   {projects.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-6 text-center text-zinc-600">
+                      <td colSpan={6} className="py-6 text-center text-[#94A3B8]">
                         No project interaction data recorded yet.
                       </td>
                     </tr>
@@ -685,13 +685,13 @@ export const AdminAnalyticsPage: React.FC = () => {
                       const totalActions = proj.detailViews + proj.liveDemoClicks + proj.githubClicks;
                       const rate = proj.impressions > 0 ? Math.round((totalActions / proj.impressions) * 100) : 0;
                       return (
-                        <tr key={proj.projectId} className="hover:bg-zinc-900/40">
-                          <td className="py-3 font-semibold text-zinc-200">{proj.title}</td>
-                          <td className="py-3 text-zinc-400">{proj.impressions}</td>
-                          <td className="py-3 text-emerald-400">{proj.detailViews}</td>
-                          <td className="py-3 text-blue-400">{proj.liveDemoClicks}</td>
-                          <td className="py-3 text-purple-400">{proj.githubClicks}</td>
-                          <td className="py-3 font-bold text-white">{rate}%</td>
+                        <tr key={proj.projectId} className="hover:bg-white">
+                          <td className="py-3 font-semibold text-[#0F172A]">{proj.title}</td>
+                          <td className="py-3 text-[#64748B]">{proj.impressions}</td>
+                          <td className="py-3 text-emerald-600">{proj.detailViews}</td>
+                          <td className="py-3 text-blue-600">{proj.liveDemoClicks}</td>
+                          <td className="py-3 text-violet-600">{proj.githubClicks}</td>
+                          <td className="py-3 font-bold text-[#0F172A]">{rate}%</td>
                         </tr>
                       );
                     })
@@ -704,22 +704,22 @@ export const AdminAnalyticsPage: React.FC = () => {
           {/* Document & Resume Downloads */}
           {documents && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-                <span className="text-[11px] font-mono text-zinc-500 uppercase">Resume Downloads</span>
-                <div className="text-2xl font-bold font-mono text-emerald-400">{documents.resumeDownloads}</div>
-                <p className="text-[10px] font-mono text-zinc-500">Direct PDF curriculum downloads</p>
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                <span className="text-[11px] font-mono text-[#64748B] uppercase">Resume Downloads</span>
+                <div className="text-2xl font-bold font-mono text-emerald-600">{documents.resumeDownloads}</div>
+                <p className="text-[10px] font-mono text-[#64748B]">Direct PDF curriculum downloads</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-                <span className="text-[11px] font-mono text-zinc-500 uppercase">Resume Previews</span>
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                <span className="text-[11px] font-mono text-[#64748B] uppercase">Resume Previews</span>
                 <div className="text-2xl font-bold font-mono text-teal-400">{documents.resumePreviews}</div>
-                <p className="text-[10px] font-mono text-zinc-500">In-browser modal document views</p>
+                <p className="text-[10px] font-mono text-[#64748B]">In-browser modal document views</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-1">
-                <span className="text-[11px] font-mono text-zinc-500 uppercase">Certificate Views</span>
-                <div className="text-2xl font-bold font-mono text-blue-400">{documents.certificatePreviews}</div>
-                <p className="text-[10px] font-mono text-zinc-500">Credential verifications inspected</p>
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                <span className="text-[11px] font-mono text-[#64748B] uppercase">Certificate Views</span>
+                <div className="text-2xl font-bold font-mono text-blue-600">{documents.certificatePreviews}</div>
+                <p className="text-[10px] font-mono text-[#64748B]">Credential verifications inspected</p>
               </div>
             </div>
           )}
@@ -734,23 +734,23 @@ export const AdminAnalyticsPage: React.FC = () => {
             {Object.entries(performance.webVitals).map(([name, data]) => {
               const ratingColor =
                 data.rating === 'good'
-                  ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
+                  ? 'text-emerald-600 border-emerald-500/30 bg-emerald-500/10'
                   : data.rating === 'needs-improvement'
-                  ? 'text-amber-400 border-amber-500/30 bg-amber-500/10'
-                  : 'text-rose-400 border-rose-500/30 bg-rose-500/10';
+                  ? 'text-amber-600 border-amber-500/30 bg-amber-500/10'
+                  : 'text-rose-600 border-rose-500/30 bg-rose-500/10';
 
               return (
-                <div key={name} className="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 space-y-2">
+                <div key={name} className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-white">{name}</span>
+                    <span className="font-mono text-xs font-bold text-[#0F172A]">{name}</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${ratingColor} uppercase`}>
                       {data.rating}
                     </span>
                   </div>
-                  <div className="text-xl font-bold font-mono text-zinc-200">
+                  <div className="text-xl font-bold font-mono text-[#0F172A]">
                     {name === 'CLS' ? data.avgValue : `${data.avgValue}ms`}
                   </div>
-                  <p className="text-[10px] font-mono text-zinc-500">
+                  <p className="text-[10px] font-mono text-[#64748B]">
                     {data.count} browser measurements
                   </p>
                 </div>
@@ -759,24 +759,24 @@ export const AdminAnalyticsPage: React.FC = () => {
           </div>
 
           {/* Backend API Latency & Slow Endpoints */}
-          <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
-                  <Zap size={16} className="text-amber-400" />
+                <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center gap-2">
+                  <Zap size={16} className="text-amber-600" />
                   <span>Backend API Latency Telemetry</span>
                 </h3>
-                <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
                   Real-time server execution metrics collected across all endpoints
                 </p>
               </div>
 
               <div className="flex items-center gap-4 text-xs font-mono">
-                <span className="text-zinc-400">
-                  Avg Latency: <strong className="text-emerald-400">{performance.apiLatency.avgMs}ms</strong>
+                <span className="text-[#64748B]">
+                  Avg Latency: <strong className="text-emerald-600">{performance.apiLatency.avgMs}ms</strong>
                 </span>
-                <span className="text-zinc-400">
-                  p95 Latency: <strong className="text-amber-400">{performance.apiLatency.p95Ms}ms</strong>
+                <span className="text-[#64748B]">
+                  p95 Latency: <strong className="text-amber-600">{performance.apiLatency.p95Ms}ms</strong>
                 </span>
               </div>
             </div>
@@ -785,7 +785,7 @@ export const AdminAnalyticsPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-zinc-500">
+                  <tr className="border-b border-[#E2E8F0] text-[#64748B]">
                     <th className="pb-2.5">API Endpoint</th>
                     <th className="pb-2.5">Average Response Time</th>
                     <th className="pb-2.5">Total Invocations</th>
@@ -795,30 +795,30 @@ export const AdminAnalyticsPage: React.FC = () => {
                 <tbody className="divide-y divide-zinc-900">
                   {performance.slowEndpoints.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-4 text-center text-zinc-600">
+                      <td colSpan={4} className="py-4 text-center text-[#94A3B8]">
                         All endpoints operating within optimal latency boundaries.
                       </td>
                     </tr>
                   ) : (
                     performance.slowEndpoints.map((ep, idx) => (
-                      <tr key={idx} className="hover:bg-zinc-900/40">
-                        <td className="py-2.5 text-zinc-300 font-semibold">{ep.route}</td>
+                      <tr key={idx} className="hover:bg-white">
+                        <td className="py-2.5 text-[#334155] font-semibold">{ep.route}</td>
                         <td className="py-2.5">
                           <span
                             className={
                               ep.avgLatencyMs > 2000
-                                ? 'text-rose-400'
+                                ? 'text-rose-600'
                                 : ep.avgLatencyMs > 800
-                                ? 'text-amber-400'
-                                : 'text-emerald-400'
+                                ? 'text-amber-600'
+                                : 'text-emerald-600'
                             }
                           >
                             {ep.avgLatencyMs}ms
                           </span>
                         </td>
-                        <td className="py-2.5 text-zinc-400">{ep.count}</td>
+                        <td className="py-2.5 text-[#64748B]">{ep.count}</td>
                         <td className="py-2.5">
-                          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B]">
                             <span className={`w-2 h-2 rounded-full ${ep.avgLatencyMs > 2000 ? 'bg-rose-500' : 'bg-emerald-500'}`} />
                             {ep.avgLatencyMs > 2000 ? 'Throttled / Cold' : 'Optimal'}
                           </span>
@@ -837,24 +837,24 @@ export const AdminAnalyticsPage: React.FC = () => {
       {activeTab === 'errors' && (
         <div className="space-y-6">
           {/* Filters Bar */}
-          <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-zinc-950/70 border border-zinc-800/80">
+          <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
             <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-              <Search size={14} className="text-zinc-500" />
+              <Search size={14} className="text-[#64748B]" />
               <input
                 type="text"
                 placeholder="Search error message or route..."
                 value={errorSearch}
                 onChange={(e) => setErrorSearch(e.target.value)}
-                className="w-full bg-transparent text-xs font-mono text-white placeholder-zinc-600 focus:outline-none"
+                className="w-full bg-transparent text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter size={14} className="text-zinc-500" />
+              <Filter size={14} className="text-[#64748B]" />
               <select
                 value={errorStatusFilter}
                 onChange={(e) => setErrorStatusFilter(e.target.value)}
-                className="px-2.5 py-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 focus:outline-none"
+                className="px-2.5 py-1 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono text-[#334155] focus:outline-none"
               >
                 <option value="all">All Statuses</option>
                 <option value="unresolved">Unresolved</option>
@@ -866,7 +866,7 @@ export const AdminAnalyticsPage: React.FC = () => {
               <select
                 value={errorSeverityFilter}
                 onChange={(e) => setErrorSeverityFilter(e.target.value)}
-                className="px-2.5 py-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 focus:outline-none"
+                className="px-2.5 py-1 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono text-[#334155] focus:outline-none"
               >
                 <option value="all">All Severities</option>
                 <option value="critical">Critical</option>
@@ -877,13 +877,13 @@ export const AdminAnalyticsPage: React.FC = () => {
           </div>
 
           {/* System Errors Table */}
-          <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-4">
-            <h3 className="text-sm font-bold font-mono text-white flex items-center justify-between">
+          <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
+            <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center justify-between">
               <span className="flex items-center gap-2">
-                <Cpu size={16} className="text-rose-400" />
+                <Cpu size={16} className="text-rose-600" />
                 <span>Captured Technical Errors</span>
               </span>
-              <span className="text-xs font-mono text-zinc-400">
+              <span className="text-xs font-mono text-[#64748B]">
                 {unresolvedErrorCount} unresolved issues
               </span>
             </h3>
@@ -891,7 +891,7 @@ export const AdminAnalyticsPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-zinc-500">
+                  <tr className="border-b border-[#E2E8F0] text-[#64748B]">
                     <th className="pb-2.5">Error Type</th>
                     <th className="pb-2.5">Message</th>
                     <th className="pb-2.5">Route</th>
@@ -904,37 +904,37 @@ export const AdminAnalyticsPage: React.FC = () => {
                 <tbody className="divide-y divide-zinc-900">
                   {errors.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-6 text-center text-zinc-600">
+                      <td colSpan={7} className="py-6 text-center text-[#94A3B8]">
                         No errors recorded matching the filter criteria.
                       </td>
                     </tr>
                   ) : (
                     errors.map((err) => (
-                      <tr key={err.id} className="hover:bg-zinc-900/40">
+                      <tr key={err.id} className="hover:bg-white">
                         <td className="py-3">
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300">
+                          <span className="px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[10px] text-[#334155]">
                             {err.error_type}
                           </span>
                         </td>
-                        <td className="py-3 text-zinc-200 max-w-xs truncate" title={err.message}>
+                        <td className="py-3 text-[#0F172A] max-w-xs truncate" title={err.message}>
                           {err.message}
                         </td>
-                        <td className="py-3 text-zinc-400">{err.route}</td>
+                        <td className="py-3 text-[#64748B]">{err.route}</td>
                         <td className="py-3">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                               err.severity === 'critical'
-                                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                ? 'bg-rose-500/20 text-rose-600 border border-rose-500/30'
                                 : err.severity === 'error'
-                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                                ? 'bg-amber-500/20 text-amber-600 border border-amber-500/30'
+                                : 'bg-blue-500/20 text-blue-600 border border-blue-500/30'
                             }`}
                           >
                             {err.severity}
                           </span>
                         </td>
-                        <td className="py-3 text-zinc-300 font-bold">{err.frequency}x</td>
-                        <td className="py-3 capitalize text-zinc-400">{err.status}</td>
+                        <td className="py-3 text-[#334155] font-bold">{err.frequency}x</td>
+                        <td className="py-3 capitalize text-[#64748B]">{err.status}</td>
                         <td className="py-3 text-right">
                           <button
                             onClick={() => {
@@ -942,7 +942,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                               setResolutionStatus(err.status === 'unresolved' ? 'resolved' : err.status);
                               setResolutionNotes(err.resolution_notes || '');
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white text-[11px] transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] hover:text-[#0F172A] text-[11px] transition-colors cursor-pointer"
                           >
                             Manage
                           </button>
@@ -960,17 +960,17 @@ export const AdminAnalyticsPage: React.FC = () => {
       {/* TAB 5: PRIVACY & THRESHOLDS */}
       {activeTab === 'settings' && settings && (
         <form onSubmit={handleSaveSettings} className="space-y-6">
-          <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-6">
-            <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
-              <Lock size={16} className="text-emerald-400" />
+          <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-6">
+            <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center gap-2">
+              <Lock size={16} className="text-emerald-600" />
               <span>Privacy Controls & Data Governance</span>
             </h3>
 
             <div className="space-y-4">
-              <label className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer">
                 <div>
-                  <span className="text-xs font-mono font-bold text-white">Enable Public Analytics</span>
-                  <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                  <span className="text-xs font-mono font-bold text-[#0F172A]">Enable Public Analytics</span>
+                  <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
                     Permit ingestion of client events, page visits, and Web Vitals
                   </p>
                 </div>
@@ -978,14 +978,14 @@ export const AdminAnalyticsPage: React.FC = () => {
                   type="checkbox"
                   checked={settings.is_enabled}
                   onChange={(e) => setSettings({ ...settings, is_enabled: e.target.checked })}
-                  className="w-4 h-4 text-emerald-500 rounded bg-zinc-950 border-zinc-700 focus:ring-0"
+                  className="w-4 h-4 text-emerald-500 rounded bg-[#F8FAFC] border-[#CBD5E1] focus:ring-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer">
                 <div>
-                  <span className="text-xs font-mono font-bold text-white">Anonymize Client IPs</span>
-                  <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                  <span className="text-xs font-mono font-bold text-[#0F172A]">Anonymize Client IPs</span>
+                  <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
                     Never store raw IP addresses in permanent analytics databases
                   </p>
                 </div>
@@ -993,14 +993,14 @@ export const AdminAnalyticsPage: React.FC = () => {
                   type="checkbox"
                   checked={settings.anonymize_ip}
                   onChange={(e) => setSettings({ ...settings, anonymize_ip: e.target.checked })}
-                  className="w-4 h-4 text-emerald-500 rounded bg-zinc-950 border-zinc-700 focus:ring-0"
+                  className="w-4 h-4 text-emerald-500 rounded bg-[#F8FAFC] border-[#CBD5E1] focus:ring-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 cursor-pointer">
+              <label className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer">
                 <div>
-                  <span className="text-xs font-mono font-bold text-white">Exclude Internal Admin Traffic</span>
-                  <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                  <span className="text-xs font-mono font-bold text-[#0F172A]">Exclude Internal Admin Traffic</span>
+                  <p className="text-[11px] font-mono text-[#64748B] mt-0.5">
                     Automatically filter out page hits from authenticated administrators
                   </p>
                 </div>
@@ -1010,16 +1010,16 @@ export const AdminAnalyticsPage: React.FC = () => {
                   onChange={(e) =>
                     setSettings({ ...settings, exclude_admin_traffic: e.target.checked })
                   }
-                  className="w-4 h-4 text-emerald-500 rounded bg-zinc-950 border-zinc-700 focus:ring-0"
+                  className="w-4 h-4 text-emerald-500 rounded bg-[#F8FAFC] border-[#CBD5E1] focus:ring-0"
                 />
               </label>
             </div>
 
-            <div className="pt-4 border-t border-zinc-800/80">
-              <h4 className="text-xs font-bold font-mono text-white mb-3">Monitoring & Alert Thresholds</h4>
+            <div className="pt-4 border-t border-[#E2E8F0]">
+              <h4 className="text-xs font-bold font-mono text-[#0F172A] mb-3">Monitoring & Alert Thresholds</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-400">Slow API Response Threshold (ms)</label>
+                  <label className="text-xs font-mono text-[#64748B]">Slow API Response Threshold (ms)</label>
                   <input
                     type="number"
                     value={settings.alert_slow_api_threshold_ms}
@@ -1029,12 +1029,12 @@ export const AdminAnalyticsPage: React.FC = () => {
                         alert_slow_api_threshold_ms: parseInt(e.target.value, 10) || 3000,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-400">High Error Frequency Threshold (occurrences)</label>
+                  <label className="text-xs font-mono text-[#64748B]">High Error Frequency Threshold (occurrences)</label>
                   <input
                     type="number"
                     value={settings.alert_high_error_frequency_threshold}
@@ -1044,12 +1044,12 @@ export const AdminAnalyticsPage: React.FC = () => {
                         alert_high_error_frequency_threshold: parseInt(e.target.value, 10) || 25,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-400">Data Retention Window (days)</label>
+                  <label className="text-xs font-mono text-[#64748B]">Data Retention Window (days)</label>
                   <input
                     type="number"
                     value={settings.retention_days}
@@ -1059,7 +1059,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                         retention_days: parseInt(e.target.value, 10) || 90,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                   />
                 </div>
               </div>
@@ -1069,7 +1069,7 @@ export const AdminAnalyticsPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSavingSettings}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono transition-all disabled:opacity-50 cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-mono transition-all disabled:opacity-50 cursor-pointer flex items-center gap-2"
               >
                 {isSavingSettings ? (
                   <>
@@ -1090,16 +1090,16 @@ export const AdminAnalyticsPage: React.FC = () => {
 
       {/* Error Resolution Modal */}
       {resolvingError && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
-                <AlertCircle size={16} className="text-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+              <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center gap-2">
+                <AlertCircle size={16} className="text-amber-600" />
                 <span>Error Resolution Diagnostic</span>
               </h3>
               <button
                 onClick={() => setResolvingError(null)}
-                className="text-zinc-500 hover:text-zinc-300"
+                className="text-[#64748B] hover:text-[#334155]"
               >
                 <X size={16} />
               </button>
@@ -1107,32 +1107,32 @@ export const AdminAnalyticsPage: React.FC = () => {
 
             <div className="space-y-3 text-xs font-mono">
               <div>
-                <span className="text-zinc-500">Route & Type:</span>
-                <p className="text-zinc-200 mt-0.5">{resolvingError.route} ({resolvingError.error_type})</p>
+                <span className="text-[#64748B]">Route & Type:</span>
+                <p className="text-[#0F172A] mt-0.5">{resolvingError.route} ({resolvingError.error_type})</p>
               </div>
 
               <div>
-                <span className="text-zinc-500">Message:</span>
-                <p className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-rose-300 break-words mt-1">
+                <span className="text-[#64748B]">Message:</span>
+                <p className="p-2.5 rounded-xl bg-white border border-[#E2E8F0] text-rose-700 break-words mt-1">
                   {resolvingError.message}
                 </p>
               </div>
 
               {resolvingError.stack_trace && (
                 <div>
-                  <span className="text-zinc-500">Sanitized Stack Trace:</span>
-                  <pre className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400 max-h-32 overflow-y-auto mt-1">
+                  <span className="text-[#64748B]">Sanitized Stack Trace:</span>
+                  <pre className="p-2.5 rounded-xl bg-white border border-[#E2E8F0] text-[11px] text-[#64748B] max-h-32 overflow-y-auto mt-1">
                     {resolvingError.stack_trace}
                   </pre>
                 </div>
               )}
 
               <div className="space-y-1.5 pt-2">
-                <label className="text-zinc-400">Update Status:</label>
+                <label className="text-[#64748B]">Update Status:</label>
                 <select
                   value={resolutionStatus}
                   onChange={(e) => setResolutionStatus(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A]"
                 >
                   <option value="unresolved">Unresolved</option>
                   <option value="investigating">Investigating</option>
@@ -1142,22 +1142,22 @@ export const AdminAnalyticsPage: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-zinc-400">Resolution Notes:</label>
+                <label className="text-[#64748B]">Resolution Notes:</label>
                 <textarea
                   rows={2}
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder="Describe cause or fix applied..."
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-600 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E2E8F0]">
               <button
                 type="button"
                 onClick={() => setResolvingError(null)}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-300 transition-colors"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] text-xs font-mono text-[#334155] transition-colors"
               >
                 Cancel
               </button>
@@ -1165,7 +1165,7 @@ export const AdminAnalyticsPage: React.FC = () => {
                 type="button"
                 disabled={isResolving}
                 onClick={handleSaveResolution}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold transition-all disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold transition-all disabled:opacity-50"
               >
                 {isResolving ? 'Saving...' : 'Save Resolution'}
               </button>

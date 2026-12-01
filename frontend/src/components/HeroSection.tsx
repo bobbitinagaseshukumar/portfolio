@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, Download, MapPin, GraduationCap, Sparkles, ExternalLink, Mail } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
 import { useResumes } from '../hooks/useResumes';
 import { useCustomLinks } from '../context/CustomLinksContext';
 import { useAppearance } from '../context/AppearanceContext';
 import { HeroVisualCenterpiece } from './HeroVisualCenterpiece';
+import { triggerResumeDownload } from '../utils/resumeDownload';
 
 interface HeroProps {
   onExploreProjects: () => void;
@@ -25,10 +26,17 @@ export const HeroSection: React.FC<HeroProps> = ({
   const heroDescFont = getSectionFont('hero_desc');
   const heroLinks = getLinksForLocation('hero');
 
-  const handleDownloadResume = () => {
-    if (defaultResume?.file_url) {
-      window.open(defaultResume.file_url, '_blank');
-    } else {
+  const [isDownloadingResume, setIsDownloadingResume] = useState(false);
+  const [resumeNotice, setResumeNotice] = useState<string | null>(null);
+
+  const handleDownloadResume = async () => {
+    if (isDownloadingResume) return;
+    setIsDownloadingResume(true);
+    setResumeNotice(null);
+    const result = await triggerResumeDownload(defaultResume);
+    setIsDownloadingResume(false);
+    if (!result.ok) {
+      setResumeNotice(result.message);
       const resumeElement = document.getElementById('resume');
       if (resumeElement) {
         resumeElement.scrollIntoView({ behavior: 'smooth' });
@@ -123,10 +131,11 @@ export const HeroSection: React.FC<HeroProps> = ({
 
               <button
                 onClick={handleDownloadResume}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-semibold text-sm transition-all duration-200 cursor-pointer shadow-xs hover:border-[#94A3B8] hover:-translate-y-0.5"
+                disabled={isDownloadingResume}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-semibold text-sm transition-all duration-200 cursor-pointer shadow-xs hover:border-[#94A3B8] hover:-translate-y-0.5 disabled:opacity-60"
               >
                 <Download size={15} className="text-[#315EFB]" />
-                <span>Download Resume</span>
+                <span>{isDownloadingResume ? 'Preparing PDF...' : 'Download Resume'}</span>
               </button>
 
               <button
@@ -137,6 +146,11 @@ export const HeroSection: React.FC<HeroProps> = ({
                 <span>Contact Me</span>
               </button>
             </div>
+            {resumeNotice && (
+              <p className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 inline-block">
+                {resumeNotice}
+              </p>
+            )}
 
             {/* Dynamic Social & External Profiles */}
             {heroLinks.length > 0 && (

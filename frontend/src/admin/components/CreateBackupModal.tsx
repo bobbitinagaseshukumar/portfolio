@@ -81,100 +81,105 @@ export const CreateBackupModal: React.FC<CreateBackupModalProps> = ({ onClose, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg bg-white border border-[#CBD5E1] rounded-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto text-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <Database size={18} />
             </div>
             <div>
-              <h3 className="text-base font-bold font-mono text-white">Generate Website Backup</h3>
-              <p className="text-xs font-mono text-zinc-400">Snapshot database records, configs & file references</p>
+              <h3 className="text-base font-bold text-[#0F172A]">Generate Website Backup</h3>
+              <p className="text-xs text-[#64748B]">Snapshot database records, configs &amp; file references</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-300 p-1">
+          <button
+            onClick={onClose}
+            aria-label="Close backup modal"
+            className="text-[#64748B] hover:text-[#0F172A] p-1.5 rounded-lg hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+          >
             <X size={18} />
           </button>
         </div>
 
         {errorMessage && (
-          <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs font-mono text-rose-300">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
             {errorMessage}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Backup Title */}
-          <div className="space-y-1.5 text-xs font-mono">
-            <label className="text-zinc-300 font-medium">Backup Label / Title (Optional)</label>
+          <div className="space-y-1.5 text-xs">
+            <label className="text-[#0F172A] font-bold block">Backup Label / Title (Optional)</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Pre-Major Release Backup"
-              className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500/50"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-indigo-500"
             />
           </div>
 
-          {/* Backup Type Mode Selector */}
-          <div className="space-y-1.5 text-xs font-mono">
-            <label className="text-zinc-300 font-medium">Backup Scope Mode</label>
+          <div className="space-y-1.5 text-xs">
+            <label className="text-[#0F172A] font-bold block">Backup Scope Mode</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setBackupType('full')}
-                className={`p-3 rounded-xl border text-left transition-all ${
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   backupType === 'full'
-                    ? 'bg-emerald-500/10 border-emerald-500/40 text-white'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                    ? 'bg-indigo-50 border-indigo-400 text-[#0F172A]'
+                    : 'bg-white border-[#CBD5E1] text-[#64748B] hover:border-indigo-300'
                 }`}
               >
-                <div className="font-bold flex items-center gap-1.5 text-emerald-400">
+                <div className="font-bold flex items-center gap-1.5 text-indigo-700">
                   <Database size={14} />
                   <span>Full Website</span>
                 </div>
-                <p className="text-[11px] text-zinc-400 mt-1">
-                  All 14 categories, settings, pages, documents & schemas.
+                <p className="text-[11px] text-[#475569] mt-1">
+                  All 14 categories, settings, pages, documents &amp; schemas.
                 </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setBackupType('selective')}
-                className={`p-3 rounded-xl border text-left transition-all ${
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   backupType === 'selective'
-                    ? 'bg-emerald-500/10 border-emerald-500/40 text-white'
-                    : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                    ? 'bg-sky-50 border-sky-400 text-[#0F172A]'
+                    : 'bg-white border-[#CBD5E1] text-[#64748B] hover:border-sky-300'
                 }`}
               >
-                <div className="font-bold flex items-center gap-1.5 text-cyan-400">
+                <div className="font-bold flex items-center gap-1.5 text-sky-700">
                   <Sparkles size={14} />
                   <span>Selective Scope</span>
                 </div>
-                <p className="text-[11px] text-zinc-400 mt-1">
+                <p className="text-[11px] text-[#475569] mt-1">
                   Choose specific sections (e.g. only projects or settings).
                 </p>
               </button>
             </div>
           </div>
 
-          {/* Selective Category Checkboxes */}
           {backupType === 'selective' && (
-            <div className="space-y-2 p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-850">
-              <div className="flex items-center justify-between text-xs font-mono pb-2 border-b border-zinc-800">
-                <span className="text-zinc-300 font-bold">Select Categories:</span>
+            <div className="space-y-2 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+              <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E2E8F0]">
+                <span className="text-[#0F172A] font-bold">Select Categories:</span>
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="text-emerald-400 hover:text-emerald-300 text-[11px] font-semibold"
+                  className="text-indigo-600 hover:text-indigo-700 text-[11px] font-bold cursor-pointer"
                 >
                   Select All
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
                 {AVAILABLE_CATEGORIES.map((cat) => {
                   const isChecked = selectedCategories.includes(cat.id);
                   return (
@@ -182,16 +187,16 @@ export const CreateBackupModal: React.FC<CreateBackupModalProps> = ({ onClose, o
                       type="button"
                       key={cat.id}
                       onClick={() => toggleCategory(cat.id)}
-                      className={`flex items-center gap-2 p-2 rounded-lg text-left transition-all border ${
+                      className={`flex items-center gap-2 p-2 rounded-lg text-left transition-all border cursor-pointer ${
                         isChecked
-                          ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200'
-                          : 'bg-zinc-900/40 border-zinc-800/60 text-zinc-400 hover:border-zinc-700'
+                          ? 'bg-indigo-50 border-indigo-300 text-indigo-950 font-medium'
+                          : 'bg-white border-[#E2E8F0] text-[#475569] hover:border-indigo-200'
                       }`}
                     >
                       {isChecked ? (
-                        <CheckSquare size={14} className="text-emerald-400 shrink-0" />
+                        <CheckSquare size={14} className="text-indigo-600 shrink-0" />
                       ) : (
-                        <Square size={14} className="text-zinc-600 shrink-0" />
+                        <Square size={14} className="text-[#94A3B8] shrink-0" />
                       )}
                       <span className="truncate text-[11px]">{cat.label}</span>
                     </button>
@@ -201,36 +206,34 @@ export const CreateBackupModal: React.FC<CreateBackupModalProps> = ({ onClose, o
             </div>
           )}
 
-          {/* Verification Option */}
-          <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between text-xs font-mono">
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-emerald-400" />
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
               <div>
-                <p className="text-white font-medium">Automatic Integrity Verification</p>
-                <p className="text-[11px] text-zinc-500">Computes SHA-256 checksum and tests relational records</p>
+                <p className="text-[#0F172A] font-bold">Automatic Integrity Verification</p>
+                <p className="text-[11px] text-[#64748B]">Computes SHA-256 checksum and tests relational records</p>
               </div>
             </div>
             <input
               type="checkbox"
               checked={autoVerify}
               onChange={(e) => setAutoVerify(e.target.checked)}
-              className="accent-emerald-500 w-4 h-4 rounded cursor-pointer"
+              className="accent-indigo-600 w-4 h-4 rounded cursor-pointer"
             />
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-300 transition-colors"
+              className="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-semibold text-[#334155] transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

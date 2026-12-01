@@ -46,79 +46,83 @@ export const QualityIssueModal: React.FC<QualityIssueModalProps> = ({
 
   const severityBadge =
     issue.severity === 'critical'
-      ? 'bg-rose-500/20 text-rose-400 border-rose-500/40'
+      ? 'bg-rose-50 text-rose-700 border-rose-200'
       : issue.severity === 'warning'
-      ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-      : 'bg-blue-500/20 text-blue-400 border-blue-500/40';
+      ? 'bg-amber-50 text-amber-700 border-amber-200'
+      : 'bg-sky-50 text-sky-700 border-sky-200';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-xl bg-zinc-950 border border-zinc-800 rounded-2xl p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-zinc-800 pb-4">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSaving && !isAutoFixing) onClose();
+      }}
+    >
+      <div className="w-full max-w-xl bg-white border border-[#CBD5E1] rounded-2xl p-6 space-y-5 shadow-2xl text-[#0F172A]">
+        <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${severityBadge}`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${severityBadge}`}>
                 {issue.severity}
               </span>
-              <span className="text-xs font-mono text-zinc-500">{issue.rule_id}</span>
+              <span className="text-xs font-mono text-[#64748B]">{issue.rule_id}</span>
             </div>
-            <h3 className="text-base font-bold font-mono text-white mt-1">{issue.title}</h3>
+            <h3 className="text-base font-bold text-[#0F172A] mt-1">{issue.title}</h3>
           </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-300 p-1">
+          <button
+            onClick={onClose}
+            aria-label="Close issue modal"
+            className="text-[#64748B] hover:text-[#0F172A] p-1.5 rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
+          >
             <X size={18} />
           </button>
         </div>
 
-        {/* Issue Metadata */}
-        <div className="grid grid-cols-2 gap-3 text-xs font-mono p-3 rounded-xl bg-zinc-900/60 border border-zinc-850">
+        <div className="grid grid-cols-2 gap-3 text-xs p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
           <div>
-            <span className="text-zinc-500">Category:</span>
-            <p className="text-zinc-200 font-semibold">{issue.category}</p>
+            <span className="text-[#64748B] block">Category</span>
+            <p className="text-[#0F172A] font-bold">{issue.category}</p>
           </div>
           <div>
-            <span className="text-zinc-500">Affected Route & Section:</span>
-            <p className="text-emerald-400 font-semibold">
+            <span className="text-[#64748B] block">Affected Route &amp; Section</span>
+            <p className="text-indigo-600 font-bold font-mono">
               {issue.affected_page} {issue.affected_section ? `(#${issue.affected_section})` : ''}
             </p>
           </div>
           {issue.element_selector && (
             <div className="col-span-2">
-              <span className="text-zinc-500">Selector:</span>
-              <p className="text-zinc-300 font-mono text-[11px] truncate">{issue.element_selector}</p>
+              <span className="text-[#64748B] block">Selector</span>
+              <p className="text-[#334155] font-mono text-[11px] truncate">{issue.element_selector}</p>
             </div>
           )}
         </div>
 
-        {/* Description */}
-        <div className="space-y-1.5 text-xs font-mono">
-          <span className="text-zinc-400 font-bold">Diagnostic Evaluation:</span>
-          <p className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 leading-relaxed">
+        <div className="space-y-1.5 text-xs">
+          <span className="text-[#0F172A] font-bold block">Diagnostic Evaluation</span>
+          <p className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#334155] leading-relaxed">
             {issue.description}
           </p>
         </div>
 
-        {/* Suggested Fix */}
         {issue.suggested_fix && (
-          <div className="space-y-1.5 text-xs font-mono">
-            <span className="text-emerald-400 font-bold flex items-center gap-1.5">
+          <div className="space-y-1.5 text-xs">
+            <span className="text-emerald-700 font-bold flex items-center gap-1.5">
               <Wrench size={13} />
-              <span>Recommended Correction:</span>
+              <span>Recommended Correction</span>
             </span>
-            <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-emerald-200 leading-relaxed">
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed">
               {issue.suggested_fix}
             </div>
           </div>
         )}
 
-        {/* Resolution Controls */}
-        <div className="space-y-3 pt-2 border-t border-zinc-800 text-xs font-mono">
+        <div className="space-y-3 pt-3 border-t border-[#E2E8F0] text-xs">
           <div className="flex items-center justify-between gap-4">
-            <label className="text-zinc-400 font-medium">Update Status:</label>
+            <label className="text-[#0F172A] font-bold">Update Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] font-medium focus:outline-none focus:border-indigo-500"
             >
               <option value="unresolved">Unresolved</option>
               <option value="in_progress">In Progress</option>
@@ -128,26 +132,25 @@ export const QualityIssueModal: React.FC<QualityIssueModalProps> = ({
           </div>
 
           <div className="space-y-1">
-            <label className="text-zinc-400 font-medium">Resolution Notes / Action Taken:</label>
+            <label className="text-[#0F172A] font-bold block">Resolution Notes / Action Taken</label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Detail changes made or rationale for resolution..."
-              className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-600 focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-indigo-500"
             />
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0]">
           <div>
             {issue.can_auto_fix && (
               <button
                 type="button"
                 disabled={isAutoFixing}
                 onClick={handleAutoFix}
-                className="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-700 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
               >
                 {isAutoFixing ? (
                   <>
@@ -168,7 +171,7 @@ export const QualityIssueModal: React.FC<QualityIssueModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-300 transition-colors"
+              className="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-semibold text-[#334155] transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -176,7 +179,7 @@ export const QualityIssueModal: React.FC<QualityIssueModalProps> = ({
               type="button"
               disabled={isSaving}
               onClick={handleSave}
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSaving ? 'Saving...' : 'Confirm Resolution'}
             </button>

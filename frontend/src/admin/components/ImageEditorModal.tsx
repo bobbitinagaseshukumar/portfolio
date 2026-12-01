@@ -183,42 +183,44 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden shadow-2xl">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-zinc-900 border-b border-zinc-800">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isProcessing) onClose();
+      }}
+    >
+      <div className="flex flex-col bg-white border border-[#CBD5E1] rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <Crop size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">Image Studio & Preset Cropper</h3>
-              <p className="text-xs text-zinc-400">Non-destructive editing. Original asset is permanently preserved.</p>
+              <h3 className="text-sm font-bold text-[#0F172A]">Image Studio &amp; Preset Cropper</h3>
+              <p className="text-xs text-[#64748B]">Non-destructive editing. Original asset is permanently preserved.</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition"
+            aria-label="Close image editor"
+            className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {error && (
-          <div className="px-5 py-2.5 bg-red-500/10 border-b border-red-500/20 text-xs text-red-400">
+          <div className="px-5 py-2.5 bg-rose-50 border-b border-rose-200 text-xs text-rose-700 font-medium">
             {error}
           </div>
         )}
 
-        {/* Modal Body: Controls & Canvas */}
         <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
-          {/* Controls Panel */}
-          <div className="w-full lg:w-72 bg-zinc-900/60 border-r border-zinc-800 p-4 space-y-4 overflow-y-auto shrink-0">
-            {/* Presets */}
+          <div className="w-full lg:w-72 bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-[#E2E8F0] p-4 space-y-4 overflow-y-auto shrink-0">
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-2 flex items-center gap-1.5">
-                <Sparkles size={13} className="text-emerald-400" />
+              <label className="text-xs font-bold text-[#0F172A] block mb-2 flex items-center gap-1.5">
+                <Sparkles size={13} className="text-indigo-600" />
                 <span>Aspect Presets</span>
               </label>
               <div className="grid grid-cols-2 gap-1.5">
@@ -230,10 +232,10 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                       key={key}
                       type="button"
                       onClick={() => setAspect(key)}
-                      className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                      className={`text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                         isSelected
-                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                          : 'bg-zinc-800/50 border-zinc-700/50 text-zinc-400 hover:text-zinc-200'
+                          ? 'bg-indigo-50 border-indigo-400 text-indigo-700'
+                          : 'bg-white border-[#CBD5E1] text-[#475569] hover:text-[#0F172A]'
                       }`}
                       title={p.description}
                     >
@@ -242,54 +244,52 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                   );
                 })}
               </div>
-              <p className="text-[11px] text-zinc-500 mt-1.5">{PRESETS[aspect].description}</p>
+              <p className="text-[11px] text-[#64748B] mt-1.5">{PRESETS[aspect].description}</p>
             </div>
 
-            {/* Transform Actions */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300 block mb-2">Transform & Orientation</label>
+              <label className="text-xs font-bold text-[#0F172A] block mb-2">Transform &amp; Orientation</label>
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => setRotation((r) => (r + 90) % 360)}
-                  className="flex flex-col items-center justify-center p-2 rounded-lg bg-zinc-800/50 border border-zinc-700/50 text-zinc-300 hover:bg-zinc-700/50 transition text-xs"
+                  className="flex flex-col items-center justify-center p-2 rounded-xl bg-white border border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9] transition text-xs font-semibold cursor-pointer"
                 >
-                  <RotateCw size={15} className="mb-1 text-emerald-400" />
+                  <RotateCw size={15} className="mb-1 text-indigo-600" />
                   <span>Rotate</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setFlipH((f) => !f)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-lg border transition text-xs ${
+                  className={`flex flex-col items-center justify-center p-2 rounded-xl border transition text-xs font-semibold cursor-pointer ${
                     flipH
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                      : 'bg-zinc-800/50 border-zinc-700/50 text-zinc-300 hover:bg-zinc-700/50'
+                      ? 'bg-indigo-50 border-indigo-400 text-indigo-700'
+                      : 'bg-white border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9]'
                   }`}
                 >
-                  <FlipHorizontal size={15} className="mb-1 text-emerald-400" />
+                  <FlipHorizontal size={15} className="mb-1 text-indigo-600" />
                   <span>Flip X</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setFlipV((f) => !f)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-lg border transition text-xs ${
+                  className={`flex flex-col items-center justify-center p-2 rounded-xl border transition text-xs font-semibold cursor-pointer ${
                     flipV
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                      : 'bg-zinc-800/50 border-zinc-700/50 text-zinc-300 hover:bg-zinc-700/50'
+                      ? 'bg-indigo-50 border-indigo-400 text-indigo-700'
+                      : 'bg-white border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9]'
                   }`}
                 >
-                  <FlipVertical size={15} className="mb-1 text-emerald-400" />
+                  <FlipVertical size={15} className="mb-1 text-indigo-600" />
                   <span>Flip Y</span>
                 </button>
               </div>
             </div>
 
-            {/* Sliders: Zoom, Brightness, Contrast */}
-            <div className="space-y-3 pt-2 border-t border-zinc-800">
+            <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
               <div>
-                <div className="flex justify-between text-xs text-zinc-400 mb-1">
+                <div className="flex justify-between text-xs text-[#475569] mb-1">
                   <span>Zoom Scale</span>
-                  <span className="font-mono">{zoom}%</span>
+                  <span className="font-mono font-bold text-[#0F172A]">{zoom}%</span>
                 </div>
                 <input
                   type="range"
@@ -297,14 +297,14 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                   max="200"
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
+                  className="w-full accent-indigo-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-zinc-400 mb-1">
+                <div className="flex justify-between text-xs text-[#475569] mb-1">
                   <span>Brightness</span>
-                  <span className="font-mono">{brightness}%</span>
+                  <span className="font-mono font-bold text-[#0F172A]">{brightness}%</span>
                 </div>
                 <input
                   type="range"
@@ -312,14 +312,14 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                   max="150"
                   value={brightness}
                   onChange={(e) => setBrightness(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
+                  className="w-full accent-indigo-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-zinc-400 mb-1">
+                <div className="flex justify-between text-xs text-[#475569] mb-1">
                   <span>Contrast</span>
-                  <span className="font-mono">{contrast}%</span>
+                  <span className="font-mono font-bold text-[#0F172A]">{contrast}%</span>
                 </div>
                 <input
                   type="range"
@@ -327,19 +327,18 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                   max="150"
                   value={contrast}
                   onChange={(e) => setContrast(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
+                  className="w-full accent-indigo-600"
                 />
               </div>
             </div>
 
-            {/* Restore Original Button if available */}
             {document.original_file_url && document.original_file_url !== document.file_url && (
               <div className="pt-2">
                 <button
                   type="button"
                   onClick={handleRestoreOriginal}
                   disabled={isProcessing}
-                  className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs rounded-lg transition border border-zinc-700"
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-white hover:bg-[#F1F5F9] text-[#334155] text-xs font-semibold rounded-xl transition border border-[#CBD5E1] cursor-pointer"
                 >
                   <RotateCcw size={13} />
                   <span>Restore Original File</span>
@@ -348,19 +347,17 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
             )}
           </div>
 
-          {/* Interactive Canvas Canvas Preview Area */}
-          <div className="flex-1 bg-zinc-900/40 p-4 sm:p-6 flex items-center justify-center overflow-auto min-h-[300px]">
-            <div className="relative border border-zinc-800 rounded-xl overflow-hidden shadow-2xl bg-zinc-950/80 flex items-center justify-center max-w-full max-h-full">
+          <div className="flex-1 bg-[#F1F5F9] p-4 sm:p-6 flex items-center justify-center overflow-auto min-h-[300px]">
+            <div className="relative border border-[#CBD5E1] rounded-xl overflow-hidden shadow-lg bg-white flex items-center justify-center max-w-full max-h-full">
               <canvas ref={canvasRef} className="max-w-full max-h-[60vh] object-contain block" />
             </div>
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div className="flex items-center justify-between px-5 py-3 bg-zinc-900 border-t border-zinc-800">
-          <p className="text-xs text-zinc-500">
-            Rotation: <span className="text-zinc-300 font-mono">{rotation}°</span> | Preset:{' '}
-            <span className="text-emerald-400 font-mono">{aspect}</span>
+        <div className="flex items-center justify-between px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0]">
+          <p className="text-xs text-[#64748B]">
+            Rotation: <span className="text-[#0F172A] font-mono font-bold">{rotation}°</span> | Preset:{' '}
+            <span className="text-indigo-600 font-mono font-bold">{aspect}</span>
           </p>
 
           <div className="flex items-center gap-2">
@@ -368,7 +365,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isProcessing}
-              className="px-3.5 py-1.5 text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition"
+              className="px-3.5 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-xl transition cursor-pointer"
             >
               Cancel
             </button>
@@ -376,7 +373,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
               type="button"
               onClick={handleSave}
               disabled={isProcessing}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium rounded-lg transition shadow-md disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <Save size={14} />
               <span>{isProcessing ? 'Saving Version...' : 'Save As Active Version'}</span>

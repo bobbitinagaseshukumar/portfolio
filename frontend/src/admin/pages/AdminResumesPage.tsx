@@ -240,14 +240,14 @@ export const AdminResumesPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-emerald-400 uppercase mb-1">
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-emerald-600 uppercase mb-1">
             <FileCheck size={14} />
             <span>Curriculum Management</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
             Resume & Curriculum Dossiers
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#64748B] mt-1">
             Manage multiple resume versions, upload verified PDFs, track downloads, and set the default public dossier.
           </p>
         </div>
@@ -255,7 +255,7 @@ export const AdminResumesPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={handleRestoreDefaults}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] text-xs font-medium transition-colors"
             title="Restore baseline confirmed resumes"
           >
             <RefreshCw size={14} />
@@ -264,7 +264,7 @@ export const AdminResumesPage: React.FC = () => {
 
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-sm transition-all shadow-lg glow-green cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-[#0F172A] font-semibold text-sm transition-all shadow-lg glow-green cursor-pointer"
           >
             <Plus size={16} />
             <span>Upload New Resume</span>
@@ -274,24 +274,24 @@ export const AdminResumesPage: React.FC = () => {
 
       {/* Toast Alert */}
       {successMessage && (
-        <div className="p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-sm flex items-center justify-between animate-fadeIn shadow-lg">
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-500/40 text-emerald-700 text-sm flex items-center justify-between animate-fadeIn shadow-lg">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 size={18} className="text-emerald-400" />
+            <CheckCircle2 size={18} className="text-emerald-600" />
             <span>{successMessage}</span>
           </div>
-          <button onClick={() => setSuccessMessage(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessMessage(null)} className="text-emerald-600 hover:text-[#0F172A]">
             <X size={16} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-sm flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-rose-50 border border-red-500/40 text-rose-700 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle size={18} className="text-red-400" />
+            <AlertTriangle size={18} className="text-rose-600" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-rose-600 hover:text-[#0F172A]">
             <X size={16} />
           </button>
         </div>
@@ -299,66 +299,66 @@ export const AdminResumesPage: React.FC = () => {
 
       {/* Dynamic Metrics Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-zinc-400 font-medium">Total Resumes</span>
-          <span className="text-2xl font-bold text-white mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-[#64748B] font-medium">Total Resumes</span>
+          <span className="text-2xl font-bold text-[#0F172A] mt-1 font-mono">
             {stats?.total ?? resumes.length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Managed versions</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Managed versions</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-emerald-400 font-medium">Published</span>
-          <span className="text-2xl font-bold text-emerald-300 mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-emerald-600 font-medium">Published</span>
+          <span className="text-2xl font-bold text-emerald-700 mt-1 font-mono">
             {stats?.published ?? resumes.filter((r) => r.status === 'published' && !r.is_archived).length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Live on portfolio</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Live on portfolio</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-amber-400 font-medium">Draft Resumes</span>
-          <span className="text-2xl font-bold text-amber-300 mt-1 font-mono">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-amber-600 font-medium">Draft Resumes</span>
+          <span className="text-2xl font-bold text-amber-700 mt-1 font-mono">
             {stats?.draft ?? resumes.filter((r) => r.status === 'draft' || r.is_draft).length}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Unpublished</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Unpublished</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-850 flex flex-col">
-          <span className="text-xs text-blue-400 font-medium">Total Downloads</span>
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col">
+          <span className="text-xs text-blue-600 font-medium">Total Downloads</span>
           <span className="text-2xl font-bold text-blue-300 mt-1 font-mono">
             {stats?.totalDownloads ?? resumes.reduce((acc, r) => acc + (r.download_count || 0), 0)}
           </span>
-          <span className="text-[11px] text-zinc-400 mt-1">Tracked requests</span>
+          <span className="text-[11px] text-[#64748B] mt-1">Tracked requests</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-950/80 border border-emerald-500/20 bg-emerald-950/10 flex flex-col col-span-2 sm:col-span-1">
-          <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
-            <Star size={12} className="fill-emerald-400 text-emerald-400" />
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-emerald-500/20 bg-emerald-50 flex flex-col col-span-2 sm:col-span-1">
+          <span className="text-xs text-emerald-600 font-medium flex items-center gap-1">
+            <Star size={12} className="fill-emerald-400 text-emerald-600" />
             <span>Default Resume</span>
           </span>
-          <span className="text-sm font-semibold text-white mt-1 truncate" title={stats?.defaultResumeTitle || 'None'}>
+          <span className="text-sm font-semibold text-[#0F172A] mt-1 truncate" title={stats?.defaultResumeTitle || 'None'}>
             {resumes.find((r) => r.is_default)?.title || 'Primary Dossier'}
           </span>
-          <span className="text-[11px] text-emerald-400/80 mt-1">Primary public download</span>
+          <span className="text-[11px] text-emerald-600/80 mt-1">Primary public download</span>
         </div>
       </div>
 
       {/* Filters & Search Toolbar */}
-      <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-850 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search resumes by title, category, version, or filename..."
-            className="w-full pl-10 pr-4 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500 transition-colors"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
             >
               <X size={14} />
             </button>
@@ -373,8 +373,8 @@ export const AdminResumesPage: React.FC = () => {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-all ${
                 statusFilter === status
-                  ? 'bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 shadow-sm'
-                  : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-emerald-500/10 border border-emerald-500/40 text-emerald-600 shadow-sm'
+                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               {status}
@@ -384,11 +384,11 @@ export const AdminResumesPage: React.FC = () => {
 
         {/* Category Filter */}
         <div className="flex items-center gap-2">
-          <Filter size={15} className="text-zinc-400" />
+          <Filter size={15} className="text-[#64748B]" />
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-emerald-500"
+            className="bg-white border border-[#E2E8F0] rounded-xl px-3 py-1.5 text-xs text-[#334155] focus:outline-none focus:border-emerald-500"
           >
             <option value="all">All Categories</option>
             {RESUME_CATEGORIES.map((cat) => (
@@ -404,15 +404,15 @@ export const AdminResumesPage: React.FC = () => {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 rounded-2xl bg-zinc-950/60 border border-zinc-850 animate-pulse" />
+            <div key={i} className="h-28 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] animate-pulse" />
           ))}
         </div>
       ) : filteredResumes.length === 0 ? (
         /* Empty State */
-        <div className="py-16 text-center rounded-2xl bg-zinc-950/50 border border-dashed border-zinc-800 flex flex-col items-center">
-          <FileText size={40} className="text-zinc-400 mb-3" />
-          <h3 className="text-lg font-semibold text-white">No resumes match your criteria</h3>
-          <p className="text-sm text-zinc-400 max-w-sm mt-1">
+        <div className="py-16 text-center rounded-2xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] flex flex-col items-center">
+          <FileText size={40} className="text-[#64748B] mb-3" />
+          <h3 className="text-lg font-semibold text-[#0F172A]">No resumes match your criteria</h3>
+          <p className="text-sm text-[#64748B] max-w-sm mt-1">
             Try adjusting your search query, clearing filters, or uploading a new resume version.
           </p>
           <button
@@ -433,10 +433,10 @@ export const AdminResumesPage: React.FC = () => {
             return (
               <div
                 key={resume.id}
-                className={`p-5 sm:p-6 rounded-2xl bg-zinc-950/90 border transition-all duration-200 relative ${
+                className={`p-5 sm:p-6 rounded-2xl bg-[#F8FAFC] border transition-all duration-200 relative ${
                   isDefault
-                    ? 'border-emerald-500/50 shadow-lg shadow-emerald-950/30'
-                    : 'border-zinc-850 hover:border-zinc-750'
+                    ? 'border-indigo-400 shadow-md shadow-indigo-950/5'
+                    : 'border-[#E2E8F0] hover:border-indigo-300'
                 }`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -447,7 +447,7 @@ export const AdminResumesPage: React.FC = () => {
                       <button
                         onClick={() => handleMoveOrder(index, 'up')}
                         disabled={index === 0}
-                        className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-1 rounded bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Move Up"
                       >
                         <ArrowUp size={14} />
@@ -455,7 +455,7 @@ export const AdminResumesPage: React.FC = () => {
                       <button
                         onClick={() => handleMoveOrder(index, 'down')}
                         disabled={index === filteredResumes.length - 1}
-                        className="p-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-1 rounded bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Move Down"
                       >
                         <ArrowDown size={14} />
@@ -466,8 +466,8 @@ export const AdminResumesPage: React.FC = () => {
                     <div
                       className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${
                         isDefault
-                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                          : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
+                          : 'bg-white border-[#E2E8F0] text-[#64748B]'
                       }`}
                     >
                       <FileText size={24} />
@@ -476,12 +476,12 @@ export const AdminResumesPage: React.FC = () => {
                     {/* Metadata & Description */}
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
+                        <h3 className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight truncate">
                           {resume.title}
                         </h3>
 
                         {isDefault && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-xs font-semibold">
                             <Star size={11} className="fill-emerald-400" />
                             <span>Primary Default</span>
                           </span>
@@ -490,37 +490,37 @@ export const AdminResumesPage: React.FC = () => {
                         <span
                           className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                             isPublished
-                              ? 'bg-emerald-950/50 border-emerald-500/30 text-emerald-400'
+                              ? 'bg-emerald-50 border-emerald-500/30 text-emerald-600'
                               : isDraft
-                              ? 'bg-amber-950/50 border-amber-500/30 text-amber-400'
-                              : 'bg-zinc-900 border-zinc-700 text-zinc-400'
+                              ? 'bg-amber-50 border-amber-500/30 text-amber-600'
+                              : 'bg-white border-[#CBD5E1] text-[#64748B]'
                           }`}
                         >
                           {resume.status}
                         </span>
 
-                        <span className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 text-[11px] font-mono">
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[#64748B] text-[11px] font-mono">
                           {resume.category}
                         </span>
 
-                        <span className="px-2 py-0.5 rounded-md bg-blue-950/40 border border-blue-500/30 text-blue-300 text-[11px] font-mono">
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-500/30 text-blue-300 text-[11px] font-mono">
                           {resume.version_label}
                         </span>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-zinc-400 line-clamp-2 max-w-3xl leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#64748B] line-clamp-2 max-w-3xl leading-relaxed">
                         {resume.description || 'No description provided.'}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-400">
-                        <span className="flex items-center gap-1 font-mono text-zinc-300">
-                          <FileSpreadsheet size={13} className="text-emerald-400" />
+                      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#64748B]">
+                        <span className="flex items-center gap-1 font-mono text-[#334155]">
+                          <FileSpreadsheet size={13} className="text-emerald-600" />
                           <span>{resume.file_name}</span>
                         </span>
                         <span>•</span>
                         <span>{formatFileSize(resume.file_size_bytes)}</span>
                         <span>•</span>
-                        <span className="text-blue-400 font-mono">
+                        <span className="text-blue-600 font-mono">
                           {resume.download_count} {resume.download_count === 1 ? 'download' : 'downloads'}
                         </span>
                         <span>•</span>
@@ -536,7 +536,7 @@ export const AdminResumesPage: React.FC = () => {
                     {!isDefault && (
                       <button
                         onClick={() => handleSetDefault(resume.id)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-emerald-950/40 border border-zinc-800 hover:border-emerald-500/30 text-zinc-300 hover:text-emerald-400 text-xs font-medium transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-[#E2E8F0] hover:border-emerald-500/30 text-[#334155] hover:text-emerald-600 text-xs font-medium transition-colors"
                         title="Set as Default Resume"
                       >
                         <Star size={13} />
@@ -546,10 +546,10 @@ export const AdminResumesPage: React.FC = () => {
 
                     <button
                       onClick={() => setPreviewResume(resume)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] text-xs font-medium transition-colors"
                       title="Preview PDF"
                     >
-                      <Eye size={13} className="text-emerald-400" />
+                      <Eye size={13} className="text-emerald-600" />
                       <span>Preview</span>
                     </button>
 
@@ -558,10 +558,10 @@ export const AdminResumesPage: React.FC = () => {
                       download={resume.file_name}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] text-xs font-medium transition-colors"
                       title="Download PDF"
                     >
-                      <Download size={13} className="text-blue-400" />
+                      <Download size={13} className="text-blue-600" />
                       <span>Download</span>
                     </a>
 
@@ -569,8 +569,8 @@ export const AdminResumesPage: React.FC = () => {
                       onClick={() => handleTogglePublish(resume.id, resume.status)}
                       className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
                         isPublished
-                          ? 'bg-amber-950/20 border-amber-500/30 text-amber-300 hover:bg-amber-950/40'
-                          : 'bg-emerald-950/20 border-emerald-500/30 text-emerald-300 hover:bg-emerald-950/40'
+                          ? 'bg-amber-50 border-amber-500/30 text-amber-700 hover:bg-amber-50'
+                          : 'bg-emerald-50 border-emerald-500/30 text-emerald-700 hover:bg-emerald-50'
                       }`}
                       title={isPublished ? 'Unpublish to draft' : 'Publish live'}
                     >
@@ -579,7 +579,7 @@ export const AdminResumesPage: React.FC = () => {
 
                     <button
                       onClick={() => openEditModal(resume)}
-                      className="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                      className="p-2 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] hover:text-[#0F172A] transition-colors"
                       title="Edit Resume Details"
                     >
                       <Edit2 size={14} />
@@ -587,7 +587,7 @@ export const AdminResumesPage: React.FC = () => {
 
                     <button
                       onClick={() => setDeleteConfirmationId(resume.id)}
-                      className="p-2 rounded-xl bg-zinc-900 hover:bg-red-950/40 border border-zinc-800 hover:border-red-500/30 text-zinc-400 hover:text-red-400 transition-colors"
+                      className="p-2 rounded-xl bg-white hover:bg-rose-50 border border-[#E2E8F0] hover:border-red-500/30 text-[#64748B] hover:text-rose-600 transition-colors"
                       title="Delete Resume"
                     >
                       <Trash2 size={14} />
@@ -602,25 +602,25 @@ export const AdminResumesPage: React.FC = () => {
 
       {/* CREATE / EDIT DRAWER MODAL */}
       {editingResume && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-zinc-950 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl my-8">
-            <div className="flex items-center justify-between pb-5 border-b border-zinc-850">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 sm:p-8 shadow-2xl my-8">
+            <div className="flex items-center justify-between pb-5 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                   <FileText size={18} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-white">
+                  <h2 className="text-lg font-bold text-[#0F172A]">
                     {editingResume.id ? 'Edit Resume Dossier' : 'Upload & Create New Resume'}
                   </h2>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-[#64748B]">
                     Configure resume metadata, version labels, PDF file, and publication rules.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setEditingResume(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-white transition-colors"
               >
                 <X size={18} />
               </button>
@@ -629,13 +629,13 @@ export const AdminResumesPage: React.FC = () => {
             <form onSubmit={handleSaveForm} className="space-y-6 pt-6">
               {/* SECTION 1: Basic Details */}
               <div className="space-y-4">
-                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400">
+                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-600">
                   1. Identification & Versioning
                 </h4>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Resume Title <span className="text-emerald-400">*</span>
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">
+                    Resume Title <span className="text-emerald-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -643,17 +643,17 @@ export const AdminResumesPage: React.FC = () => {
                     value={editingResume.title || ''}
                     onChange={(e) => setEditingResume({ ...editingResume, title: e.target.value })}
                     placeholder="e.g. Full-Stack Developer Resume (Production Edition)"
-                    className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Category</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Category</label>
                     <select
                       value={editingResume.category || 'Full-Stack Developer'}
                       onChange={(e) => setEditingResume({ ...editingResume, category: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       {RESUME_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -664,8 +664,8 @@ export const AdminResumesPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                      Version Label <span className="text-emerald-400">*</span>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">
+                      Version Label <span className="text-emerald-600">*</span>
                     </label>
                     <input
                       type="text"
@@ -673,13 +673,13 @@ export const AdminResumesPage: React.FC = () => {
                       value={editingResume.version_label || ''}
                       onChange={(e) => setEditingResume({ ...editingResume, version_label: e.target.value })}
                       placeholder="e.g. v2.4 — Production Edition"
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">
                     Summary Description
                   </label>
                   <textarea
@@ -687,13 +687,13 @@ export const AdminResumesPage: React.FC = () => {
                     value={editingResume.description || ''}
                     onChange={(e) => setEditingResume({ ...editingResume, description: e.target.value })}
                     placeholder="Summary of skills, focus areas, and target opportunities highlighted in this resume version..."
-                    className="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               {/* SECTION 2: PDF File Upload */}
-              <div className="space-y-4 pt-4 border-t border-zinc-850">
+              <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
                 <UniversalUploadField
                   label="Resume PDF Document"
                   helperText="Upload official PDF resume (Max 15MB) or select from Media Library"
@@ -714,14 +714,14 @@ export const AdminResumesPage: React.FC = () => {
               </div>
 
               {/* SECTION 3: Publication & Visibility */}
-              <div className="space-y-4 pt-4 border-t border-zinc-850">
-                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400">
+              <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
+                <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-600">
                   3. Publication & Defaults
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Status</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Status</label>
                     <select
                       value={editingResume.status || 'published'}
                       onChange={(e) =>
@@ -732,7 +732,7 @@ export const AdminResumesPage: React.FC = () => {
                           is_archived: e.target.value === 'archived',
                         })
                       }
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       <option value="published">Published (Public)</option>
                       <option value="draft">Draft (Private)</option>
@@ -741,20 +741,20 @@ export const AdminResumesPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">Display Order</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1.5">Display Order</label>
                     <input
                       type="number"
                       value={editingResume.display_order ?? 1}
                       onChange={(e) =>
                         setEditingResume({ ...editingResume, display_order: Number(e.target.value) })
                       }
-                      className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-3 pt-2">
-                  <label className="flex items-center gap-3 p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer">
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={editingResume.is_default || false}
@@ -762,16 +762,16 @@ export const AdminResumesPage: React.FC = () => {
                       className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 focus:ring-offset-zinc-950"
                     />
                     <div>
-                      <span className="text-xs font-semibold text-white block">
+                      <span className="text-xs font-semibold text-[#0F172A] block">
                         Set as Primary Default Resume
                       </span>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-[11px] text-[#64748B]">
                         Will be served automatically on the public portfolio home and download buttons.
                       </span>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-3 p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer">
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#E2E8F0] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={editingResume.is_visible !== false}
@@ -779,8 +779,8 @@ export const AdminResumesPage: React.FC = () => {
                       className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 focus:ring-offset-zinc-950"
                     />
                     <div>
-                      <span className="text-xs font-semibold text-white block">Public Visibility</span>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-xs font-semibold text-[#0F172A] block">Public Visibility</span>
+                      <span className="text-[11px] text-[#64748B]">
                         Allow discovery in public multi-version resume selector.
                       </span>
                     </div>
@@ -788,7 +788,7 @@ export const AdminResumesPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  <label className="block text-xs font-medium text-[#334155] mb-1.5">
                     Internal Change Notes (Optional)
                   </label>
                   <input
@@ -796,17 +796,17 @@ export const AdminResumesPage: React.FC = () => {
                     value={editingResume.notes || ''}
                     onChange={(e) => setEditingResume({ ...editingResume, notes: e.target.value })}
                     placeholder="e.g. Added Sem-3 coursework and updated CGPA to 9.2"
-                    className="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm text-[#0F172A] placeholder-zinc-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-850">
+              <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setEditingResume(null)}
-                  className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#334155] text-xs font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -814,7 +814,7 @@ export const AdminResumesPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold text-xs transition-all shadow-lg glow-green disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-[#0F172A] font-semibold text-xs transition-all shadow-lg glow-green disabled:opacity-50"
                 >
                   <Save size={14} />
                   <span>{isSaving ? 'Saving...' : editingResume.id ? 'Save Changes' : 'Publish Resume'}</span>
@@ -827,24 +827,24 @@ export const AdminResumesPage: React.FC = () => {
 
       {/* PDF PREVIEW MODAL */}
       {previewResume && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="relative w-full max-w-4xl h-[90vh] bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md">
+          <div className="relative w-full max-w-4xl h-[90vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 shadow-2xl flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-850 shrink-0">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0] shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                   <FileText size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
                     {previewResume.title}
                     {previewResume.is_default && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-[10px]">
                         Default
                       </span>
                     )}
                   </h3>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-[#64748B]">
                     {previewResume.file_name} • {previewResume.version_label}
                   </p>
                 </div>
@@ -854,15 +854,15 @@ export const AdminResumesPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setPreviewZoom((z) => Math.max(50, z - 15))}
-                  className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                  className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]"
                   title="Zoom Out"
                 >
                   <ZoomOut size={16} />
                 </button>
-                <span className="text-xs font-mono text-zinc-400 w-12 text-center">{previewZoom}%</span>
+                <span className="text-xs font-mono text-[#64748B] w-12 text-center">{previewZoom}%</span>
                 <button
                   onClick={() => setPreviewZoom((z) => Math.min(200, z + 15))}
-                  className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white"
+                  className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]"
                   title="Zoom In"
                 >
                   <ZoomIn size={16} />
@@ -872,7 +872,7 @@ export const AdminResumesPage: React.FC = () => {
                   href={previewResume.file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] text-xs font-medium transition-colors"
                 >
                   <ExternalLink size={14} />
                   <span>Open Fullscreen</span>
@@ -889,7 +889,7 @@ export const AdminResumesPage: React.FC = () => {
 
                 <button
                   onClick={() => setPreviewResume(null)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors ml-2"
+                  className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-white transition-colors ml-2"
                 >
                   <X size={20} />
                 </button>
@@ -897,16 +897,16 @@ export const AdminResumesPage: React.FC = () => {
             </div>
 
             {/* PDF View Container */}
-            <div className="flex-1 mt-4 rounded-2xl bg-zinc-900 border border-zinc-850 overflow-hidden relative flex items-center justify-center">
+            <div className="flex-1 mt-4 rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden relative flex items-center justify-center">
               {previewResume.file_url ? (
                 <iframe
                   src={`${previewResume.file_url}#zoom=${previewZoom}`}
                   title={previewResume.title}
-                  className="w-full h-full border-0 rounded-2xl bg-zinc-900"
+                  className="w-full h-full border-0 rounded-2xl bg-white"
                 />
               ) : (
-                <div className="text-center p-8 text-zinc-400">
-                  <AlertTriangle size={32} className="mx-auto text-amber-400 mb-2" />
+                <div className="text-center p-8 text-[#64748B]">
+                  <AlertTriangle size={32} className="mx-auto text-amber-600 mb-2" />
                   <p className="text-sm font-medium">PDF file is currently unavailable for preview.</p>
                 </div>
               )}
@@ -917,26 +917,26 @@ export const AdminResumesPage: React.FC = () => {
 
       {/* DELETION CONFIRMATION DIALOG */}
       {deleteConfirmationId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-red-400 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-red-950/60 border border-red-500/30 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 shadow-2xl">
+            <div className="flex items-center gap-3 text-rose-600 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-red-500/30 flex items-center justify-center">
                 <Trash2 size={20} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Delete Resume Version?</h3>
-                <p className="text-xs text-zinc-400">This action will remove the resume and its record.</p>
+                <h3 className="text-base font-bold text-[#0F172A]">Delete Resume Version?</h3>
+                <p className="text-xs text-[#64748B]">This action will remove the resume and its record.</p>
               </div>
             </div>
 
-            <p className="text-xs text-zinc-400 leading-relaxed mb-6">
+            <p className="text-xs text-[#64748B] leading-relaxed mb-6">
               Are you sure you want to delete this resume? If this was the active default resume, another published resume will be automatically designated as default.
             </p>
 
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setDeleteConfirmationId(null)}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-medium transition-colors"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#334155] text-xs font-medium transition-colors"
               >
                 Cancel
               </button>

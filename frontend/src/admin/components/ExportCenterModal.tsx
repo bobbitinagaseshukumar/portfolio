@@ -38,123 +38,126 @@ export const ExportCenterModal: React.FC<ExportCenterModalProps> = ({ onClose })
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isExporting) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg bg-white border border-[#CBD5E1] rounded-2xl p-6 space-y-5 shadow-2xl text-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600">
               <Download size={18} />
             </div>
             <div>
-              <h3 className="text-base font-bold font-mono text-white">Data Export & Migration Center</h3>
-              <p className="text-xs font-mono text-zinc-400">Export portfolio records and portable bundles</p>
+              <h3 className="text-base font-bold text-[#0F172A]">Data Export &amp; Migration Center</h3>
+              <p className="text-xs text-[#64748B]">Export portfolio records and portable bundles</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-300 p-1">
+          <button
+            onClick={onClose}
+            aria-label="Close export modal"
+            className="text-[#64748B] hover:text-[#0F172A] p-1.5 rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
+          >
             <X size={18} />
           </button>
         </div>
 
-        {/* Format Selection */}
-        <div className="space-y-1.5 text-xs font-mono">
-          <label className="text-zinc-300 font-medium">Export File Format</label>
+        <div className="space-y-1.5 text-xs">
+          <label className="text-[#0F172A] font-bold block">Export File Format</label>
           <div className="grid grid-cols-3 gap-2.5">
             <button
               type="button"
               onClick={() => setFormat('json')}
-              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
+              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                 format === 'json'
-                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                  : 'bg-white border-[#CBD5E1] text-[#475569] hover:border-indigo-300'
               }`}
             >
-              <FileJson size={20} className={format === 'json' ? 'text-emerald-400' : 'text-zinc-500'} />
+              <FileJson size={20} className={format === 'json' ? 'text-emerald-600' : 'text-[#94A3B8]'} />
               <span className="font-bold">JSON</span>
-              <span className="text-[10px] text-zinc-500">Structured Data</span>
+              <span className="text-[10px] text-[#64748B]">Structured Data</span>
             </button>
 
             <button
               type="button"
               onClick={() => setFormat('csv')}
-              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
+              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                 format === 'csv'
-                  ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                  ? 'bg-sky-50 border-sky-400 text-sky-800'
+                  : 'bg-white border-[#CBD5E1] text-[#475569] hover:border-indigo-300'
               }`}
             >
-              <FileSpreadsheet size={20} className={format === 'csv' ? 'text-cyan-400' : 'text-zinc-500'} />
+              <FileSpreadsheet size={20} className={format === 'csv' ? 'text-sky-600' : 'text-[#94A3B8]'} />
               <span className="font-bold">CSV</span>
-              <span className="text-[10px] text-zinc-500">Tabular Sheets</span>
+              <span className="text-[10px] text-[#64748B]">Tabular Sheets</span>
             </button>
 
             <button
               type="button"
               onClick={() => setFormat('zip')}
-              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${
+              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                 format === 'zip'
-                  ? 'bg-purple-500/10 border-purple-500/40 text-purple-300'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                  ? 'bg-violet-50 border-violet-400 text-violet-800'
+                  : 'bg-white border-[#CBD5E1] text-[#475569] hover:border-indigo-300'
               }`}
             >
-              <Archive size={20} className={format === 'zip' ? 'text-purple-400' : 'text-zinc-500'} />
+              <Archive size={20} className={format === 'zip' ? 'text-violet-600' : 'text-[#94A3B8]'} />
               <span className="font-bold">ZIP Archive</span>
-              <span className="text-[10px] text-zinc-500">Full Archive</span>
+              <span className="text-[10px] text-[#64748B]">Full Archive</span>
             </button>
           </div>
         </div>
 
-        {/* Category Scope Selection */}
-        <div className="space-y-1.5 text-xs font-mono">
-          <label className="text-zinc-300 font-medium">Export Scope Category</label>
+        <div className="space-y-1.5 text-xs">
+          <label className="text-[#0F172A] font-bold block">Export Scope Category</label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white focus:outline-none focus:border-cyan-500/50"
+            className="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-indigo-500"
           >
             <option value="all">Complete Portfolio (All Categories)</option>
-            <option value="projects">Projects & Features</option>
-            <option value="skills">Skills & Categories</option>
-            <option value="education">Education & Marks</option>
-            <option value="experience">Experience & Internships</option>
-            <option value="certifications">Certifications & Licenses</option>
-            <option value="achievements">Honors & Achievements</option>
+            <option value="projects">Projects &amp; Features</option>
+            <option value="skills">Skills &amp; Categories</option>
+            <option value="education">Education &amp; Marks</option>
+            <option value="experience">Experience &amp; Internships</option>
+            <option value="certifications">Certifications &amp; Licenses</option>
+            <option value="achievements">Honors &amp; Achievements</option>
             <option value="documents">Uploaded Documents</option>
-            <option value="settings">Website Configuration & Themes</option>
+            <option value="settings">Website Configuration &amp; Themes</option>
           </select>
         </div>
 
-        {/* Security / Privacy Banner */}
-        <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-850 flex items-start gap-2.5 text-xs font-mono text-zinc-400">
-          <Shield size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+        <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5 text-xs text-[#475569]">
+          <Shield size={16} className="text-emerald-600 shrink-0 mt-0.5" />
           <p className="text-[11px] leading-relaxed">
-            <span className="text-white font-bold">Credential Privacy Guarantee:</span> Passwords,
+            <span className="text-[#0F172A] font-bold">Credential Privacy Guarantee:</span> Passwords,
             OTPs, active session tokens, and cloud service keys are automatically redacted from every export.
           </p>
         </div>
 
-        {/* Migration Package Callout */}
-        <div className="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/30 flex items-center justify-between text-xs font-mono text-cyan-200">
+        <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-3 text-xs text-sky-900">
           <div>
-            <p className="font-bold text-cyan-400">Self-Contained Migration Package</p>
-            <p className="text-[11px] text-zinc-400">Includes database dump, manifest, and instructions for new cloud hosting</p>
+            <p className="font-bold text-sky-800">Self-Contained Migration Package</p>
+            <p className="text-[11px] text-sky-700">Includes database dump, manifest, and instructions for hosting</p>
           </div>
           <button
             type="button"
             onClick={handleDownloadMigration}
-            className="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <ExternalLink size={12} />
             <span>Package</span>
           </button>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-300 transition-colors"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-semibold text-[#334155] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -162,7 +165,7 @@ export const ExportCenterModal: React.FC<ExportCenterModalProps> = ({ onClose })
             type="button"
             disabled={isExporting}
             onClick={handleDownload}
-            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
             <Download size={13} />
             <span>{isExporting ? 'Preparing File...' : 'Download Export'}</span>

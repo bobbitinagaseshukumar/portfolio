@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Mail, MapPin, Send, CheckCircle2, AlertCircle, Clock, MessageSquare } from 'lucide-react';
+import { Mail, MapPin, Send, CheckCircle2, AlertCircle, Clock, MessageSquare, Copy, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { analyticsTracker } from '../services/analyticsTracker';
 import { apiClient } from '../api/client';
 import { useCustomLinks } from '../context/CustomLinksContext';
 import { useAppearance } from '../context/AppearanceContext';
+import { useProfile } from '../hooks/useProfile';
 
 const INQUIRY_CATEGORIES = [
   { id: 'project', label: 'Project Collaboration' },
@@ -14,10 +15,28 @@ const INQUIRY_CATEGORIES = [
 ];
 
 export const ContactSection: React.FC = () => {
-  const { getLinksForLocation, trackClick } = useCustomLinks();
+  const { links, getLinksForLocation, trackClick } = useCustomLinks();
+  const { profile } = useProfile();
   const { getSectionFont } = useAppearance();
   const contactFont = getSectionFont('contact');
   const contactLinks = getLinksForLocation('contact');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const emailLink = links.find((l) => l.url.startsWith('mailto:'));
+  const displayEmail =
+    profile.email ||
+    (emailLink ? emailLink.url.replace(/^mailto:/i, '') : '') ||
+    'nagaseshukumarbobbiti@gmail.com';
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(displayEmail);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard unavailable
+    }
+  };
 
   const [formData, setFormData] = useState({
     name: '',
@@ -31,6 +50,7 @@ export const ContactSection: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'loading') return;
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       setStatus('error');
       setStatusMessage('Please fill in your name, email, and message.');
@@ -38,15 +58,16 @@ export const ContactSection: React.FC = () => {
     }
 
     setStatus('loading');
+    setStatusMessage('');
     analyticsTracker.trackContactAction('submit');
 
     try {
       const response = await apiClient.post<any>('/v1/inquiries', {
-        name: formData.name,
-        email: formData.email,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
         inquiryType: formData.inquiryType,
-        subject: formData.subject || `${formData.inquiryType.toUpperCase()} Inquiry from ${formData.name}`,
-        message: formData.message,
+        subject: formData.subject.trim() || `${formData.inquiryType.toUpperCase()} Inquiry from ${formData.name.trim()}`,
+        message: formData.message.trim(),
       });
 
       if (response && response.success) {
@@ -62,23 +83,13 @@ export const ContactSection: React.FC = () => {
           colors: ['#059669', '#315EFB', '#7C3AED'],
         });
       } else {
-        throw new Error('Fallback required');
+        throw new Error(response?.error || response?.message || 'Unable to submit inquiry right now.');
       }
-    } catch {
-      // Resilient local storage fallback
-      const existing = JSON.parse(localStorage.getItem('portfolio_messages') || '[]');
-      existing.push({ ...formData, date: new Date().toISOString() });
-      localStorage.setItem('portfolio_messages', JSON.stringify(existing));
-
-      setStatus('success');
-      setStatusMessage('Thank you! Your message has been safely received. I will review and reply within 24 hours.');
-      setFormData({ name: '', email: '', inquiryType: 'project', subject: '', message: '' });
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#059669', '#315EFB', '#7C3AED'],
-      });
+    } catch (err: any) {
+      setStatus('error');
+      setStatusMessage(
+        err?.message || `Could not reach the messaging service right now. Please email ${displayEmail} directly or try again shortly.`
+      );
     }
   };
 
@@ -145,16 +156,26 @@ export const ContactSection: React.FC = () => {
                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <Mail size={22} />
                 </div>
-                <div>
+                <div className="flex-1 min-w-0">
                   <span className="block text-[10px] font-mono uppercase tracking-wider text-[#94A3B8] font-bold">
                     Primary Email
                   </span>
-                  <a
-                    href="mailto:contact@nagaseshukumar.dev"
-                    className="text-sm sm:text-base font-bold text-[#0F172A] hover:text-emerald-600 transition-colors"
-                  >
-                    contact@nagaseshukumar.dev
-                  </a>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <a
+                      href={`mailto:${displayEmail}`}
+                      className="text-sm sm:text-base font-bold text-[#0F172A] hover:text-emerald-600 transition-colors truncate"
+                    >
+                      {displayEmail}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-emerald-50 border border-[#E2E8F0] hover:border-emerald-300 text-[11px] font-bold text-[#334155] hover:text-emerald-700 transition-colors cursor-pointer shrink-0"
+                    >
+                      {copiedEmail ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                      <span>{copiedEmail ? 'Copied!' : 'Copy'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 

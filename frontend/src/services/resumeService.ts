@@ -33,7 +33,9 @@ export interface ResumeStats {
   defaultResumeId: string | null;
 }
 
-const API_BASE = '/api/v1';
+import { apiClient } from './apiClient';
+
+const getApiBase = () => `${apiClient.getBaseURL()}/v1`;
 
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
@@ -47,33 +49,33 @@ export const resumeService = {
     if (params?.category && params.category !== 'all') query.set('category', params.category);
     if (params?.search) query.set('search', params.search);
 
-    const res = await fetch(`${API_BASE}/resumes?${query.toString()}`);
+    const res = await fetch(`${getApiBase()}/resumes?${query.toString()}`);
     const json = await res.json();
     if (!res.ok) throw new Error(json.message || 'Failed to fetch resumes');
     return json.data || [];
   },
 
   async getDefaultResume(): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/resumes/default`);
+    const res = await fetch(`${getApiBase()}/resumes/default`);
     const json = await res.json();
     if (!res.ok) throw new Error(json.message || 'Failed to fetch default resume');
     return json.data;
   },
 
   async getPublicResumeById(id: string): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/resumes/${id}`);
+    const res = await fetch(`${getApiBase()}/resumes/${id}`);
     const json = await res.json();
     if (!res.ok) throw new Error(json.message || 'Resume not found');
     return json.data;
   },
 
   getDownloadUrl(id: string): string {
-    return `${API_BASE}/resumes/${id}/download`;
+    return `${getApiBase()}/resumes/${id}/download`;
   },
 
   // Admin
   async getAllResumesAdmin(): Promise<{ resumes: ResumeItem[]; stats: ResumeStats }> {
-    const res = await fetch(`${API_BASE}/admin/resumes`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes`, {
       headers: {
         ...getAuthHeader(),
       },
@@ -84,7 +86,7 @@ export const resumeService = {
   },
 
   async getResumeByIdAdmin(id: string): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}`, {
       headers: {
         ...getAuthHeader(),
       },
@@ -95,7 +97,7 @@ export const resumeService = {
   },
 
   async createResume(data: Partial<ResumeItem>): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/admin/resumes`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -109,7 +111,7 @@ export const resumeService = {
   },
 
   async updateResume(id: string, data: Partial<ResumeItem>): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -123,7 +125,7 @@ export const resumeService = {
   },
 
   async deleteResume(id: string): Promise<{ deletedId: string }> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}`, {
       method: 'DELETE',
       headers: {
         ...getAuthHeader(),
@@ -141,7 +143,7 @@ export const resumeService = {
     fileSizeBytes: number;
     mimeType: string;
   }> {
-    const res = await fetch(`${API_BASE}/admin/resumes/upload`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/upload`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -158,7 +160,7 @@ export const resumeService = {
     id: string,
     payload: { fileUrl: string; filePath?: string; fileName?: string; fileSizeBytes?: number; mimeType?: string }
   ): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}/replace-file`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}/replace-file`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -172,7 +174,7 @@ export const resumeService = {
   },
 
   async setDefaultResume(id: string): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}/set-default`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}/set-default`, {
       method: 'POST',
       headers: {
         ...getAuthHeader(),
@@ -184,7 +186,7 @@ export const resumeService = {
   },
 
   async togglePublish(id: string, publish: boolean): Promise<ResumeItem> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}/publish`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}/publish`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -198,7 +200,7 @@ export const resumeService = {
   },
 
   async reorderResumes(ids: string[]): Promise<ResumeItem[]> {
-    const res = await fetch(`${API_BASE}/admin/resumes/reorder`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/reorder`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -212,7 +214,7 @@ export const resumeService = {
   },
 
   async restoreDefaults(): Promise<ResumeItem[]> {
-    const res = await fetch(`${API_BASE}/admin/resumes/restore-defaults`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/restore-defaults`, {
       method: 'POST',
       headers: {
         ...getAuthHeader(),
@@ -233,7 +235,7 @@ export const resumeService = {
     status: string;
     isDefault: boolean;
   }> {
-    const res = await fetch(`${API_BASE}/admin/resumes/${id}/preview`, {
+    const res = await fetch(`${getApiBase()}/admin/resumes/${id}/preview`, {
       headers: {
         ...getAuthHeader(),
       },

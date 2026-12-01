@@ -322,15 +322,15 @@ export const AdminProjectsPage: React.FC = () => {
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
+            <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600">
               <FolderKanban className="w-7 h-7" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Project Management</h1>
-              <p className="text-sm text-gray-400 mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">Project Management</h1>
+              <p className="text-sm text-[#64748B] mt-1">
                 Manage showcase portfolio projects, detailed case studies, technical stacks, gallery images & live links.
               </p>
             </div>
@@ -340,14 +340,14 @@ export const AdminProjectsPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white border border-gray-700 text-sm font-medium transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] hover:text-white border border-[#CBD5E1] text-sm font-medium transition-colors flex items-center gap-2"
           >
-            <Layers className="w-4 h-4 text-emerald-400" />
+            <Layers className="w-4 h-4 text-emerald-600" />
             Categories ({categories.length})
           </button>
           <button
             onClick={handleRestoreDefaults}
-            className="px-3.5 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 border border-gray-700 text-sm font-medium transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] border border-[#CBD5E1] text-sm font-medium transition-colors flex items-center gap-2"
             title="Restore initial 3 portfolio baseline projects"
           >
             <RefreshCw className="w-4 h-4" />
@@ -365,24 +365,24 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Alert Messages */}
       {error && (
-        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm flex items-center justify-between">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-600 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 flex-shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-rose-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-rose-600 hover:text-[#0F172A]">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {successMessage && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-sm flex items-center justify-between">
+        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
             <span>{successMessage}</span>
           </div>
-          <button onClick={() => setSuccessMessage(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessMessage(null)} className="text-emerald-600 hover:text-[#0F172A]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -390,64 +390,64 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Projects</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-[#64748B] uppercase tracking-wider">Total Projects</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-white">{metrics.total}</span>
-            <FolderKanban className="w-5 h-5 text-gray-500" />
+            <span className="text-2xl font-bold text-[#0F172A]">{metrics.total}</span>
+            <FolderKanban className="w-5 h-5 text-[#64748B]" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-emerald-400 uppercase tracking-wider">Published</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-emerald-600 uppercase tracking-wider">Published</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-emerald-400">{metrics.published}</span>
+            <span className="text-2xl font-bold text-emerald-600">{metrics.published}</span>
             <CheckCircle2 className="w-5 h-5 text-emerald-500/60" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-amber-400 uppercase tracking-wider">Drafts</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-amber-600 uppercase tracking-wider">Drafts</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-amber-400">{metrics.drafts}</span>
+            <span className="text-2xl font-bold text-amber-600">{metrics.drafts}</span>
             <Clock className="w-5 h-5 text-amber-500/60" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-purple-400 uppercase tracking-wider">Featured</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-violet-600 uppercase tracking-wider">Featured</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-purple-400">{metrics.featured}</span>
+            <span className="text-2xl font-bold text-violet-600">{metrics.featured}</span>
             <Star className="w-5 h-5 text-purple-500/60" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
-          <span className="text-xs font-medium text-blue-400 uppercase tracking-wider">Categories</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
+          <span className="text-xs font-medium text-blue-600 uppercase tracking-wider">Categories</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-blue-400">{metrics.categoriesCount}</span>
+            <span className="text-2xl font-bold text-blue-600">{metrics.categoriesCount}</span>
             <Layers className="w-5 h-5 text-blue-500/60" />
           </div>
         </div>
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-96">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
           <input
             type="text"
             placeholder="Search projects by title, description, tech..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-gray-950 border border-gray-800 rounded-lg pl-10 pr-4 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-emerald-500/50"
+            className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg pl-10 pr-4 py-2 text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-emerald-500/50"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Category Dropdown */}
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-500" />
+            <Filter className="w-4 h-4 text-[#64748B]" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-300 focus:outline-none focus:border-emerald-500/50"
+              className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#334155] focus:outline-none focus:border-emerald-500/50"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -459,13 +459,13 @@ export const AdminProjectsPage: React.FC = () => {
           </div>
 
           {/* Status Tabs */}
-          <div className="flex items-center bg-gray-950 p-1 rounded-lg border border-gray-800 text-xs">
+          <div className="flex items-center bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0] text-xs">
             {['all', 'published', 'draft', 'featured', 'archived'].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1.5 rounded-md capitalize font-medium transition-colors ${
-                  statusFilter === st ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:text-gray-200'
+                  statusFilter === st ? 'bg-emerald-600 text-white' : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 {st}
@@ -477,15 +477,15 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Project Card Listing */}
       {isLoading ? (
-        <div className="py-20 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
+        <div className="py-20 text-center text-[#64748B] flex flex-col items-center justify-center gap-3">
           <RefreshCw className="w-8 h-8 animate-spin text-emerald-500" />
           <span>Loading project records...</span>
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="py-20 text-center border border-dashed border-gray-800 rounded-xl p-8 bg-gray-900/30">
+        <div className="py-20 text-center border border-dashed border-[#E2E8F0] rounded-xl p-8 bg-white">
           <FolderKanban className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-          <h3 className="text-lg font-medium text-gray-300">No projects match the current filter</h3>
-          <p className="text-sm text-gray-500 mt-1">Try clearing your search query or add a new project showcase.</p>
+          <h3 className="text-lg font-medium text-[#334155]">No projects match the current filter</h3>
+          <p className="text-sm text-[#64748B] mt-1">Try clearing your search query or add a new project showcase.</p>
           <button
             onClick={openCreateModal}
             className="mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg inline-flex items-center gap-2"
@@ -498,16 +498,16 @@ export const AdminProjectsPage: React.FC = () => {
           {filteredProjects.map((project, index) => (
             <div
               key={project.id}
-              className={`bg-gray-900/80 border rounded-xl p-5 transition-all flex flex-col lg:flex-row gap-5 items-start lg:items-center justify-between ${
+              className={`bg-white border rounded-xl p-5 transition-all flex flex-col lg:flex-row gap-5 items-start lg:items-center justify-between ${
                 project.is_featured
                   ? 'border-purple-500/30 shadow-lg shadow-purple-950/20'
-                  : 'border-gray-800 hover:border-gray-700'
+                  : 'border-[#E2E8F0] hover:border-[#CBD5E1]'
               } ${project.is_draft ? 'opacity-85' : ''}`}
             >
               {/* Left / Thumbnail + Core Details */}
               <div className="flex flex-col sm:flex-row gap-4 items-start w-full lg:w-2/3">
                 {/* Thumbnail Image */}
-                <div className="relative w-full sm:w-44 h-28 rounded-lg overflow-hidden bg-gray-950 border border-gray-800 flex-shrink-0 flex items-center justify-center">
+                <div className="relative w-full sm:w-44 h-28 rounded-lg overflow-hidden bg-[#F8FAFC] border border-[#E2E8F0] flex-shrink-0 flex items-center justify-center">
                   {project.thumbnail_url || project.cover_image_url ? (
                     <img
                       src={project.thumbnail_url || project.cover_image_url}
@@ -527,48 +527,48 @@ export const AdminProjectsPage: React.FC = () => {
                 {/* Details */}
                 <div className="space-y-2 flex-grow min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 text-xs rounded-full font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 text-xs rounded-full font-medium bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                       {project.category || 'Full-Stack'}
                     </span>
 
                     {/* Status Pill */}
                     {project.is_draft || project.status === 'draft' ? (
-                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/20">
                         Draft
                       </span>
                     ) : project.is_archived || project.status === 'archived' ? (
-                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-gray-500/10 text-gray-400 border border-gray-500/20">
+                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-gray-500/10 text-[#64748B] border border-gray-500/20">
                         Archived
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                         Published
                       </span>
                     )}
 
                     {project.show_status && (
-                      <span className="text-[11px] text-gray-400 capitalize px-1.5 py-0.5 bg-gray-800 rounded">
+                      <span className="text-[11px] text-[#64748B] capitalize px-1.5 py-0.5 bg-[#F1F5F9] rounded">
                         ● {project.project_status.replace('_', ' ')}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-lg font-bold text-white tracking-tight truncate">{project.title}</h3>
-                  <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed">{project.description}</p>
+                  <h3 className="text-lg font-bold text-[#0F172A] tracking-tight truncate">{project.title}</h3>
+                  <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">{project.description}</p>
 
                   {/* Technologies Badges */}
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     {(project.technologies || []).slice(0, 5).map((tech) => (
                       <span
                         key={tech}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded bg-gray-950 border border-gray-800 text-gray-300"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#334155]"
                       >
-                        <TechIcon name={tech} className="w-3 h-3 text-emerald-400" />
+                        <TechIcon name={tech} className="w-3 h-3 text-emerald-600" />
                         {tech}
                       </span>
                     ))}
                     {(project.technologies || []).length > 5 && (
-                      <span className="text-[10px] text-gray-500">
+                      <span className="text-[10px] text-[#64748B]">
                         +{(project.technologies || []).length - 5} more
                       </span>
                     )}
@@ -577,13 +577,13 @@ export const AdminProjectsPage: React.FC = () => {
               </div>
 
               {/* Right / Actions & Order */}
-              <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end border-t lg:border-t-0 border-gray-800/80 pt-3 lg:pt-0">
+              <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end border-t lg:border-t-0 border-[#E2E8F0] pt-3 lg:pt-0">
                 {/* Reorder Up / Down */}
-                <div className="flex items-center border border-gray-800 rounded-lg overflow-hidden bg-gray-950 mr-2">
+                <div className="flex items-center border border-[#E2E8F0] rounded-lg overflow-hidden bg-[#F8FAFC] mr-2">
                   <button
                     onClick={() => handleMove(index, 'up')}
                     disabled={index === 0}
-                    className="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition-colors"
+                    className="p-2 text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 transition-colors"
                     title="Move up in order"
                   >
                     <ArrowUp className="w-4 h-4" />
@@ -591,7 +591,7 @@ export const AdminProjectsPage: React.FC = () => {
                   <button
                     onClick={() => handleMove(index, 'down')}
                     disabled={index === projects.length - 1}
-                    className="p-2 text-gray-400 hover:text-white disabled:opacity-30 border-l border-gray-800 transition-colors"
+                    className="p-2 text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 border-l border-[#E2E8F0] transition-colors"
                     title="Move down in order"
                   >
                     <ArrowDown className="w-4 h-4" />
@@ -601,7 +601,7 @@ export const AdminProjectsPage: React.FC = () => {
                 {/* Preview */}
                 <button
                   onClick={() => setPreviewProject(project)}
-                  className="p-2 text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                  className="p-2 text-[#64748B] hover:text-white bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                   title="Multi-device live preview"
                 >
                   <Eye className="w-4 h-4" />
@@ -610,7 +610,7 @@ export const AdminProjectsPage: React.FC = () => {
                 {/* Duplicate */}
                 <button
                   onClick={() => handleDuplicate(project.id)}
-                  className="p-2 text-gray-400 hover:text-cyan-400 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                  className="p-2 text-[#64748B] hover:text-sky-600 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                   title="Duplicate as new draft copy"
                 >
                   <Copy className="w-4 h-4" />
@@ -619,7 +619,7 @@ export const AdminProjectsPage: React.FC = () => {
                 {/* Edit */}
                 <button
                   onClick={() => openEditModal(project)}
-                  className="p-2 text-gray-400 hover:text-emerald-400 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                  className="p-2 text-[#64748B] hover:text-emerald-600 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                   title="Edit project details"
                 >
                   <Edit2 className="w-4 h-4" />
@@ -628,7 +628,7 @@ export const AdminProjectsPage: React.FC = () => {
                 {/* Delete */}
                 <button
                   onClick={() => setDeleteConfirmationId(project.id)}
-                  className="p-2 text-gray-400 hover:text-rose-400 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                  className="p-2 text-[#64748B] hover:text-rose-600 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                   title="Delete project"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -641,19 +641,19 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmationId && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-400">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3 text-rose-600">
               <AlertTriangle className="w-6 h-6 flex-shrink-0" />
-              <h3 className="text-lg font-bold text-white">Delete Project</h3>
+              <h3 className="text-lg font-bold text-[#0F172A]">Delete Project</h3>
             </div>
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-[#334155]">
               Are you sure you want to permanently delete this project? Shared technologies and skills will remain safe.
             </p>
             <div className="flex items-center justify-end gap-3 pt-3">
               <button
                 onClick={() => setDeleteConfirmationId(null)}
-                className="px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg bg-gray-800 hover:bg-gray-700"
+                className="px-4 py-2 text-sm text-[#64748B] hover:text-white rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0]"
               >
                 Cancel
               </button>
@@ -670,38 +670,38 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Multi-Device Live Preview Modal */}
       {previewProject && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col p-4 sm:p-6 overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex flex-col p-4 sm:p-6 overflow-hidden">
           {/* Preview Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-white">Live Project Preview:</span>
-              <span className="text-sm text-emerald-400 font-medium">{previewProject.title}</span>
+              <span className="text-sm font-semibold text-[#0F172A]">Live Project Preview:</span>
+              <span className="text-sm text-emerald-600 font-medium">{previewProject.title}</span>
               {previewProject.is_draft && (
-                <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 border border-amber-500/30">
                   Draft Mode
                 </span>
               )}
             </div>
 
             {/* Viewport Switcher */}
-            <div className="flex items-center gap-2 bg-gray-900 border border-gray-800 p-1 rounded-lg">
+            <div className="flex items-center gap-2 bg-white border border-[#E2E8F0] p-1 rounded-lg">
               <button
                 onClick={() => setPreviewViewport('desktop')}
-                className={`p-1.5 rounded ${previewViewport === 'desktop' ? 'bg-emerald-600 text-white' : 'text-gray-400'}`}
+                className={`p-1.5 rounded ${previewViewport === 'desktop' ? 'bg-emerald-600 text-white' : 'text-[#64748B]'}`}
                 title="Desktop (1200px)"
               >
                 <Monitor className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setPreviewViewport('tablet')}
-                className={`p-1.5 rounded ${previewViewport === 'tablet' ? 'bg-emerald-600 text-white' : 'text-gray-400'}`}
+                className={`p-1.5 rounded ${previewViewport === 'tablet' ? 'bg-emerald-600 text-white' : 'text-[#64748B]'}`}
                 title="Tablet (768px)"
               >
                 <Tablet className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setPreviewViewport('mobile')}
-                className={`p-1.5 rounded ${previewViewport === 'mobile' ? 'bg-emerald-600 text-white' : 'text-gray-400'}`}
+                className={`p-1.5 rounded ${previewViewport === 'mobile' ? 'bg-emerald-600 text-white' : 'text-[#64748B]'}`}
                 title="Mobile (375px)"
               >
                 <Smartphone className="w-4 h-4" />
@@ -710,7 +710,7 @@ export const AdminProjectsPage: React.FC = () => {
 
             <button
               onClick={() => setPreviewProject(null)}
-              className="p-1.5 text-gray-400 hover:text-white rounded-lg bg-gray-800"
+              className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg bg-[#F1F5F9]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -719,7 +719,7 @@ export const AdminProjectsPage: React.FC = () => {
           {/* Preview Stage Container */}
           <div className="flex-1 overflow-auto flex items-center justify-center p-4">
             <div
-              className={`bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl overflow-y-auto max-h-[85vh] transition-all duration-300 p-6 ${
+              className={`bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl shadow-2xl overflow-y-auto max-h-[85vh] transition-all duration-300 p-6 ${
                 previewViewport === 'desktop'
                   ? 'w-[1100px]'
                   : previewViewport === 'tablet'
@@ -728,7 +728,7 @@ export const AdminProjectsPage: React.FC = () => {
               }`}
             >
               {/* Hero Image */}
-              <div className="w-full h-64 rounded-xl overflow-hidden bg-gray-900 mb-6 border border-gray-800 relative">
+              <div className="w-full h-64 rounded-xl overflow-hidden bg-white mb-6 border border-[#E2E8F0] relative">
                 {previewProject.cover_image_url || previewProject.thumbnail_url ? (
                   <img
                     src={previewProject.cover_image_url || previewProject.thumbnail_url}
@@ -742,11 +742,11 @@ export const AdminProjectsPage: React.FC = () => {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                  <span className="px-3 py-1 bg-emerald-500/20 backdrop-blur-md text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-semibold">
+                  <span className="px-3 py-1 bg-emerald-500/20 backdrop-blur-md text-emerald-700 border border-emerald-500/30 rounded-full text-xs font-semibold">
                     {previewProject.category}
                   </span>
                   {previewProject.show_status && (
-                    <span className="px-2.5 py-0.5 bg-black/60 backdrop-blur text-gray-300 rounded text-xs">
+                    <span className="px-2.5 py-0.5 bg-slate-900/45 backdrop-blur text-[#334155] rounded text-xs">
                       ● {previewProject.project_status}
                     </span>
                   )}
@@ -754,22 +754,22 @@ export const AdminProjectsPage: React.FC = () => {
               </div>
 
               {/* Title & Tagline */}
-              <h2 className="text-2xl font-bold text-white mb-2">{previewProject.title}</h2>
+              <h2 className="text-2xl font-bold text-[#0F172A] mb-2">{previewProject.title}</h2>
               {previewProject.tagline && (
-                <p className="text-emerald-400 text-sm font-medium mb-4">{previewProject.tagline}</p>
+                <p className="text-emerald-600 text-sm font-medium mb-4">{previewProject.tagline}</p>
               )}
-              <p className="text-gray-300 text-sm leading-relaxed mb-6">{previewProject.description}</p>
+              <p className="text-[#334155] text-sm leading-relaxed mb-6">{previewProject.description}</p>
 
               {/* Tech Badges */}
               <div className="mb-6">
-                <h4 className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2">Technologies</h4>
+                <h4 className="text-xs uppercase tracking-wider text-[#64748B] font-semibold mb-2">Technologies</h4>
                 <div className="flex flex-wrap gap-2">
                   {(previewProject.technologies || []).map((t) => (
                     <span
                       key={t}
-                      className="px-2.5 py-1 text-xs rounded-md bg-gray-900 border border-gray-800 text-gray-200 flex items-center gap-1.5"
+                      className="px-2.5 py-1 text-xs rounded-md bg-white border border-[#E2E8F0] text-[#0F172A] flex items-center gap-1.5"
                     >
-                      <TechIcon name={t} className="w-3.5 h-3.5 text-emerald-400" />
+                      <TechIcon name={t} className="w-3.5 h-3.5 text-emerald-600" />
                       {t}
                     </span>
                   ))}
@@ -778,12 +778,12 @@ export const AdminProjectsPage: React.FC = () => {
 
               {/* Key Features */}
               {previewProject.features && previewProject.features.length > 0 && (
-                <div className="mb-6 bg-gray-900/50 p-4 rounded-xl border border-gray-800">
-                  <h4 className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-3">Key Highlights</h4>
-                  <ul className="space-y-2 text-sm text-gray-300">
+                <div className="mb-6 bg-white p-4 rounded-xl border border-[#E2E8F0]">
+                  <h4 className="text-xs uppercase tracking-wider text-[#64748B] font-semibold mb-3">Key Highlights</h4>
+                  <ul className="space-y-2 text-sm text-[#334155]">
                     {previewProject.features.map((feat, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -795,22 +795,22 @@ export const AdminProjectsPage: React.FC = () => {
               {(previewProject.challenges || previewProject.solutions) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                   {previewProject.challenges && (
-                    <div className="p-4 bg-gray-900/40 border border-gray-800/80 rounded-xl">
-                      <h5 className="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-1.5">Engineering Challenge</h5>
-                      <p className="text-xs text-gray-300 leading-relaxed">{previewProject.challenges}</p>
+                    <div className="p-4 bg-white border border-[#E2E8F0] rounded-xl">
+                      <h5 className="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-1.5">Engineering Challenge</h5>
+                      <p className="text-xs text-[#334155] leading-relaxed">{previewProject.challenges}</p>
                     </div>
                   )}
                   {previewProject.solutions && (
-                    <div className="p-4 bg-gray-900/40 border border-gray-800/80 rounded-xl">
-                      <h5 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1.5">Architectural Solution</h5>
-                      <p className="text-xs text-gray-300 leading-relaxed">{previewProject.solutions}</p>
+                    <div className="p-4 bg-white border border-[#E2E8F0] rounded-xl">
+                      <h5 className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1.5">Architectural Solution</h5>
+                      <p className="text-xs text-[#334155] leading-relaxed">{previewProject.solutions}</p>
                     </div>
                   )}
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-800">
+              <div className="flex flex-wrap gap-3 pt-4 border-t border-[#E2E8F0]">
                 {previewProject.live_url && (
                   <a
                     href={previewProject.live_url}
@@ -826,7 +826,7 @@ export const AdminProjectsPage: React.FC = () => {
                     href={previewProject.github_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border border-gray-700"
+                    className="px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border border-[#CBD5E1]"
                   >
                     GitHub Repository
                   </a>
@@ -839,21 +839,21 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Edit / Create Drawer Modal (Full Form) */}
       {editingProject && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex justify-end">
-          <div className="bg-gray-900 border-l border-gray-800 w-full max-w-3xl h-full flex flex-col shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex justify-end">
+          <div className="bg-white border-l border-[#E2E8F0] w-full max-w-3xl h-full flex flex-col shadow-2xl">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-gray-800 flex items-center justify-between">
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-[#0F172A]">
                   {editingProject.id ? 'Edit Project' : 'Add New Portfolio Project'}
                 </h2>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   Complete technical specification, media, and architectural highlights.
                 </p>
               </div>
               <button
                 onClick={() => setEditingProject(null)}
-                className="p-1.5 text-gray-400 hover:text-white rounded-lg bg-gray-800"
+                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg bg-[#F1F5F9]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -863,12 +863,12 @@ export const AdminProjectsPage: React.FC = () => {
             <form onSubmit={handleSaveProject} className="flex-1 overflow-y-auto p-6 space-y-6">
               {/* 1. Basic Info */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   1. Project Identification
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">
+                    <label className="block text-xs font-medium text-[#334155] mb-1">
                       Project Title <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -877,34 +877,34 @@ export const AdminProjectsPage: React.FC = () => {
                       value={editingProject.title || ''}
                       onChange={(e) => setEditingProject({ ...editingProject, title: e.target.value })}
                       placeholder="e.g. Real-Time 3D Hulk Ground Smash"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">URL Slug</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">URL Slug</label>
                     <input
                       type="text"
                       value={editingProject.slug || ''}
                       onChange={(e) => setEditingProject({ ...editingProject, slug: e.target.value })}
                       placeholder="hulk-3d-ground-smash"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Tagline</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1">Tagline</label>
                   <input
                     type="text"
                     value={editingProject.tagline || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, tagline: e.target.value })}
                     placeholder="Short punchy 1-line summary"
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-[#334155] mb-1">
                     Short Description <span className="text-rose-500">*</span>
                   </label>
                   <textarea
@@ -913,30 +913,30 @@ export const AdminProjectsPage: React.FC = () => {
                     value={editingProject.description || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
                     placeholder="Card summary shown in portfolio listing"
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Detailed Case Study</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1">Detailed Case Study</label>
                   <textarea
                     rows={4}
                     value={editingProject.detailed_description || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, detailed_description: e.target.value })}
                     placeholder="In-depth narrative, problem statement, and technical architecture"
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               {/* 2. Classification & Lifecycle */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   2. Classification & Status
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Category</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Category</label>
                     <select
                       value={editingProject.category_id || ''}
                       onChange={(e) => {
@@ -947,7 +947,7 @@ export const AdminProjectsPage: React.FC = () => {
                           category: cat?.name || 'Uncategorized',
                         });
                       }}
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -958,13 +958,13 @@ export const AdminProjectsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Project Status</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Project Status</label>
                     <select
                       value={editingProject.project_status || 'completed'}
                       onChange={(e) =>
                         setEditingProject({ ...editingProject, project_status: e.target.value as any })
                       }
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500 capitalize"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500 capitalize"
                     >
                       <option value="completed">Completed</option>
                       <option value="in_progress">In Progress</option>
@@ -975,7 +975,7 @@ export const AdminProjectsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Publish Lifecycle</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Publish Lifecycle</label>
                     <select
                       value={editingProject.status || 'published'}
                       onChange={(e) =>
@@ -986,7 +986,7 @@ export const AdminProjectsPage: React.FC = () => {
                           is_archived: e.target.value === 'archived',
                         })
                       }
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       <option value="published">Published</option>
                       <option value="draft">Draft (Private)</option>
@@ -997,32 +997,32 @@ export const AdminProjectsPage: React.FC = () => {
 
                 {/* Toggles */}
                 <div className="flex flex-wrap gap-6 pt-2">
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#334155]">
                     <input
                       type="checkbox"
                       checked={Boolean(editingProject.is_featured)}
                       onChange={(e) => setEditingProject({ ...editingProject, is_featured: e.target.checked })}
-                      className="rounded bg-gray-950 border-gray-800 text-emerald-600 focus:ring-0 w-4 h-4"
+                      className="rounded bg-[#F8FAFC] border-[#E2E8F0] text-emerald-600 focus:ring-0 w-4 h-4"
                     />
                     <span>Featured in Hero/Showcase</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#334155]">
                     <input
                       type="checkbox"
                       checked={editingProject.is_visible !== false}
                       onChange={(e) => setEditingProject({ ...editingProject, is_visible: e.target.checked })}
-                      className="rounded bg-gray-950 border-gray-800 text-emerald-600 focus:ring-0 w-4 h-4"
+                      className="rounded bg-[#F8FAFC] border-[#E2E8F0] text-emerald-600 focus:ring-0 w-4 h-4"
                     />
                     <span>Visible in Public Catalog</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#334155]">
                     <input
                       type="checkbox"
                       checked={editingProject.show_status !== false}
                       onChange={(e) => setEditingProject({ ...editingProject, show_status: e.target.checked })}
-                      className="rounded bg-gray-950 border-gray-800 text-emerald-600 focus:ring-0 w-4 h-4"
+                      className="rounded bg-[#F8FAFC] border-[#E2E8F0] text-emerald-600 focus:ring-0 w-4 h-4"
                     />
                     <span>Show Status Badge</span>
                   </label>
@@ -1031,7 +1031,7 @@ export const AdminProjectsPage: React.FC = () => {
 
               {/* 3. Media & URLs */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   3. Media & External Links
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1063,7 +1063,7 @@ export const AdminProjectsPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">GitHub Repo URL</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">GitHub Repo URL</label>
                     <input
                       type="url"
                       value={editingProject.github_url || ''}
@@ -1075,11 +1075,11 @@ export const AdminProjectsPage: React.FC = () => {
                         })
                       }
                       placeholder="https://github.com/..."
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Live Deployment URL</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Live Deployment URL</label>
                     <input
                       type="url"
                       value={editingProject.live_url || ''}
@@ -1091,7 +1091,7 @@ export const AdminProjectsPage: React.FC = () => {
                         })
                       }
                       placeholder="https://..."
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1109,7 +1109,7 @@ export const AdminProjectsPage: React.FC = () => {
 
               {/* 4. Technologies & Skills */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   4. Technologies & Tools
                 </h3>
                 <div className="flex gap-2">
@@ -1124,29 +1124,29 @@ export const AdminProjectsPage: React.FC = () => {
                       }
                     }}
                     placeholder="Add technology (e.g. Three.js, Docker, FastAPI)"
-                    className="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={addTech}
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium rounded-lg"
+                    className="px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-medium rounded-lg"
                   >
                     Add
                   </button>
                 </div>
 
-                <div className="flex flex-wrap gap-2 min-h-10 p-3 bg-gray-950/60 rounded-xl border border-gray-800">
+                <div className="flex flex-wrap gap-2 min-h-10 p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
                   {(editingProject.technologies || []).map((t) => (
                     <span
                       key={t}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gray-900 border border-gray-700 text-gray-200 text-xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-[#CBD5E1] text-[#0F172A] text-xs"
                     >
-                      <TechIcon name={t} className="w-3.5 h-3.5 text-emerald-400" />
+                      <TechIcon name={t} className="w-3.5 h-3.5 text-emerald-600" />
                       {t}
                       <button
                         type="button"
                         onClick={() => removeTech(t)}
-                        className="text-gray-500 hover:text-rose-400 ml-1"
+                        className="text-[#64748B] hover:text-rose-600 ml-1"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1157,7 +1157,7 @@ export const AdminProjectsPage: React.FC = () => {
 
               {/* 5. Key Highlights / Features */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   5. Key Features & Highlights
                 </h3>
                 <div className="flex gap-2">
@@ -1172,12 +1172,12 @@ export const AdminProjectsPage: React.FC = () => {
                       }
                     }}
                     placeholder="e.g. Procedural ground fracture shockwaves rendered at 60 FPS"
-                    className="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={addFeature}
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-medium rounded-lg"
+                    className="px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-sm font-medium rounded-lg"
                   >
                     Add
                   </button>
@@ -1187,16 +1187,16 @@ export const AdminProjectsPage: React.FC = () => {
                   {(editingProject.features || []).map((feat, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-2.5 bg-gray-950/80 border border-gray-800 rounded-lg text-xs text-gray-200"
+                      className="flex items-center justify-between p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A]"
                     >
                       <span className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                         {feat}
                       </span>
                       <button
                         type="button"
                         onClick={() => removeFeature(idx)}
-                        className="text-gray-500 hover:text-rose-400"
+                        className="text-[#64748B] hover:text-rose-600"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1207,27 +1207,27 @@ export const AdminProjectsPage: React.FC = () => {
 
               {/* 6. Challenges & Solutions */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   6. Engineering Case Study (Challenges & Solutions)
                 </h3>
                 <div>
-                  <label className="block text-xs font-medium text-amber-400 mb-1">Engineering Challenges</label>
+                  <label className="block text-xs font-medium text-amber-600 mb-1">Engineering Challenges</label>
                   <textarea
                     rows={2}
                     value={editingProject.challenges || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, challenges: e.target.value })}
                     placeholder="Key technical hurdles encountered during design or deployment..."
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-emerald-400 mb-1">Architectural Solutions</label>
+                  <label className="block text-xs font-medium text-emerald-600 mb-1">Architectural Solutions</label>
                   <textarea
                     rows={2}
                     value={editingProject.solutions || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, solutions: e.target.value })}
                     placeholder="How the challenge was overcome using specific patterns or algorithms..."
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -1267,11 +1267,11 @@ export const AdminProjectsPage: React.FC = () => {
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="sticky bottom-0 bg-gray-900 border-t border-gray-800 pt-4 flex items-center justify-end gap-3">
+              <div className="sticky bottom-0 bg-white border-t border-[#E2E8F0] pt-4 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingProject(null)}
-                  className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg"
+                  className="px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-sm font-medium rounded-lg"
                 >
                   Cancel
                 </button>
@@ -1291,16 +1291,16 @@ export const AdminProjectsPage: React.FC = () => {
 
       {/* Category Management Modal */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl max-w-lg w-full p-6 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-800 pb-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl max-w-lg w-full p-6 space-y-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
               <div className="flex items-center gap-2.5">
-                <Layers className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-lg font-bold text-white">Project Categories</h3>
+                <Layers className="w-5 h-5 text-emerald-600" />
+                <h3 className="text-lg font-bold text-[#0F172A]">Project Categories</h3>
               </div>
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="text-gray-400 hover:text-white"
+                className="text-[#64748B] hover:text-[#0F172A]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1311,15 +1311,15 @@ export const AdminProjectsPage: React.FC = () => {
               {categories.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between p-3 bg-gray-950 border border-gray-800 rounded-xl"
+                  className="flex items-center justify-between p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
                 >
                   <div>
-                    <h4 className="text-sm font-semibold text-white">{c.name}</h4>
-                    {c.description && <p className="text-xs text-gray-400 mt-0.5">{c.description}</p>}
+                    <h4 className="text-sm font-semibold text-[#0F172A]">{c.name}</h4>
+                    {c.description && <p className="text-xs text-[#64748B] mt-0.5">{c.description}</p>}
                   </div>
                   <button
                     onClick={() => handleDeleteCategory(c.id)}
-                    className="p-1.5 text-gray-500 hover:text-rose-400 rounded-lg hover:bg-gray-900 transition-colors"
+                    className="p-1.5 text-[#64748B] hover:text-rose-600 rounded-lg hover:bg-white transition-colors"
                     title="Delete category"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1329,22 +1329,22 @@ export const AdminProjectsPage: React.FC = () => {
             </div>
 
             {/* Add Category Form */}
-            <form onSubmit={handleAddCategory} className="border-t border-gray-800 pt-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400">Add New Category</h4>
+            <form onSubmit={handleAddCategory} className="border-t border-[#E2E8F0] pt-4 space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Add New Category</h4>
               <input
                 type="text"
                 required
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="Category Name (e.g. Distributed Systems)"
-                className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
               <input
                 type="text"
                 value={newCatDesc}
                 onChange={(e) => setNewCatDesc(e.target.value)}
                 placeholder="Brief description"
-                className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
               <button
                 type="submit"

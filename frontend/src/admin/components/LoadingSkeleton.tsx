@@ -19,7 +19,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
         {items.map((_, i) => (
           <div
             key={i}
-            className="h-12 w-full rounded-lg bg-zinc-800/40 animate-pulse border border-zinc-800/60"
+            className="h-12 w-full rounded-xl bg-slate-200/70 animate-pulse border border-[#E2E8F0]"
           />
         ))}
       </div>
@@ -29,7 +29,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
   if (type === 'block') {
     return (
       <div
-        className={`h-40 w-full rounded-xl bg-zinc-800/40 animate-pulse border border-zinc-800/60 ${className}`}
+        className={`h-40 w-full rounded-2xl bg-slate-200/70 animate-pulse border border-[#E2E8F0] ${className}`}
       />
     );
   }
@@ -39,14 +39,14 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
       {items.map((_, i) => (
         <div
           key={i}
-          className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3 animate-pulse"
+          className="p-5 rounded-2xl bg-white border border-[#E2E8F0] space-y-3 animate-pulse shadow-2xs"
         >
           <div className="flex items-center justify-between">
-            <div className="h-3 w-20 rounded bg-zinc-800" />
-            <div className="h-8 w-8 rounded-lg bg-zinc-800" />
+            <div className="h-3 w-20 rounded bg-slate-200" />
+            <div className="h-8 w-8 rounded-xl bg-slate-200" />
           </div>
-          <div className="h-7 w-28 rounded bg-zinc-800" />
-          <div className="h-3 w-36 rounded bg-zinc-800" />
+          <div className="h-7 w-28 rounded bg-slate-200" />
+          <div className="h-3 w-36 rounded bg-slate-100" />
         </div>
       ))}
     </div>

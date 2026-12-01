@@ -272,14 +272,14 @@ export const AdminCertificationsPage: React.FC = () => {
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-800 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
+          <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600">
             <Award className="w-7 h-7" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Certifications & Credentials</h1>
-            <p className="text-sm text-gray-400 mt-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">Certifications & Credentials</h1>
+            <p className="text-sm text-[#64748B] mt-1">
               Manage technical certifications, verified course credentials, certificate uploads & credential links.
             </p>
           </div>
@@ -288,7 +288,7 @@ export const AdminCertificationsPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleRestoreDefaults}
-            className="px-3.5 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 border border-gray-700 text-sm font-medium transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] border border-[#CBD5E1] text-sm font-medium transition-colors flex items-center gap-2"
             title="Restore baseline certification records"
           >
             <RefreshCw className="w-4 h-4" />
@@ -306,24 +306,24 @@ export const AdminCertificationsPage: React.FC = () => {
 
       {/* Alert Messages */}
       {error && (
-        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm flex items-center justify-between">
+        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-600 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 flex-shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError(null)} className="text-rose-400 hover:text-white">
+          <button onClick={() => setError(null)} className="text-rose-600 hover:text-[#0F172A]">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {successMessage && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-sm flex items-center justify-between">
+        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-600 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
             <span>{successMessage}</span>
           </div>
-          <button onClick={() => setSuccessMessage(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setSuccessMessage(null)} className="text-emerald-600 hover:text-[#0F172A]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -331,64 +331,64 @@ export const AdminCertificationsPage: React.FC = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Certifications</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-[#64748B] uppercase tracking-wider">Total Certifications</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-white">{metrics.total}</span>
-            <Award className="w-5 h-5 text-gray-500" />
+            <span className="text-2xl font-bold text-[#0F172A]">{metrics.total}</span>
+            <Award className="w-5 h-5 text-[#64748B]" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-emerald-400 uppercase tracking-wider">Published</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-emerald-600 uppercase tracking-wider">Published</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-emerald-400">{metrics.published}</span>
+            <span className="text-2xl font-bold text-emerald-600">{metrics.published}</span>
             <CheckCircle2 className="w-5 h-5 text-emerald-500/60" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-purple-400 uppercase tracking-wider">Featured</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-violet-600 uppercase tracking-wider">Featured</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-purple-400">{metrics.featured}</span>
+            <span className="text-2xl font-bold text-violet-600">{metrics.featured}</span>
             <Star className="w-5 h-5 text-purple-500/60" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
-          <span className="text-xs font-medium text-amber-400 uppercase tracking-wider">Drafts</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between">
+          <span className="text-xs font-medium text-amber-600 uppercase tracking-wider">Drafts</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-amber-400">{metrics.drafts}</span>
+            <span className="text-2xl font-bold text-amber-600">{metrics.drafts}</span>
             <Clock className="w-5 h-5 text-amber-500/60" />
           </div>
         </div>
-        <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
-          <span className="text-xs font-medium text-rose-400 uppercase tracking-wider">Expired</span>
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
+          <span className="text-xs font-medium text-rose-600 uppercase tracking-wider">Expired</span>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-bold text-rose-400">{metrics.expired}</span>
+            <span className="text-2xl font-bold text-rose-600">{metrics.expired}</span>
             <AlertTriangle className="w-5 h-5 text-rose-500/60" />
           </div>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="bg-gray-900/60 border border-gray-800 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
           <input
             type="text"
             placeholder="Search title, issuer, credential ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-gray-950 border border-gray-800 rounded-lg pl-10 pr-4 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-emerald-500/50"
+            className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg pl-10 pr-4 py-2 text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-emerald-500/50"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Category Filter */}
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-500" />
+            <Filter className="w-4 h-4 text-[#64748B]" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-300 focus:outline-none focus:border-emerald-500/50"
+              className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#334155] focus:outline-none focus:border-emerald-500/50"
             >
               <option value="all">All Categories</option>
               {CERTIFICATION_CATEGORIES.map((cat) => (
@@ -398,13 +398,13 @@ export const AdminCertificationsPage: React.FC = () => {
           </div>
 
           {/* Status Tabs */}
-          <div className="flex items-center bg-gray-950 p-1 rounded-lg border border-gray-800 text-xs">
+          <div className="flex items-center bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0] text-xs">
             {['all', 'published', 'featured', 'draft', 'archived'].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1.5 rounded-md capitalize font-medium transition-colors ${
-                  statusFilter === st ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:text-gray-200'
+                  statusFilter === st ? 'bg-emerald-600 text-white' : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 {st}
@@ -416,15 +416,15 @@ export const AdminCertificationsPage: React.FC = () => {
 
       {/* Certification Cards List */}
       {isLoading ? (
-        <div className="py-20 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
+        <div className="py-20 text-center text-[#64748B] flex flex-col items-center justify-center gap-3">
           <RefreshCw className="w-8 h-8 animate-spin text-emerald-500" />
           <span>Loading certifications...</span>
         </div>
       ) : filteredCerts.length === 0 ? (
-        <div className="py-20 text-center border border-dashed border-gray-800 rounded-xl p-8 bg-gray-900/30">
+        <div className="py-20 text-center border border-dashed border-[#E2E8F0] rounded-xl p-8 bg-white">
           <Award className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-          <h3 className="text-lg font-medium text-gray-300">No certifications found</h3>
-          <p className="text-sm text-gray-500 mt-1">Add your academic certificates, technical credentials, or workshops.</p>
+          <h3 className="text-lg font-medium text-[#334155]">No certifications found</h3>
+          <p className="text-sm text-[#64748B] mt-1">Add your academic certificates, technical credentials, or workshops.</p>
           <button
             onClick={openCreateModal}
             className="mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg inline-flex items-center gap-2"
@@ -437,21 +437,21 @@ export const AdminCertificationsPage: React.FC = () => {
           {filteredCerts.map((cert, index) => (
             <div
               key={cert.id}
-              className={`bg-gray-900/80 border rounded-xl p-5 transition-all flex flex-col justify-between ${
+              className={`bg-white border rounded-xl p-5 transition-all flex flex-col justify-between ${
                 cert.is_featured
                   ? 'border-purple-500/30 shadow-lg shadow-purple-950/20'
-                  : 'border-gray-800 hover:border-gray-700'
+                  : 'border-[#E2E8F0] hover:border-[#CBD5E1]'
               } ${cert.is_draft ? 'opacity-85' : ''}`}
             >
               <div>
                 {/* Top Row: Category + Badges */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 text-xs rounded-full font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2.5 py-0.5 text-xs rounded-full font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                       {cert.category}
                     </span>
                     {cert.is_featured && (
-                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-purple-500/20 text-purple-400 flex items-center gap-1">
+                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-purple-500/20 text-violet-600 flex items-center gap-1">
                         <Star className="w-3 h-3 fill-current" /> Featured
                       </span>
                     )}
@@ -459,11 +459,11 @@ export const AdminCertificationsPage: React.FC = () => {
 
                   <div className="flex items-center gap-1.5">
                     {cert.is_draft ? (
-                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/20">
                         Draft
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 text-[11px] rounded-full font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                         Published
                       </span>
                     )}
@@ -472,32 +472,32 @@ export const AdminCertificationsPage: React.FC = () => {
 
                 {/* Issuer & Title */}
                 <div className="flex items-start gap-3.5 mb-3">
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-gray-950 border border-gray-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center flex-shrink-0 mt-0.5">
                     {cert.issuer_logo_url ? (
                       <img src={cert.issuer_logo_url} alt={cert.issuer_name} className="w-full h-full object-cover" />
                     ) : (
-                      <ShieldCheck className="w-6 h-6 text-emerald-400" />
+                      <ShieldCheck className="w-6 h-6 text-emerald-600" />
                     )}
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold text-white tracking-tight leading-snug">{cert.title}</h3>
-                    <p className="text-xs text-emerald-400/90 font-medium mt-0.5">{cert.issuer_name}</p>
-                    <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                    <h3 className="text-base font-bold text-[#0F172A] tracking-tight leading-snug">{cert.title}</h3>
+                    <p className="text-xs text-emerald-600/90 font-medium mt-0.5">{cert.issuer_name}</p>
+                    <p className="text-[11px] text-[#64748B] font-mono mt-0.5">
                       Issued: {cert.issue_date} {cert.does_not_expire ? '• No Expiration' : (cert.expiration_date ? `• Expires: ${cert.expiration_date}` : '')}
                     </p>
                   </div>
                 </div>
 
                 {cert.description && (
-                  <p className="text-xs text-gray-300 leading-relaxed line-clamp-2 mb-3">{cert.description}</p>
+                  <p className="text-xs text-[#334155] leading-relaxed line-clamp-2 mb-3">{cert.description}</p>
                 )}
 
                 {/* Credential ID if present */}
                 {cert.credential_id && (
-                  <div className="mb-3 text-[11px] text-gray-400 font-mono flex items-center gap-1.5">
-                    <span className="text-gray-500">Credential ID:</span>
-                    <span className="text-gray-300 select-all">{cert.credential_id}</span>
+                  <div className="mb-3 text-[11px] text-[#64748B] font-mono flex items-center gap-1.5">
+                    <span className="text-[#64748B]">Credential ID:</span>
+                    <span className="text-[#334155] select-all">{cert.credential_id}</span>
                   </div>
                 )}
 
@@ -507,9 +507,9 @@ export const AdminCertificationsPage: React.FC = () => {
                     {cert.related_skills.slice(0, 4).map((sk) => (
                       <span
                         key={sk}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded bg-gray-950 border border-gray-800 text-gray-300"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#334155]"
                       >
-                        <TechIcon name={sk} className="w-2.5 h-2.5 text-emerald-400" />
+                        <TechIcon name={sk} className="w-2.5 h-2.5 text-emerald-600" />
                         {sk}
                       </span>
                     ))}
@@ -518,12 +518,12 @@ export const AdminCertificationsPage: React.FC = () => {
               </div>
 
               {/* Actions Footer */}
-              <div className="flex items-center justify-between border-t border-gray-800/80 pt-3 mt-2">
+              <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-3 mt-2">
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => handleMove(index, 'up')}
                     disabled={index === 0}
-                    className="p-1.5 text-gray-400 hover:text-white disabled:opacity-30 rounded bg-gray-950"
+                    className="p-1.5 text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 rounded bg-[#F8FAFC]"
                     title="Move up"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
@@ -531,7 +531,7 @@ export const AdminCertificationsPage: React.FC = () => {
                   <button
                     onClick={() => handleMove(index, 'down')}
                     disabled={index === certifications.length - 1}
-                    className="p-1.5 text-gray-400 hover:text-white disabled:opacity-30 rounded bg-gray-950"
+                    className="p-1.5 text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 rounded bg-[#F8FAFC]"
                     title="Move down"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
@@ -541,21 +541,21 @@ export const AdminCertificationsPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setPreviewCert(cert)}
-                    className="p-1.5 text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                    className="p-1.5 text-[#64748B] hover:text-white bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                     title="Live card preview"
                   >
                     <Eye className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => openEditModal(cert)}
-                    className="p-1.5 text-gray-400 hover:text-emerald-400 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                    className="p-1.5 text-[#64748B] hover:text-emerald-600 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                     title="Edit certification"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setDeleteConfirmationId(cert.id)}
-                    className="p-1.5 text-gray-400 hover:text-rose-400 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                    className="p-1.5 text-[#64748B] hover:text-rose-600 bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
                     title="Delete certification"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -569,19 +569,19 @@ export const AdminCertificationsPage: React.FC = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmationId && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-400">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3 text-rose-600">
               <AlertTriangle className="w-6 h-6 flex-shrink-0" />
-              <h3 className="text-lg font-bold text-white">Delete Certification</h3>
+              <h3 className="text-lg font-bold text-[#0F172A]">Delete Certification</h3>
             </div>
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-[#334155]">
               Are you sure you want to permanently delete this certification record? Related skill associations will remain safe.
             </p>
             <div className="flex items-center justify-end gap-3 pt-3">
               <button
                 onClick={() => setDeleteConfirmationId(null)}
-                className="px-4 py-2 text-sm text-gray-400 hover:text-white rounded-lg bg-gray-800 hover:bg-gray-700"
+                className="px-4 py-2 text-sm text-[#64748B] hover:text-white rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0]"
               >
                 Cancel
               </button>
@@ -598,29 +598,29 @@ export const AdminCertificationsPage: React.FC = () => {
 
       {/* Multi-Device Live Preview Modal */}
       {previewCert && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col p-4 sm:p-6 overflow-hidden">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-800">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-md flex flex-col p-4 sm:p-6 overflow-hidden">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-white">Certificate Preview:</span>
-              <span className="text-sm text-emerald-400 font-medium">{previewCert.title}</span>
+              <span className="text-sm font-semibold text-[#0F172A]">Certificate Preview:</span>
+              <span className="text-sm text-emerald-600 font-medium">{previewCert.title}</span>
               {previewCert.is_draft && (
-                <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 border border-amber-500/30">
                   Draft Mode
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 bg-gray-900 border border-gray-800 p-1 rounded-lg">
+            <div className="flex items-center gap-2 bg-white border border-[#E2E8F0] p-1 rounded-lg">
               <button
                 onClick={() => setPreviewViewport('desktop')}
-                className={`p-1.5 rounded ${previewViewport === 'desktop' ? 'bg-emerald-600 text-white' : 'text-gray-400'}`}
+                className={`p-1.5 rounded ${previewViewport === 'desktop' ? 'bg-emerald-600 text-white' : 'text-[#64748B]'}`}
                 title="Desktop View"
               >
                 <Monitor className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setPreviewViewport('mobile')}
-                className={`p-1.5 rounded ${previewViewport === 'mobile' ? 'bg-emerald-600 text-white' : 'text-gray-400'}`}
+                className={`p-1.5 rounded ${previewViewport === 'mobile' ? 'bg-emerald-600 text-white' : 'text-[#64748B]'}`}
                 title="Mobile View"
               >
                 <Smartphone className="w-4 h-4" />
@@ -629,7 +629,7 @@ export const AdminCertificationsPage: React.FC = () => {
 
             <button
               onClick={() => setPreviewCert(null)}
-              className="p-1.5 text-gray-400 hover:text-white rounded-lg bg-gray-800"
+              className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg bg-[#F1F5F9]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -637,38 +637,38 @@ export const AdminCertificationsPage: React.FC = () => {
 
           <div className="flex-1 overflow-auto flex items-center justify-center p-4">
             <div
-              className={`bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl p-6 transition-all duration-300 ${
+              className={`bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl shadow-2xl p-6 transition-all duration-300 ${
                 previewViewport === 'desktop' ? 'w-[550px]' : 'w-[360px]'
               }`}
             >
               <div className="flex items-start gap-4 mb-4">
-                <div className="w-14 h-14 rounded-xl overflow-hidden bg-gray-900 border border-gray-800 flex items-center justify-center flex-shrink-0">
+                <div className="w-14 h-14 rounded-xl overflow-hidden bg-white border border-[#E2E8F0] flex items-center justify-center flex-shrink-0">
                   {previewCert.issuer_logo_url ? (
                     <img src={previewCert.issuer_logo_url} alt={previewCert.issuer_name} className="w-full h-full object-cover" />
                   ) : (
-                    <Award className="w-7 h-7 text-emerald-400" />
+                    <Award className="w-7 h-7 text-emerald-600" />
                   )}
                 </div>
                 <div>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                     {previewCert.category}
                   </span>
-                  <h3 className="text-lg font-bold text-white mt-1.5">{previewCert.title}</h3>
-                  <p className="text-xs text-emerald-400 font-medium">{previewCert.issuer_name}</p>
+                  <h3 className="text-lg font-bold text-[#0F172A] mt-1.5">{previewCert.title}</h3>
+                  <p className="text-xs text-emerald-600 font-medium">{previewCert.issuer_name}</p>
                 </div>
               </div>
 
               {previewCert.certificate_image_url && (
-                <div className="w-full h-44 rounded-xl overflow-hidden mb-4 bg-gray-900 border border-gray-800">
+                <div className="w-full h-44 rounded-xl overflow-hidden mb-4 bg-white border border-[#E2E8F0]">
                   <img src={previewCert.certificate_image_url} alt={previewCert.title} className="w-full h-full object-cover" />
                 </div>
               )}
 
               {previewCert.description && (
-                <p className="text-xs text-gray-300 leading-relaxed mb-4">{previewCert.description}</p>
+                <p className="text-xs text-[#334155] leading-relaxed mb-4">{previewCert.description}</p>
               )}
 
-              <div className="space-y-1.5 text-xs text-gray-400 font-mono mb-4">
+              <div className="space-y-1.5 text-xs text-[#64748B] font-mono mb-4">
                 <div>Issued: {previewCert.issue_date}</div>
                 <div>Validity: {previewCert.does_not_expire ? 'Does not expire' : (previewCert.expiration_date || 'N/A')}</div>
                 {previewCert.credential_id && <div>Credential ID: {previewCert.credential_id}</div>}
@@ -691,21 +691,21 @@ export const AdminCertificationsPage: React.FC = () => {
 
       {/* Edit / Create Drawer Modal */}
       {editingCert && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex justify-end">
-          <div className="bg-gray-900 border-l border-gray-800 w-full max-w-2xl h-full flex flex-col shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex justify-end">
+          <div className="bg-white border-l border-[#E2E8F0] w-full max-w-2xl h-full flex flex-col shadow-2xl">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-gray-800 flex items-center justify-between">
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-[#0F172A]">
                   {editingCert.id ? 'Edit Certification' : 'Add New Certification'}
                 </h2>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   Record official credential ID, verification URL, certificate image, and dates.
                 </p>
               </div>
               <button
                 onClick={() => setEditingCert(null)}
-                className="p-1.5 text-gray-400 hover:text-white rounded-lg bg-gray-800"
+                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg bg-[#F1F5F9]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -715,11 +715,11 @@ export const AdminCertificationsPage: React.FC = () => {
             <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-6">
               {/* 1. Identification */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   1. Title & Issuing Organization
                 </h3>
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-[#334155] mb-1">
                     Certification Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -728,13 +728,13 @@ export const AdminCertificationsPage: React.FC = () => {
                     value={editingCert.title || ''}
                     onChange={(e) => setEditingCert({ ...editingCert, title: e.target.value })}
                     placeholder="e.g. Modern Web Development & React Architecture"
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">
+                    <label className="block text-xs font-medium text-[#334155] mb-1">
                       Issuing Organization <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -743,7 +743,7 @@ export const AdminCertificationsPage: React.FC = () => {
                       value={editingCert.issuer_name || ''}
                       onChange={(e) => setEditingCert({ ...editingCert, issuer_name: e.target.value })}
                       placeholder="e.g. Academic Specialization / AWS / Coursera"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -761,11 +761,11 @@ export const AdminCertificationsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Category</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1">Category</label>
                   <select
                     value={editingCert.category || 'Software Engineering'}
                     onChange={(e) => setEditingCert({ ...editingCert, category: e.target.value })}
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   >
                     {CERTIFICATION_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -776,56 +776,56 @@ export const AdminCertificationsPage: React.FC = () => {
 
               {/* 2. Verification & Dates */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   2. Credential Verification & Validity
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Credential ID (Optional)</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Credential ID (Optional)</label>
                     <input
                       type="text"
                       value={editingCert.credential_id || ''}
                       onChange={(e) => setEditingCert({ ...editingCert, credential_id: e.target.value })}
                       placeholder="e.g. VLITS-CSM-REACT-2024"
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Verification URL (Optional)</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Verification URL (Optional)</label>
                     <input
                       type="url"
                       value={editingCert.credential_url || ''}
                       onChange={(e) => setEditingCert({ ...editingCert, credential_url: e.target.value })}
                       placeholder="https://..."
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Issue Date</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Issue Date</label>
                     <input
                       type="date"
                       value={editingCert.issue_date || ''}
                       onChange={(e) => setEditingCert({ ...editingCert, issue_date: e.target.value })}
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-300 mb-1">Expiration Date</label>
+                    <label className="block text-xs font-medium text-[#334155] mb-1">Expiration Date</label>
                     <input
                       type="date"
                       disabled={Boolean(editingCert.does_not_expire)}
                       value={editingCert.expiration_date || ''}
                       onChange={(e) => setEditingCert({ ...editingCert, expiration_date: e.target.value })}
-                      className="w-full bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-emerald-500 disabled:opacity-40"
+                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500 disabled:opacity-40"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-6 pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#334155]">
                     <input
                       type="checkbox"
                       checked={Boolean(editingCert.does_not_expire)}
@@ -836,27 +836,27 @@ export const AdminCertificationsPage: React.FC = () => {
                           expiration_date: e.target.checked ? null : editingCert.expiration_date,
                         })
                       }
-                      className="rounded bg-gray-950 border-gray-800 text-emerald-600 focus:ring-0 w-4 h-4"
+                      className="rounded bg-[#F8FAFC] border-[#E2E8F0] text-emerald-600 focus:ring-0 w-4 h-4"
                     />
                     <span>This credential does not expire</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#334155]">
                     <input
                       type="checkbox"
                       checked={Boolean(editingCert.is_featured)}
                       onChange={(e) => setEditingCert({ ...editingCert, is_featured: e.target.checked })}
-                      className="rounded bg-gray-950 border-gray-800 text-emerald-600 focus:ring-0 w-4 h-4"
+                      className="rounded bg-[#F8FAFC] border-[#E2E8F0] text-emerald-600 focus:ring-0 w-4 h-4"
                     />
                     <span>Featured in Showcase</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#334155]">
                     <input
                       type="checkbox"
                       checked={editingCert.is_visible !== false}
                       onChange={(e) => setEditingCert({ ...editingCert, is_visible: e.target.checked })}
-                      className="rounded bg-gray-950 border-gray-800 text-emerald-600 focus:ring-0 w-4 h-4"
+                      className="rounded bg-[#F8FAFC] border-[#E2E8F0] text-emerald-600 focus:ring-0 w-4 h-4"
                     />
                     <span>Publicly Visible</span>
                   </label>
@@ -865,7 +865,7 @@ export const AdminCertificationsPage: React.FC = () => {
 
               {/* 3. Media & Description */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   3. Certificate File & Narrative
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -894,24 +894,24 @@ export const AdminCertificationsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">Description / Focus Areas</label>
+                  <label className="block text-xs font-medium text-[#334155] mb-1">Description / Focus Areas</label>
                   <textarea
                     rows={3}
                     value={editingCert.description || ''}
                     onChange={(e) => setEditingCert({ ...editingCert, description: e.target.value })}
                     placeholder="Key concepts, syllabus coverage, or practical exam tasks..."
-                    className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
 
               {/* 4. Related Skills & Projects */}
               <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-gray-800 pb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
                   4. Associated Skills & Projects
                 </h3>
                 <div>
-                  <label className="block text-xs font-medium text-gray-400 mb-1">Associated Skills</label>
+                  <label className="block text-xs font-medium text-[#64748B] mb-1">Associated Skills</label>
                   <div className="flex gap-2 mb-2">
                     <input
                       type="text"
@@ -924,18 +924,18 @@ export const AdminCertificationsPage: React.FC = () => {
                         }
                       }}
                       placeholder="e.g. Python, SQL"
-                      className="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200"
+                      className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-xs text-[#0F172A]"
                     />
-                    <button type="button" onClick={addSkill} className="px-3 py-1.5 bg-gray-800 text-gray-200 text-xs rounded-lg">
+                    <button type="button" onClick={addSkill} className="px-3 py-1.5 bg-[#F1F5F9] text-[#0F172A] text-xs rounded-lg">
                       Add
                     </button>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 p-2 bg-gray-950/60 rounded-lg border border-gray-800 min-h-10">
+                  <div className="flex flex-wrap gap-1.5 p-2 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] min-h-10">
                     {(editingCert.related_skills || []).map((sk) => (
-                      <span key={sk} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-gray-900 border border-gray-800 text-gray-200 text-xs">
-                        <TechIcon name={sk} className="w-3 h-3 text-emerald-400" />
+                      <span key={sk} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-[#E2E8F0] text-[#0F172A] text-xs">
+                        <TechIcon name={sk} className="w-3 h-3 text-emerald-600" />
                         {sk}
-                        <button type="button" onClick={() => removeSkill(sk)} className="text-gray-500 hover:text-rose-400 ml-1">
+                        <button type="button" onClick={() => removeSkill(sk)} className="text-[#64748B] hover:text-rose-600 ml-1">
                           <X className="w-3 h-3" />
                         </button>
                       </span>
@@ -944,7 +944,7 @@ export const AdminCertificationsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-400 mb-1">Linked Projects</label>
+                  <label className="block text-xs font-medium text-[#64748B] mb-1">Linked Projects</label>
                   <div className="flex gap-2 mb-2">
                     <input
                       type="text"
@@ -957,17 +957,17 @@ export const AdminCertificationsPage: React.FC = () => {
                         }
                       }}
                       placeholder="e.g. Neural Decision Engine"
-                      className="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200"
+                      className="flex-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-xs text-[#0F172A]"
                     />
-                    <button type="button" onClick={addProject} className="px-3 py-1.5 bg-gray-800 text-gray-200 text-xs rounded-lg">
+                    <button type="button" onClick={addProject} className="px-3 py-1.5 bg-[#F1F5F9] text-[#0F172A] text-xs rounded-lg">
                       Link
                     </button>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 p-2 bg-gray-950/60 rounded-lg border border-gray-800 min-h-10">
+                  <div className="flex flex-wrap gap-1.5 p-2 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] min-h-10">
                     {(editingCert.related_projects || []).map((p) => (
-                      <span key={p} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-gray-900 border border-gray-800 text-gray-200 text-xs">
+                      <span key={p} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-[#E2E8F0] text-[#0F172A] text-xs">
                         {p}
-                        <button type="button" onClick={() => removeProject(p)} className="text-gray-500 hover:text-rose-400 ml-1">
+                        <button type="button" onClick={() => removeProject(p)} className="text-[#64748B] hover:text-rose-600 ml-1">
                           <X className="w-3 h-3" />
                         </button>
                       </span>
@@ -977,11 +977,11 @@ export const AdminCertificationsPage: React.FC = () => {
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="sticky bottom-0 bg-gray-900 border-t border-gray-800 pt-4 flex items-center justify-end gap-3">
+              <div className="sticky bottom-0 bg-white border-t border-[#E2E8F0] pt-4 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingCert(null)}
-                  className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg"
+                  className="px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-sm font-medium rounded-lg"
                 >
                   Cancel
                 </button>

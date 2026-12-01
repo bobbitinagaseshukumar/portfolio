@@ -73,88 +73,92 @@ export const RestoreConfirmModal: React.FC<RestoreConfirmModalProps> = ({
   const isConfirmed = confirmText.trim().toUpperCase() === 'RESTORE';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-xl bg-zinc-950 border border-zinc-800 rounded-2xl p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isRestoring) onClose();
+      }}
+    >
+      <div className="w-full max-w-xl bg-white border border-[#CBD5E1] rounded-2xl p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto text-[#0F172A]">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+            <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
               <RotateCcw size={18} />
             </div>
             <div>
-              <h3 className="text-base font-bold font-mono text-white">Disaster Recovery & Restore</h3>
-              <p className="text-xs font-mono text-zinc-400">Restore website database records and configurations</p>
+              <h3 className="text-base font-bold text-[#0F172A]">Disaster Recovery &amp; Restore</h3>
+              <p className="text-xs text-[#64748B]">Restore website database records and configurations</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-300 p-1">
+          <button
+            onClick={onClose}
+            aria-label="Close restore modal"
+            className="text-[#64748B] hover:text-[#0F172A] p-1.5 rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
+          >
             <X size={18} />
           </button>
         </div>
 
-        {/* Selected Backup Summary Card */}
-        <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 space-y-2 text-xs font-mono">
+        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-white text-sm truncate">{backup.title}</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <span className="font-bold text-[#0F172A] text-sm truncate">{backup.title}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
               {backup.backup_type}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-zinc-400 pt-1">
+          <div className="grid grid-cols-2 gap-2 text-[#64748B] pt-1">
             <div className="flex items-center gap-1.5">
-              <Clock size={12} className="text-zinc-500" />
+              <Clock size={12} className="text-[#94A3B8]" />
               <span>{new Date(backup.created_at).toLocaleString()}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Layers size={12} className="text-zinc-500" />
+              <Layers size={12} className="text-[#94A3B8]" />
               <span>{backup.categories?.length || 0} Categories Included</span>
             </div>
           </div>
           {backup.checksum_sha256 && (
-            <div className="pt-1 text-[11px] text-zinc-500 flex items-center gap-1 truncate font-mono">
-              <FileCheck size={12} className="text-emerald-400 shrink-0" />
+            <div className="pt-1 text-[11px] text-[#64748B] flex items-center gap-1 truncate font-mono">
+              <FileCheck size={12} className="text-emerald-600 shrink-0" />
               <span className="truncate">SHA-256: {backup.checksum_sha256}</span>
             </div>
           )}
         </div>
 
-        {/* Error Notice */}
         {errorMessage && (
-          <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs font-mono text-rose-300 flex items-center gap-2">
-            <AlertTriangle size={15} className="shrink-0 text-rose-400" />
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+            <AlertTriangle size={15} className="shrink-0 text-rose-600" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        {/* Restore Impact Analysis Preview */}
         {isLoadingPreview ? (
-          <div className="p-6 text-center text-xs font-mono text-zinc-400 flex items-center justify-center gap-2">
-            <RefreshCw size={14} className="animate-spin text-emerald-400" />
-            <span>Evaluating database impact & dependency graph...</span>
+          <div className="p-6 text-center text-xs text-[#64748B] flex items-center justify-center gap-2">
+            <RefreshCw size={14} className="animate-spin text-indigo-600" />
+            <span>Evaluating database impact &amp; dependency graph...</span>
           </div>
         ) : preview ? (
-          <div className="space-y-3 text-xs font-mono">
-            <div className="p-3 rounded-xl bg-amber-950/20 border border-amber-500/30 text-amber-200 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-amber-400">
-                <AlertTriangle size={14} />
+          <div className="space-y-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-amber-800">
+                <AlertTriangle size={14} className="text-amber-600" />
                 <span>Restoration Impact Warning</span>
               </div>
-              <p className="text-[11px] leading-relaxed">
+              <p className="text-[11px] leading-relaxed text-amber-800">
                 Restoring this backup will replace current database tables with the snapshot state.
                 Approximately{' '}
-                <span className="font-bold underline text-white">
+                <span className="font-bold underline text-amber-950">
                   {preview.potentialOverwritesCount} records
                 </span>{' '}
-                across <span className="font-bold text-white">{preview.affectedTables.length} tables</span> may be updated.
+                across <span className="font-bold text-amber-950">{preview.affectedTables.length} tables</span> may be updated.
               </p>
             </div>
 
-            {/* Mandatory Recovery Point Toggle */}
-            <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between text-xs font-mono">
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={16} className="text-emerald-400" />
+            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
                 <div>
-                  <p className="text-white font-medium">Create Pre-Restore Safety Snapshot</p>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[#0F172A] font-bold">Create Pre-Restore Safety Snapshot</p>
+                  <p className="text-[11px] text-[#64748B]">
                     Captures current state as a recovery point before restoring (recommended)
                   </p>
                 </div>
@@ -163,32 +167,30 @@ export const RestoreConfirmModal: React.FC<RestoreConfirmModalProps> = ({
                 type="checkbox"
                 checked={preRestoreSnapshot}
                 onChange={(e) => setPreRestoreSnapshot(e.target.checked)}
-                className="accent-emerald-500 w-4 h-4 rounded cursor-pointer"
+                className="accent-indigo-600 w-4 h-4 rounded cursor-pointer"
               />
             </div>
 
-            {/* Explicit Confirmation Input */}
             <div className="space-y-1.5 pt-1">
-              <label className="text-zinc-300 font-medium">
-                Type <span className="text-rose-400 font-bold">RESTORE</span> below to confirm overwrite:
+              <label className="text-[#0F172A] font-bold block">
+                Type <span className="text-rose-600 font-mono">RESTORE</span> below to confirm overwrite:
               </label>
               <input
                 type="text"
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
                 placeholder="RESTORE"
-                className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-700 font-bold tracking-wider focus:outline-none focus:border-rose-500/50"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] font-bold font-mono tracking-wider focus:outline-none focus:border-rose-500"
               />
             </div>
           </div>
         ) : null}
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-300 transition-colors"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-semibold text-[#334155] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -196,7 +198,7 @@ export const RestoreConfirmModal: React.FC<RestoreConfirmModalProps> = ({
             type="button"
             disabled={!isConfirmed || isRestoring || isLoadingPreview}
             onClick={handleExecuteRestore}
-            className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isRestoring ? (
               <>
@@ -206,7 +208,7 @@ export const RestoreConfirmModal: React.FC<RestoreConfirmModalProps> = ({
             ) : (
               <>
                 <RotateCcw size={13} />
-                <span>Confirm & Execute Restore</span>
+                <span>Confirm &amp; Execute Restore</span>
               </>
             )}
           </button>

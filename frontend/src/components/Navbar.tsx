@@ -98,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
         </a>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden xl:flex items-center gap-1">
+        <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
           {dynamicNav.map((link) => {
             const isActive = activeChapter?.id === link.sectionAnchor;
             return (
@@ -177,7 +177,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white/98 backdrop-blur-md border-b border-[#E2E8F0] px-6 py-5 shadow-xl animate-in fade-in duration-200">
+        <>
+          <div
+            className="fixed inset-0 top-16 bg-slate-900/25 backdrop-blur-xs z-30 lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="lg:hidden relative z-40 bg-white/98 backdrop-blur-md border-b border-[#E2E8F0] px-6 py-5 shadow-xl animate-in fade-in duration-200">
           <div className="flex flex-col gap-1.5">
             {dynamicNav.map((link) => {
               const isActive = activeChapter?.id === link.sectionAnchor;
@@ -226,7 +231,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
               <span>Contact</span>
             </a>
           </div>
-        </div>
+          </div>
+        </>
       )}
     </nav>
   );

@@ -443,7 +443,7 @@ export const AdminSkillsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setRestoreModalOpen(true)}
-            className="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-[#334155] hover:text-[#0F172A] text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw size={13} />
             <span>Restore Baseline</span>
@@ -455,7 +455,7 @@ export const AdminSkillsPage: React.FC = () => {
               setPreviewDevice('desktop');
               setPreviewOpen(true);
             }}
-            className="px-3.5 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-[#334155] hover:text-[#0F172A] text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Eye size={13} />
             <span>Live Preview</span>
@@ -464,7 +464,7 @@ export const AdminSkillsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsCategoryModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            className="px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-white text-xs font-mono font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
           >
             <FolderPlus size={14} />
             <span>Manage Categories ({categories.length})</span>
@@ -473,7 +473,7 @@ export const AdminSkillsPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenAddSkill}
-            className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
           >
             <Plus size={14} />
             <span>Add Skill</span>
@@ -483,48 +483,48 @@ export const AdminSkillsPage: React.FC = () => {
 
       {/* Metrics Overview Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1">
-          <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Total Catalog</span>
-          <div className="text-2xl font-black font-mono text-white">{totalCount}</div>
+        <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-1">
+          <span className="text-[11px] font-mono text-[#64748B] uppercase tracking-wider">Total Catalog</span>
+          <div className="text-2xl font-black font-mono text-[#0F172A]">{totalCount}</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1">
-          <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Live Published</span>
-          <div className="text-2xl font-black font-mono text-emerald-400">{publishedCount}</div>
+        <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-1">
+          <span className="text-[11px] font-mono text-[#64748B] uppercase tracking-wider">Live Published</span>
+          <div className="text-2xl font-black font-mono text-emerald-600">{publishedCount}</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1">
-          <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Drafts & Staging</span>
-          <div className="text-2xl font-black font-mono text-amber-400">{draftCount}</div>
+        <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-1">
+          <span className="text-[11px] font-mono text-[#64748B] uppercase tracking-wider">Drafts & Staging</span>
+          <div className="text-2xl font-black font-mono text-amber-600">{draftCount}</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1">
-          <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Featured Skills</span>
-          <div className="text-2xl font-black font-mono text-purple-400">{featuredCount}</div>
+        <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-1">
+          <span className="text-[11px] font-mono text-[#64748B] uppercase tracking-wider">Featured Skills</span>
+          <div className="text-2xl font-black font-mono text-violet-600">{featuredCount}</div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="flex flex-col lg:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800">
+      <div className="flex flex-col lg:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-white border border-[#E2E8F0]">
         {/* Search */}
         <div className="relative w-full lg:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search skills by name, category..."
-            className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+            className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-emerald-500"
           />
         </div>
 
         {/* Category Filter Dropdown */}
         <div className="flex items-center gap-2 w-full lg:w-auto">
-          <span className="text-xs font-mono text-zinc-400 shrink-0">Category:</span>
+          <span className="text-xs font-mono text-[#64748B] shrink-0">Category:</span>
           <select
             value={selectedCategoryFilter}
             onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+            className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
           >
             <option value="all">All Categories ({categories.length})</option>
             {categories.map((c) => (
@@ -551,12 +551,12 @@ export const AdminSkillsPage: React.FC = () => {
               onClick={() => setStatusFilter(tab.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 statusFilter === tab.key
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-zinc-950/60 text-zinc-400 border border-zinc-800/80 hover:text-white'
+                  ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+                  : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] hover:text-[#0F172A]'
               }`}
             >
               <span>{tab.label}</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-zinc-800 text-[10px] text-zinc-400">
+              <span className="px-1.5 py-0.2 rounded-full bg-[#F1F5F9] text-[10px] text-[#64748B]">
                 {tab.count}
               </span>
             </button>
@@ -566,10 +566,10 @@ export const AdminSkillsPage: React.FC = () => {
 
       {/* Skills Records Table / List */}
       {filteredSkills.length === 0 ? (
-        <div className="p-12 text-center rounded-xl bg-zinc-900/40 border border-zinc-800 space-y-3">
-          <Code size={36} className="mx-auto text-zinc-600" />
-          <h3 className="text-sm font-mono font-semibold text-white">No Skills Found</h3>
-          <p className="text-xs font-mono text-zinc-400 max-w-sm mx-auto">
+        <div className="p-12 text-center rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+          <Code size={36} className="mx-auto text-[#94A3B8]" />
+          <h3 className="text-sm font-mono font-semibold text-[#0F172A]">No Skills Found</h3>
+          <p className="text-xs font-mono text-[#64748B] max-w-sm mx-auto">
             {searchQuery
               ? `No skills match search '${searchQuery}'.`
               : 'Add technical competencies to display across the public portfolio.'}
@@ -577,7 +577,7 @@ export const AdminSkillsPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenAddSkill}
-            className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold"
+            className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold"
           >
             <Plus size={13} />
             <span>Add Skill</span>
@@ -590,14 +590,14 @@ export const AdminSkillsPage: React.FC = () => {
               key={skill.id}
               className={`p-4 rounded-xl border transition-all ${
                 skill.isArchived
-                  ? 'bg-zinc-950/80 border-zinc-850 opacity-75'
-                  : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700 shadow-sm'
+                  ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-75'
+                  : 'bg-white border-[#E2E8F0] hover:border-[#CBD5E1] shadow-sm'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {/* Left: Technology Icon & Meta */}
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 shadow-inner">
+                  <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0 shadow-inner">
                     <TechIcon
                       iconKey={skill.iconKey}
                       iconUrl={skill.iconUrl}
@@ -608,11 +608,11 @@ export const AdminSkillsPage: React.FC = () => {
 
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-white tracking-tight font-mono">
+                      <span className="text-sm font-bold text-[#0F172A] tracking-tight font-mono">
                         {skill.name}
                       </span>
 
-                      <span className="px-2 py-0.5 rounded bg-zinc-950 text-zinc-400 text-[10px] font-mono border border-zinc-800">
+                      <span className="px-2 py-0.5 rounded bg-[#F8FAFC] text-[#64748B] text-[10px] font-mono border border-[#E2E8F0]">
                         {skill.categoryName || 'General'}
                       </span>
 
@@ -626,27 +626,27 @@ export const AdminSkillsPage: React.FC = () => {
                       )}
 
                       {skill.isFeatured && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/10 text-purple-400 border border-purple-500/30 flex items-center gap-1">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-purple-500/10 text-violet-600 border border-purple-500/30 flex items-center gap-1">
                           <Star size={10} className="fill-purple-400" />
                           <span>Featured</span>
                         </span>
                       )}
 
                       {skill.showProficiency && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                           {skill.proficiencyLevel}
                           {skill.percentage ? ` (${skill.percentage}%)` : ''}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs font-mono text-zinc-400 max-w-2xl line-clamp-1">
+                    <p className="text-xs font-mono text-[#64748B] max-w-2xl line-clamp-1">
                       {skill.description || 'No detailed description.'}
                     </p>
 
                     {skill.relatedProjects && skill.relatedProjects.length > 0 && (
-                      <div className="flex items-center gap-1.5 pt-1 text-[11px] font-mono text-zinc-500">
-                        <Tag size={11} className="text-emerald-400" />
+                      <div className="flex items-center gap-1.5 pt-1 text-[11px] font-mono text-[#64748B]">
+                        <Tag size={11} className="text-emerald-600" />
                         <span>Associated with {skill.relatedProjects.length} project(s)</span>
                       </div>
                     )}
@@ -654,15 +654,15 @@ export const AdminSkillsPage: React.FC = () => {
                 </div>
 
                 {/* Right: Actions and Reorder */}
-                <div className="flex items-center gap-2 justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
+                <div className="flex items-center gap-2 justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0]">
                   {/* Reorder Arrows */}
-                  <div className="flex items-center bg-zinc-950 rounded-lg border border-zinc-800 p-0.5">
+                  <div className="flex items-center bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] p-0.5">
                     <button
                       type="button"
                       disabled={index === 0}
                       onClick={() => handleMoveSkillOrder(index, 'up')}
                       title="Move Up"
-                      className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 rounded text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowUp size={13} />
                     </button>
@@ -671,7 +671,7 @@ export const AdminSkillsPage: React.FC = () => {
                       disabled={index === skills.length - 1}
                       onClick={() => handleMoveSkillOrder(index, 'down')}
                       title="Move Down"
-                      className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 rounded text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowDown size={13} />
                     </button>
@@ -684,8 +684,8 @@ export const AdminSkillsPage: React.FC = () => {
                     title={skill.isFeatured ? 'Unfeature skill' : 'Mark as featured skill'}
                     className={`p-2 rounded-lg border transition-colors ${
                       skill.isFeatured
-                        ? 'bg-purple-500/10 border-purple-500/30 text-purple-400'
-                        : 'bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-white'
+                        ? 'bg-purple-500/10 border-purple-500/30 text-violet-600'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     <Star size={13} className={skill.isFeatured ? 'fill-purple-400' : ''} />
@@ -698,8 +698,8 @@ export const AdminSkillsPage: React.FC = () => {
                     title={skill.isPublished ? 'Unpublish from live website' : 'Publish to live website'}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium border transition-colors flex items-center gap-1.5 ${
                       skill.isPublished
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'
+                        ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20'
+                        : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] hover:text-[#0F172A]'
                     }`}
                   >
                     <Globe size={12} />
@@ -711,7 +711,7 @@ export const AdminSkillsPage: React.FC = () => {
                     type="button"
                     onClick={() => handleToggleArchive(skill)}
                     title={skill.isArchived ? 'Restore skill' : 'Archive skill'}
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-amber-400 transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] text-[#64748B] hover:text-amber-600 transition-colors"
                   >
                     <Archive size={13} />
                   </button>
@@ -721,7 +721,7 @@ export const AdminSkillsPage: React.FC = () => {
                     type="button"
                     onClick={() => handleOpenEditSkill(skill)}
                     title="Edit Skill"
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-emerald-500/50 text-zinc-400 hover:text-emerald-400 transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-emerald-500/50 text-[#64748B] hover:text-emerald-600 transition-colors"
                   >
                     <Edit3 size={13} />
                   </button>
@@ -734,7 +734,7 @@ export const AdminSkillsPage: React.FC = () => {
                       setDeleteSkillModalOpen(true);
                     }}
                     title="Delete Skill"
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-rose-500/50 text-[#64748B] hover:text-rose-600 transition-colors"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -749,19 +749,19 @@ export const AdminSkillsPage: React.FC = () => {
       {/* ADD / EDIT SKILL MODAL                                                    */}
       {/* ========================================================================= */}
       {isSkillModalOpen && editingSkill && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] bg-zinc-950 border border-zinc-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl max-h-[90vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/60">
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                   <Code size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-mono font-bold text-white">
+                  <h3 className="text-sm font-mono font-bold text-[#0F172A]">
                     {editingSkill.id ? `Edit Skill: ${editingSkill.name}` : 'Add New Skill'}
                   </h3>
-                  <p className="text-[11px] font-mono text-zinc-400">
+                  <p className="text-[11px] font-mono text-[#64748B]">
                     Configure technology metadata, icon, optional proficiency, and project associations.
                   </p>
                 </div>
@@ -770,14 +770,14 @@ export const AdminSkillsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSkillModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Modal Subtabs (7 Grouped Sections) */}
-            <div className="flex items-center gap-1 px-5 pt-3 border-b border-zinc-800 bg-zinc-900/30 overflow-x-auto">
+            <div className="flex items-center gap-1 px-5 pt-3 border-b border-[#E2E8F0] bg-white overflow-x-auto">
               {(
                 [
                   { key: 'basic', label: '1. Basic Info' },
@@ -795,8 +795,8 @@ export const AdminSkillsPage: React.FC = () => {
                   onClick={() => setModalTab(tab.key)}
                   className={`px-3 py-2 text-xs font-mono font-medium border-b-2 whitespace-nowrap cursor-pointer transition-colors ${
                     modalTab === tab.key
-                      ? 'border-emerald-400 text-emerald-400'
-                      : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                      ? 'border-emerald-400 text-emerald-600'
+                      : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
                   {tab.label}
@@ -810,20 +810,20 @@ export const AdminSkillsPage: React.FC = () => {
               {modalTab === 'basic' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
-                      Skill / Technology Name <span className="text-rose-400">*</span>
+                    <label className="block text-xs font-mono text-[#334155]">
+                      Skill / Technology Name <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
                       value={editingSkill.name}
                       onChange={(e) => setEditingSkill({ ...editingSkill, name: e.target.value })}
                       placeholder="e.g. Python, React, PostgreSQL"
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
+                    <label className="block text-xs font-mono text-[#334155]">
                       Technical Description & Application Focus
                     </label>
                     <textarea
@@ -833,7 +833,7 @@ export const AdminSkillsPage: React.FC = () => {
                         setEditingSkill({ ...editingSkill, description: e.target.value })
                       }
                       placeholder="e.g. Object-oriented architecture, concurrent pipelines, and modern algorithms..."
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
@@ -843,8 +843,8 @@ export const AdminSkillsPage: React.FC = () => {
               {modalTab === 'category' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
-                      Assign to Category <span className="text-rose-400">*</span>
+                    <label className="block text-xs font-mono text-[#334155]">
+                      Assign to Category <span className="text-rose-600">*</span>
                     </label>
                     <select
                       value={editingSkill.categoryId}
@@ -856,7 +856,7 @@ export const AdminSkillsPage: React.FC = () => {
                           categoryName: selCat?.name || 'General',
                         });
                       }}
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -866,17 +866,17 @@ export const AdminSkillsPage: React.FC = () => {
                     </select>
                   </div>
 
-                  <div className="p-3 rounded-lg bg-zinc-900/60 border border-zinc-800 flex items-center justify-between">
+                  <div className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-mono font-semibold text-white">Need a new category?</div>
-                      <div className="text-[11px] font-mono text-zinc-400">
+                      <div className="text-xs font-mono font-semibold text-[#0F172A]">Need a new category?</div>
+                      <div className="text-[11px] font-mono text-[#64748B]">
                         Create custom categories anytime from the Category Manager
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsCategoryModalOpen(true)}
-                      className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono"
+                      className="px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-white text-xs font-mono"
                     >
                       Open Manager
                     </button>
@@ -888,8 +888,8 @@ export const AdminSkillsPage: React.FC = () => {
               {modalTab === 'icon' && (
                 <div className="space-y-5 animate-in fade-in duration-150">
                   {/* Current Active Icon */}
-                  <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-900 border border-zinc-800">
-                    <div className="w-12 h-12 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center">
+                  <div className="flex items-center gap-4 p-4 rounded-xl bg-white border border-[#E2E8F0]">
+                    <div className="w-12 h-12 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center">
                       <TechIcon
                         iconKey={editingSkill.iconKey}
                         iconUrl={editingSkill.iconUrl}
@@ -898,9 +898,9 @@ export const AdminSkillsPage: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <div className="text-xs font-mono font-bold text-white">Active Technology Icon</div>
-                      <div className="text-[11px] font-mono text-zinc-400">
-                        Key: <span className="text-emerald-400">{editingSkill.iconKey}</span>
+                      <div className="text-xs font-mono font-bold text-[#0F172A]">Active Technology Icon</div>
+                      <div className="text-[11px] font-mono text-[#64748B]">
+                        Key: <span className="text-emerald-600">{editingSkill.iconKey}</span>
                         {editingSkill.iconUrl ? ' (Custom Uploaded Logo)' : ' (Standard Palette Icon)'}
                       </div>
                     </div>
@@ -908,7 +908,7 @@ export const AdminSkillsPage: React.FC = () => {
 
                   {/* Standard Icon Palette */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-mono text-zinc-300">
+                    <label className="block text-xs font-mono text-[#334155]">
                       Select Standard Technology Icon
                     </label>
                     <div className="grid grid-cols-6 sm:grid-cols-9 gap-2">
@@ -925,8 +925,8 @@ export const AdminSkillsPage: React.FC = () => {
                           }
                           className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
                             editingSkill.iconKey === key && !editingSkill.iconUrl
-                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-400 shadow-sm'
-                              : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-600 shadow-sm'
+                              : 'bg-white border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:border-[#CBD5E1]'
                           }`}
                         >
                           <TechIcon iconKey={key} size={18} />
@@ -939,8 +939,8 @@ export const AdminSkillsPage: React.FC = () => {
                   </div>
 
                   {/* Custom Upload Option */}
-                  <div className="pt-3 border-t border-zinc-800 space-y-2">
-                    <label className="block text-xs font-mono text-zinc-300">
+                  <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+                    <label className="block text-xs font-mono text-[#334155]">
                       Or Upload Custom Logo / SVG Icon
                     </label>
                     <input
@@ -953,7 +953,7 @@ export const AdminSkillsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => iconUploadRef.current?.click()}
-                      className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono font-medium flex items-center gap-2"
+                      className="px-4 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-white text-xs font-mono font-medium flex items-center gap-2"
                     >
                       <Upload size={13} />
                       <span>Upload SVG / Image (max 2MB)</span>
@@ -965,13 +965,13 @@ export const AdminSkillsPage: React.FC = () => {
               {/* SECTION 4: PROFICIENCY MANAGEMENT */}
               {modalTab === 'proficiency' && (
                 <div className="space-y-5 animate-in fade-in duration-150">
-                  <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-mono font-bold text-white">
+                        <div className="text-xs font-mono font-bold text-[#0F172A]">
                           Display Proficiency Publicly
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           Keep proficiency hidden unless explicitly enabled
                         </div>
                       </div>
@@ -984,15 +984,15 @@ export const AdminSkillsPage: React.FC = () => {
                             showProficiency: e.target.checked,
                           })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-emerald-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
                       />
                     </div>
                   </div>
 
                   {editingSkill.showProficiency && (
-                    <div className="space-y-4 p-4 rounded-xl bg-zinc-900 border border-zinc-800 animate-in fade-in duration-150">
+                    <div className="space-y-4 p-4 rounded-xl bg-white border border-[#E2E8F0] animate-in fade-in duration-150">
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-mono text-zinc-300">Proficiency Tier</label>
+                        <label className="block text-xs font-mono text-[#334155]">Proficiency Tier</label>
                         <select
                           value={editingSkill.proficiencyLevel}
                           onChange={(e) =>
@@ -1001,7 +1001,7 @@ export const AdminSkillsPage: React.FC = () => {
                               proficiencyLevel: e.target.value as any,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                          className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                         >
                           <option value="beginner">Beginner (Foundations & Syntax)</option>
                           <option value="intermediate">Intermediate (Applied Projects & Architecture)</option>
@@ -1011,7 +1011,7 @@ export const AdminSkillsPage: React.FC = () => {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-mono text-zinc-300">
+                        <label className="block text-xs font-mono text-[#334155]">
                           Optional Numerical Percentage (1 - 100)
                         </label>
                         <input
@@ -1026,7 +1026,7 @@ export const AdminSkillsPage: React.FC = () => {
                             })
                           }
                           placeholder="Leave blank if unassessed"
-                          className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                          className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                     </div>
@@ -1038,7 +1038,7 @@ export const AdminSkillsPage: React.FC = () => {
               {modalTab === 'experience' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
+                    <label className="block text-xs font-mono text-[#334155]">
                       Optional Experience Duration
                     </label>
                     <input
@@ -1048,9 +1048,9 @@ export const AdminSkillsPage: React.FC = () => {
                         setEditingSkill({ ...editingSkill, experienceDuration: e.target.value })
                       }
                       placeholder="e.g. 1+ years, or Academic Coursework (Leave empty if unverified)"
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
-                    <p className="text-[11px] font-mono text-zinc-500">
+                    <p className="text-[11px] font-mono text-[#64748B]">
                       Only supply confirmed durations. Never fabricate years of experience.
                     </p>
                   </div>
@@ -1060,7 +1060,7 @@ export const AdminSkillsPage: React.FC = () => {
               {/* SECTION 6: RELATED PROJECTS */}
               {modalTab === 'projects' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
-                  <label className="block text-xs font-mono text-zinc-300">
+                  <label className="block text-xs font-mono text-[#334155]">
                     Associate with Existing Portfolio Projects
                   </label>
                   <div className="space-y-2">
@@ -1072,16 +1072,16 @@ export const AdminSkillsPage: React.FC = () => {
                           onClick={() => handleToggleProjectAssociation(proj)}
                           className={`p-3 rounded-lg border flex items-center justify-between cursor-pointer transition-all ${
                             isChecked
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-white'
-                              : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white'
+                              ? 'bg-emerald-500/10 border-emerald-500/30 text-[#0F172A]'
+                              : 'bg-white border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A]'
                           }`}
                         >
                           <div className="text-xs font-mono font-medium">{proj.title}</div>
                           <div
                             className={`w-4 h-4 rounded border flex items-center justify-center ${
                               isChecked
-                                ? 'bg-emerald-500 border-emerald-400 text-black'
-                                : 'border-zinc-700'
+                                ? 'bg-indigo-600 border-indigo-600 text-white'
+                                : 'border-[#CBD5E1]'
                             }`}
                           >
                             {isChecked && <Check size={12} strokeWidth={3} />}
@@ -1096,11 +1096,11 @@ export const AdminSkillsPage: React.FC = () => {
               {/* SECTION 7: VISIBILITY & PUBLISHING */}
               {modalTab === 'publishing' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-4">
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-mono font-bold text-white">Live Publication Status</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-[#0F172A]">Live Publication Status</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           When published, this skill is delivered to live portfolio visitors
                         </div>
                       </div>
@@ -1114,14 +1114,14 @@ export const AdminSkillsPage: React.FC = () => {
                             isDraft: !e.target.checked,
                           })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-emerald-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
                       <div>
-                        <div className="text-xs font-mono font-bold text-white">Public Visibility</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-[#0F172A]">Public Visibility</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           Toggle visibility without unpublishing
                         </div>
                       </div>
@@ -1131,14 +1131,14 @@ export const AdminSkillsPage: React.FC = () => {
                         onChange={(e) =>
                           setEditingSkill({ ...editingSkill, isVisible: e.target.checked })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-emerald-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
                       <div>
-                        <div className="text-xs font-mono font-bold text-purple-400">Featured Skill</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-violet-600">Featured Skill</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           Highlight skill in prominent card positions
                         </div>
                       </div>
@@ -1148,14 +1148,14 @@ export const AdminSkillsPage: React.FC = () => {
                         onChange={(e) =>
                           setEditingSkill({ ...editingSkill, isFeatured: e.target.checked })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-purple-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-purple-500"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
                       <div>
-                        <div className="text-xs font-mono font-bold text-amber-400">Archive Skill</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-amber-600">Archive Skill</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           Kept for internal record but omitted from public queries
                         </div>
                       </div>
@@ -1165,7 +1165,7 @@ export const AdminSkillsPage: React.FC = () => {
                         onChange={(e) =>
                           setEditingSkill({ ...editingSkill, isArchived: e.target.checked })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-amber-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-amber-500"
                       />
                     </div>
                   </div>
@@ -1174,11 +1174,11 @@ export const AdminSkillsPage: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-zinc-800 bg-zinc-900/60 flex items-center justify-between">
+            <div className="p-4 border-t border-[#E2E8F0] bg-white flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setIsSkillModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-mono font-semibold"
+                className="px-4 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-mono font-semibold"
               >
                 Cancel
               </button>
@@ -1186,7 +1186,7 @@ export const AdminSkillsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveSkill}
-                className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-sm"
+                className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <Check size={14} />
                 <span>Save Skill Record</span>
@@ -1200,16 +1200,16 @@ export const AdminSkillsPage: React.FC = () => {
       {/* CATEGORY MANAGER MODAL                                                    */}
       {/* ========================================================================= */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] bg-zinc-950 border border-zinc-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-5 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/60">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl max-h-[85vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                   <Layers size={16} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-mono font-bold text-white">Skill Category Management</h3>
-                  <p className="text-[11px] font-mono text-zinc-400">
+                  <h3 className="text-sm font-mono font-bold text-[#0F172A]">Skill Category Management</h3>
+                  <p className="text-[11px] font-mono text-[#64748B]">
                     Add, edit, or safely delete skill categories and icon assignments.
                   </p>
                 </div>
@@ -1222,7 +1222,7 @@ export const AdminSkillsPage: React.FC = () => {
                   setNewCatName('');
                   setNewCatDesc('');
                 }}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
               >
                 <X size={16} />
               </button>
@@ -1230,29 +1230,29 @@ export const AdminSkillsPage: React.FC = () => {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {/* Add / Edit Category Form */}
-              <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
-                <h4 className="text-xs font-mono font-bold uppercase text-emerald-400 tracking-wider">
+              <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                <h4 className="text-xs font-mono font-bold uppercase text-emerald-600 tracking-wider">
                   {editingCategory ? `Edit Category: ${editingCategory.name}` : 'Create New Category'}
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-zinc-400">Category Name</label>
+                    <label className="text-[11px] font-mono text-[#64748B]">Category Name</label>
                     <input
                       type="text"
                       value={newCatName}
                       onChange={(e) => setNewCatName(e.target.value)}
                       placeholder="e.g. Distributed Cloud Systems"
-                      className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-zinc-400">Icon Key</label>
+                    <label className="text-[11px] font-mono text-[#64748B]">Icon Key</label>
                     <select
                       value={newCatIcon}
                       onChange={(e) => setNewCatIcon(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                     >
                       <option value="code">Code</option>
                       <option value="layers">Layers (Frontend)</option>
@@ -1265,13 +1265,13 @@ export const AdminSkillsPage: React.FC = () => {
                   </div>
 
                   <div className="sm:col-span-2 space-y-1">
-                    <label className="text-[11px] font-mono text-zinc-400">Description</label>
+                    <label className="text-[11px] font-mono text-[#64748B]">Description</label>
                     <input
                       type="text"
                       value={newCatDesc}
                       onChange={(e) => setNewCatDesc(e.target.value)}
                       placeholder="Short summary of domain focus..."
-                      className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                     />
                   </div>
                 </div>
@@ -1285,7 +1285,7 @@ export const AdminSkillsPage: React.FC = () => {
                         setNewCatName('');
                         setNewCatDesc('');
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-mono"
+                      className="px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-mono"
                     >
                       Cancel Edit
                     </button>
@@ -1293,7 +1293,7 @@ export const AdminSkillsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleSaveCategory}
-                    className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold"
+                    className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold"
                   >
                     {editingCategory ? 'Update Category' : 'Create Category'}
                   </button>
@@ -1302,7 +1302,7 @@ export const AdminSkillsPage: React.FC = () => {
 
               {/* Existing Categories List */}
               <div className="space-y-2">
-                <h5 className="text-xs font-mono font-semibold text-zinc-400">
+                <h5 className="text-xs font-mono font-semibold text-[#64748B]">
                   Configured Categories ({categories.length})
                 </h5>
                 <div className="space-y-2">
@@ -1311,17 +1311,17 @@ export const AdminSkillsPage: React.FC = () => {
                     return (
                       <div
                         key={cat.id}
-                        className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-between"
+                        className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between"
                       >
                         <div className="space-y-0.5">
-                          <div className="text-xs font-mono font-bold text-white flex items-center gap-2">
+                          <div className="text-xs font-mono font-bold text-[#0F172A] flex items-center gap-2">
                             <span>{cat.name}</span>
-                            <span className="px-1.5 py-0.2 rounded bg-zinc-800 text-[10px] text-zinc-400">
+                            <span className="px-1.5 py-0.2 rounded bg-[#F1F5F9] text-[10px] text-[#64748B]">
                               {skillCount} skill(s)
                             </span>
                           </div>
                           {cat.description && (
-                            <p className="text-[11px] font-mono text-zinc-400">{cat.description}</p>
+                            <p className="text-[11px] font-mono text-[#64748B]">{cat.description}</p>
                           )}
                         </div>
 
@@ -1334,7 +1334,7 @@ export const AdminSkillsPage: React.FC = () => {
                               setNewCatDesc(cat.description || '');
                               setNewCatIcon(cat.iconKey || 'code');
                             }}
-                            className="p-1.5 rounded text-zinc-400 hover:text-white"
+                            className="p-1.5 rounded text-[#64748B] hover:text-[#0F172A]"
                           >
                             <Edit3 size={13} />
                           </button>
@@ -1347,7 +1347,7 @@ export const AdminSkillsPage: React.FC = () => {
                               setReassignTargetCatId(other ? other.id : '');
                               setDeleteCatModalOpen(true);
                             }}
-                            className="p-1.5 rounded text-zinc-400 hover:text-rose-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="p-1.5 rounded text-[#64748B] hover:text-rose-600 disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -1366,22 +1366,22 @@ export const AdminSkillsPage: React.FC = () => {
       {/* LIVE PREVIEW MODAL (DESKTOP & MOBILE VIEWPORTS)                          */}
       {/* ========================================================================= */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-5xl max-h-[90vh] bg-zinc-950 border border-zinc-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-5xl max-h-[90vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex flex-col shadow-2xl overflow-hidden">
             {/* Viewport Simulation Toolbar */}
-            <div className="p-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/80">
+            <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono text-zinc-400 uppercase tracking-wider font-semibold">
+                <span className="text-xs font-mono text-[#64748B] uppercase tracking-wider font-semibold">
                   Live Viewport Simulation:
                 </span>
-                <div className="flex items-center bg-zinc-950 rounded-lg border border-zinc-800 p-0.5">
+                <div className="flex items-center bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] p-0.5">
                   <button
                     type="button"
                     onClick={() => setPreviewDevice('desktop')}
                     className={`px-3 py-1 rounded text-xs font-mono flex items-center gap-1.5 transition-colors ${
                       previewDevice === 'desktop'
-                        ? 'bg-zinc-800 text-emerald-400 font-bold'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#F1F5F9] text-emerald-600 font-bold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     <Monitor size={13} />
@@ -1392,8 +1392,8 @@ export const AdminSkillsPage: React.FC = () => {
                     onClick={() => setPreviewDevice('mobile')}
                     className={`px-3 py-1 rounded text-xs font-mono flex items-center gap-1.5 transition-colors ${
                       previewDevice === 'mobile'
-                        ? 'bg-zinc-800 text-emerald-400 font-bold'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#F1F5F9] text-emerald-600 font-bold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     <Smartphone size={13} />
@@ -1405,14 +1405,14 @@ export const AdminSkillsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPreviewOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Simulated Live Skills Section */}
-            <div className="flex-1 overflow-y-auto p-6 bg-[#050807] flex justify-center">
+            <div className="flex-1 overflow-y-auto p-6 bg-[#F8FAFC] flex justify-center">
               <div
                 className={`transition-all duration-300 w-full ${
                   previewDevice === 'mobile' ? 'max-w-sm' : 'max-w-4xl'
@@ -1420,11 +1420,11 @@ export const AdminSkillsPage: React.FC = () => {
               >
                 <div className="space-y-6">
                   <div className="text-center space-y-1">
-                    <span className="text-xs uppercase font-mono tracking-widest text-emerald-400">
+                    <span className="text-xs uppercase font-mono tracking-widest text-emerald-600">
                       02. Technical Arsenal
                     </span>
-                    <h3 className="text-2xl font-bold text-white tracking-tight">Skills & Technologies</h3>
-                    <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                    <h3 className="text-2xl font-bold text-[#0F172A] tracking-tight">Skills & Technologies</h3>
+                    <p className="text-xs text-[#64748B] max-w-md mx-auto">
                       Confirmed skills I have practiced and built with. Zero inflated titles.
                     </p>
                   </div>
@@ -1443,20 +1443,20 @@ export const AdminSkillsPage: React.FC = () => {
                       return (
                         <div
                           key={cat.id}
-                          className="p-5 rounded-2xl bg-zinc-950/80 border border-emerald-950/70 space-y-4"
+                          className="p-5 rounded-2xl bg-[#F8FAFC] border border-emerald-950/70 space-y-4"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-emerald-950/70 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-500/20 flex items-center justify-center text-emerald-600">
                               <TechIcon iconKey={cat.iconKey} size={16} />
                             </div>
-                            <h4 className="text-sm font-bold text-white font-mono">{cat.name}</h4>
+                            <h4 className="text-sm font-bold text-[#0F172A] font-mono">{cat.name}</h4>
                           </div>
 
                           <div className="space-y-2">
                             {catSkills.map((s) => (
                               <div
                                 key={s.id}
-                                className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 flex items-center justify-between"
+                                className="p-2.5 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between"
                               >
                                 <div className="flex items-center gap-2.5">
                                   <TechIcon
@@ -1466,9 +1466,9 @@ export const AdminSkillsPage: React.FC = () => {
                                     size={16}
                                   />
                                   <div>
-                                    <div className="text-xs font-bold text-white font-mono">{s.name}</div>
+                                    <div className="text-xs font-bold text-[#0F172A] font-mono">{s.name}</div>
                                     {s.description && (
-                                      <p className="text-[10px] text-zinc-400 line-clamp-1">
+                                      <p className="text-[10px] text-[#64748B] line-clamp-1">
                                         {s.description}
                                       </p>
                                     )}
@@ -1476,7 +1476,7 @@ export const AdminSkillsPage: React.FC = () => {
                                 </div>
 
                                 {s.showProficiency && (
-                                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                                     {s.proficiencyLevel}
                                   </span>
                                 )}

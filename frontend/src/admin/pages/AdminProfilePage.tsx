@@ -276,7 +276,7 @@ export const AdminProfilePage: React.FC = () => {
         badge={`v${profile.version} • ${profile.isPublished ? 'Published' : 'Draft Only'}`}
       >
         {isDirty && (
-          <span className="text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full flex items-center gap-1.5 animate-pulse">
+          <span className="text-xs font-mono text-amber-600 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full flex items-center gap-1.5 animate-pulse">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
             Unsaved Changes
           </span>
@@ -284,16 +284,16 @@ export const AdminProfilePage: React.FC = () => {
 
         <button
           onClick={() => setPreviewOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-mono text-zinc-300 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-mono text-[#334155] transition-colors"
         >
-          <Eye size={13} className="text-cyan-400" />
+          <Eye size={13} className="text-sky-600" />
           <span>Live Preview</span>
         </button>
 
         <button
           onClick={handleSaveDraft}
           disabled={isSaving || isPublishing}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-mono text-emerald-400 font-semibold transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-xs font-mono text-emerald-600 font-semibold transition-colors disabled:opacity-50"
         >
           <Save size={13} />
           <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
@@ -302,7 +302,7 @@ export const AdminProfilePage: React.FC = () => {
         <button
           onClick={handlePublish}
           disabled={isPublishing || isSaving}
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono transition-colors shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-mono transition-colors shadow-lg shadow-emerald-500/20 disabled:opacity-50"
         >
           <Globe size={14} />
           <span>{isPublishing ? 'Publishing...' : 'Publish to Live Site'}</span>
@@ -310,13 +310,13 @@ export const AdminProfilePage: React.FC = () => {
       </PageHeader>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-1 border-b border-zinc-800 overflow-x-auto pb-px">
+      <div className="flex items-center gap-1 border-b border-[#E2E8F0] overflow-x-auto pb-px">
         <button
           onClick={() => setActiveTab('personal')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
             activeTab === 'personal'
-              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+              ? 'border-emerald-500 text-emerald-600 bg-white'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <User size={15} />
@@ -327,8 +327,8 @@ export const AdminProfilePage: React.FC = () => {
           onClick={() => setActiveTab('about')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
             activeTab === 'about'
-              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+              ? 'border-emerald-500 text-emerald-600 bg-white'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <FileText size={15} />
@@ -339,8 +339,8 @@ export const AdminProfilePage: React.FC = () => {
           onClick={() => setActiveTab('media')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
             activeTab === 'media'
-              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+              ? 'border-emerald-500 text-emerald-600 bg-white'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <ImageIcon size={15} />
@@ -351,8 +351,8 @@ export const AdminProfilePage: React.FC = () => {
           onClick={() => setActiveTab('socials')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
             activeTab === 'socials'
-              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+              ? 'border-emerald-500 text-emerald-600 bg-white'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <Share2 size={15} />
@@ -363,8 +363,8 @@ export const AdminProfilePage: React.FC = () => {
           onClick={() => setActiveTab('version')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
             activeTab === 'version'
-              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+              ? 'border-emerald-500 text-emerald-600 bg-white'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <Sparkles size={15} />
@@ -375,8 +375,8 @@ export const AdminProfilePage: React.FC = () => {
           onClick={() => setActiveTab('security')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-mono font-semibold transition-all border-b-2 whitespace-nowrap ${
             activeTab === 'security'
-              ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-              : 'border-transparent text-zinc-400 hover:text-white hover:bg-zinc-900/30'
+              ? 'border-emerald-500 text-emerald-600 bg-white'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white'
           }`}
         >
           <ShieldCheck size={15} />
@@ -388,48 +388,48 @@ export const AdminProfilePage: React.FC = () => {
       {activeTab === 'personal' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-in fade-in duration-150">
           {/* Identity Fields Card */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-4 shadow-sm">
-            <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-4 shadow-sm">
+            <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-600 flex items-center gap-2">
               <User size={15} />
               <span>Identity & Professional Designation</span>
             </h3>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Full Name</label>
+              <label className="block text-xs font-mono text-[#334155]">Full Name</label>
               <input
                 type="text"
                 value={profile.name}
                 onChange={(e) => handleFieldChange('name', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Professional Title</label>
+              <label className="block text-xs font-mono text-[#334155]">Professional Title</label>
               <input
                 type="text"
                 value={profile.title}
                 onChange={(e) => handleFieldChange('title', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Tagline / Mission</label>
+              <label className="block text-xs font-mono text-[#334155]">Tagline / Mission</label>
               <input
                 type="text"
                 value={profile.tagline}
                 onChange={(e) => handleFieldChange('tagline', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Availability Status</label>
+              <label className="block text-xs font-mono text-[#334155]">Availability Status</label>
               <select
                 value={profile.availabilityStatus}
                 onChange={(e) => handleFieldChange('availabilityStatus', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               >
                 <option value="Available for Opportunities">Available for Opportunities</option>
                 <option value="Open for Internships & Projects">Open for Internships & Projects</option>
@@ -440,114 +440,114 @@ export const AdminProfilePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="block text-xs font-mono text-zinc-300">Email Address</label>
+                <label className="block text-xs font-mono text-[#334155]">Email Address</label>
                 <input
                   type="email"
                   value={profile.email}
                   onChange={(e) => handleFieldChange('email', e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-mono text-zinc-300">Phone Number</label>
+                <label className="block text-xs font-mono text-[#334155]">Phone Number</label>
                 <input
                   type="text"
                   value={profile.phone || ''}
                   onChange={(e) => handleFieldChange('phone', e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   placeholder="+91..."
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Location</label>
+              <label className="block text-xs font-mono text-[#334155]">Location</label>
               <input
                 type="text"
                 value={profile.location}
                 onChange={(e) => handleFieldChange('location', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
 
           {/* Academic & University Credentials Card */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-4 shadow-sm">
-            <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-4 shadow-sm">
+            <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-sky-600 flex items-center gap-2">
               <Sparkles size={15} />
               <span>University & Verified Academic Record</span>
             </h3>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">College / University</label>
+              <label className="block text-xs font-mono text-[#334155]">College / University</label>
               <input
                 type="text"
                 value={profile.college}
                 onChange={(e) => handleFieldChange('college', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Degree & Specialization</label>
+              <label className="block text-xs font-mono text-[#334155]">Degree & Specialization</label>
               <input
                 type="text"
                 value={profile.degree}
                 onChange={(e) => handleFieldChange('degree', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-mono text-zinc-300">CGPA (out of 10.0)</label>
+                <label className="block text-xs font-mono text-[#334155]">CGPA (out of 10.0)</label>
                 <input
                   type="text"
                   value={profile.cgpa}
                   onChange={(e) => handleFieldChange('cgpa', e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-emerald-400 font-bold focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-emerald-600 font-bold focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-mono text-zinc-300">Graduation Year</label>
+                <label className="block text-xs font-mono text-[#334155]">Graduation Year</label>
                 <input
                   type="text"
                   value={profile.graduationYear}
                   onChange={(e) => handleFieldChange('graduationYear', e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5 pt-2">
-              <label className="block text-xs font-mono text-zinc-300">GitHub Repository URL</label>
+              <label className="block text-xs font-mono text-[#334155]">GitHub Repository URL</label>
               <input
                 type="url"
                 value={profile.githubUrl}
                 onChange={(e) => handleFieldChange('githubUrl', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">LinkedIn Profile URL</label>
+              <label className="block text-xs font-mono text-[#334155]">LinkedIn Profile URL</label>
               <input
                 type="url"
                 value={profile.linkedinUrl || ''}
                 onChange={(e) => handleFieldChange('linkedinUrl', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Resume Download Path</label>
+              <label className="block text-xs font-mono text-[#334155]">Resume Download Path</label>
               <input
                 type="text"
                 value={profile.resumeUrl || ''}
                 onChange={(e) => handleFieldChange('resumeUrl', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
@@ -557,59 +557,59 @@ export const AdminProfilePage: React.FC = () => {
       {/* TAB 2: ABOUT SECTION & BIOGRAPHY */}
       {activeTab === 'about' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5 shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-5 shadow-sm">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-600 flex items-center gap-2">
                 <FileText size={15} />
                 <span>About Section Content Management</span>
               </h3>
-              <label className="flex items-center gap-2 text-xs font-mono text-zinc-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-mono text-[#334155] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={profile.aboutVisible}
                   onChange={(e) => handleFieldChange('aboutVisible', e.target.checked)}
-                  className="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0"
+                  className="rounded bg-white border-[#CBD5E1] text-emerald-500 focus:ring-0"
                 />
                 <span>About Section Visible on Website</span>
               </label>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">About Section Heading</label>
+              <label className="block text-xs font-mono text-[#334155]">About Section Heading</label>
               <input
                 type="text"
                 value={profile.aboutHeading}
                 onChange={(e) => handleFieldChange('aboutHeading', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">
+              <label className="block text-xs font-mono text-[#334155]">
                 Short Hero Introduction (Headline text)
               </label>
               <textarea
                 rows={2}
                 value={profile.shortIntro || ''}
                 onChange={(e) => handleFieldChange('shortIntro', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">
+              <label className="block text-xs font-mono text-[#334155]">
                 About Overview Description (Summary card)
               </label>
               <textarea
                 rows={3}
                 value={profile.aboutDescription}
                 onChange={(e) => handleFieldChange('aboutDescription', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">
+              <label className="block text-xs font-mono text-[#334155]">
                 Detailed Biography & Technical Journey
               </label>
               <textarea
@@ -619,34 +619,34 @@ export const AdminProfilePage: React.FC = () => {
                   handleFieldChange('detailedBio', e.target.value);
                   handleFieldChange('bio', e.target.value);
                 }}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-mono text-zinc-300">Career Objectives & Vision</label>
+              <label className="block text-xs font-mono text-[#334155]">Career Objectives & Vision</label>
               <textarea
                 rows={2}
                 value={profile.careerObjectives}
                 onChange={(e) => handleFieldChange('careerObjectives', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             {/* Professional Interests Tag Manager */}
-            <div className="space-y-2 pt-2 border-t border-zinc-800">
-              <label className="block text-xs font-mono text-zinc-300">Professional Interests & Pillars</label>
+            <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+              <label className="block text-xs font-mono text-[#334155]">Professional Interests & Pillars</label>
               <div className="flex flex-wrap gap-2 mb-3">
                 {profile.interests.map((interest) => (
                   <span
                     key={interest}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs font-mono"
                   >
                     <span>{interest}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveInterest(interest)}
-                      className="text-zinc-500 hover:text-rose-400"
+                      className="text-[#64748B] hover:text-rose-600"
                     >
                       <X size={12} />
                     </button>
@@ -661,12 +661,12 @@ export const AdminProfilePage: React.FC = () => {
                   onChange={(e) => setNewInterestInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddInterest())}
                   placeholder="e.g. Distributed Consensus, Neural Rendering"
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                 />
                 <button
                   type="button"
                   onClick={handleAddInterest}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono"
+                  className="px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-white text-xs font-mono"
                 >
                   Add Tag
                 </button>
@@ -725,32 +725,32 @@ export const AdminProfilePage: React.FC = () => {
       {activeTab === 'socials' && (
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Add New Link Card */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4 shadow-sm">
-            <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-4 shadow-sm">
+            <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-600 flex items-center gap-2">
               <Plus size={15} />
               <span>Configure New Professional Platform Link</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-zinc-400">Platform Name</label>
+                <label className="text-[11px] font-mono text-[#64748B]">Platform Name</label>
                 <input
                   type="text"
                   value={newSocialPlatform}
                   onChange={(e) => setNewSocialPlatform(e.target.value)}
                   placeholder="e.g. X / Twitter"
-                  className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                 />
               </div>
 
               <div className="sm:col-span-2 space-y-1">
-                <label className="text-[11px] font-mono text-zinc-400">Destination URL</label>
+                <label className="text-[11px] font-mono text-[#64748B]">Destination URL</label>
                 <input
                   type="url"
                   value={newSocialUrl}
                   onChange={(e) => setNewSocialUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                  className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                 />
               </div>
 
@@ -758,7 +758,7 @@ export const AdminProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddSocial}
-                  className="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono transition-colors shadow-sm"
+                  className="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-mono transition-colors shadow-sm"
                 >
                   Add Social Link
                 </button>
@@ -767,24 +767,24 @@ export const AdminProfilePage: React.FC = () => {
           </div>
 
           {/* Social Links List */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-            <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
-              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-white">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
+            <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between">
+              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F172A]">
                 Active Social Network Channels
               </h3>
-              <span className="text-xs font-mono text-zinc-500">{socialLinks.length} Configured</span>
+              <span className="text-xs font-mono text-[#64748B]">{socialLinks.length} Configured</span>
             </div>
 
-            <div className="divide-y divide-zinc-800/60">
+            <div className="divide-y divide-[#E2E8F0]">
               {socialLinks.map((link) => (
                 <div key={link.id} className="p-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 truncate">
-                    <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700/60 flex items-center justify-center text-emerald-400 shrink-0 font-mono text-xs font-bold">
+                    <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] flex items-center justify-center text-emerald-600 shrink-0 font-mono text-xs font-bold">
                       {link.platform.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-white font-mono text-xs">{link.platform}</span>
+                        <span className="font-bold text-[#0F172A] font-mono text-xs">{link.platform}</span>
                         <StatusBadge
                           status={link.isVisible ? 'published' : 'draft'}
                           variant={link.isVisible ? 'published' : 'draft'}
@@ -795,7 +795,7 @@ export const AdminProfilePage: React.FC = () => {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-zinc-400 hover:text-emerald-400 font-mono truncate block"
+                        className="text-[11px] text-[#64748B] hover:text-emerald-600 font-mono truncate block"
                       >
                         {link.url}
                       </a>
@@ -806,14 +806,14 @@ export const AdminProfilePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleToggleSocialVisibility(link.id, link.isVisible)}
-                      className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-750 text-xs font-mono text-zinc-300"
+                      className="px-2.5 py-1 rounded bg-[#F1F5F9] hover:bg-zinc-750 text-xs font-mono text-[#334155]"
                     >
                       {link.isVisible ? 'Hide' : 'Show'}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteSocial(link.id)}
-                      className="p-1 rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                      className="p-1 rounded text-[#64748B] hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
                       title="Delete Social Link"
                     >
                       <Trash2 size={15} />
@@ -828,13 +828,13 @@ export const AdminProfilePage: React.FC = () => {
 
       {/* TAB 5: PUBLISHING WORKFLOW & VERSION HISTORY */}
       {activeTab === 'version' && (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6 animate-in fade-in duration-150 shadow-sm">
-          <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-6 animate-in fade-in duration-150 shadow-sm">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
             <div>
-              <h3 className="text-sm font-bold font-mono text-white">
+              <h3 className="text-sm font-bold font-mono text-[#0F172A]">
                 Content Workflow & Publishing Controls
               </h3>
-              <p className="text-xs font-mono text-zinc-400 mt-0.5">
+              <p className="text-xs font-mono text-[#64748B] mt-0.5">
                 Manage live status, track version releases, or rollback to verified defaults.
               </p>
             </div>
@@ -845,30 +845,30 @@ export const AdminProfilePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1">
-              <span className="text-zinc-500 uppercase">Current Version</span>
-              <div className="text-xl font-bold text-emerald-400">Release v{profile.version}</div>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <span className="text-[#64748B] uppercase">Current Version</span>
+              <div className="text-xl font-bold text-emerald-600">Release v{profile.version}</div>
             </div>
 
-            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1">
-              <span className="text-zinc-500 uppercase">Last Published Date</span>
-              <div className="text-sm font-bold text-white">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <span className="text-[#64748B] uppercase">Last Published Date</span>
+              <div className="text-sm font-bold text-[#0F172A]">
                 {profile.publishedAt ? new Date(profile.publishedAt).toLocaleString() : 'Not Published'}
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1">
-              <span className="text-zinc-500 uppercase">Draft Status</span>
-              <div className="text-sm font-bold text-zinc-300">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+              <span className="text-[#64748B] uppercase">Draft Status</span>
+              <div className="text-sm font-bold text-[#334155]">
                 {profile.isDraft ? 'Pending Draft Changes' : 'All Changes Published'}
               </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+          <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <h4 className="text-xs font-bold font-mono text-white">Emergency Controls</h4>
-              <p className="text-[11px] font-mono text-zinc-400">
+              <h4 className="text-xs font-bold font-mono text-[#0F172A]">Emergency Controls</h4>
+              <p className="text-[11px] font-mono text-[#64748B]">
                 Unpublish entire profile or revert to verified student baseline credentials.
               </p>
             </div>
@@ -878,7 +878,7 @@ export const AdminProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleUnpublish}
-                  className="px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-mono font-semibold transition-colors"
+                  className="px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 border border-amber-500/30 text-xs font-mono font-semibold transition-colors"
                 >
                   Unpublish Profile
                 </button>
@@ -886,7 +886,7 @@ export const AdminProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handlePublish}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold transition-colors"
+                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold transition-colors"
                 >
                   Publish Profile
                 </button>
@@ -895,7 +895,7 @@ export const AdminProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRestoreModalOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-mono font-semibold transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-mono font-semibold transition-colors flex items-center gap-1.5"
               >
                 <RotateCcw size={13} />
                 <span>Restore Baseline Default</span>
@@ -908,18 +908,18 @@ export const AdminProfilePage: React.FC = () => {
       {/* TAB 6: SECURITY & PASSWORD MANAGEMENT */}
       {activeTab === 'security' && (
         <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-3">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E2E8F0] gap-3">
               <div>
-                <h3 className="text-sm font-bold font-mono text-white flex items-center gap-2">
-                  <KeyRound size={16} className="text-emerald-400" />
+                <h3 className="text-sm font-bold font-mono text-[#0F172A] flex items-center gap-2">
+                  <KeyRound size={16} className="text-emerald-600" />
                   <span>Administrator Password & Database Synchronization</span>
                 </h3>
-                <p className="text-xs font-mono text-zinc-400 mt-1">
+                <p className="text-xs font-mono text-[#64748B] mt-1">
                   Change your administrator password. Changes are cryptographically hashed and saved directly to the database.
                 </p>
               </div>
-              <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit">
+              <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 w-fit">
                 PostgreSQL Synced
               </span>
             </div>
@@ -929,14 +929,14 @@ export const AdminProfilePage: React.FC = () => {
               <div
                 className={`p-4 rounded-xl border flex items-start gap-3 text-xs font-mono ${
                   passwordChangeMessage.type === 'success'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-700'
                 }`}
               >
                 {passwordChangeMessage.type === 'success' ? (
-                  <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                 ) : (
-                  <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
+                  <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
                 )}
                 <span>{passwordChangeMessage.text}</span>
               </div>
@@ -945,8 +945,8 @@ export const AdminProfilePage: React.FC = () => {
             <form onSubmit={handleChangePassword} className="space-y-6 max-w-xl">
               {/* Current Password */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-300 font-semibold block">
-                  Current Password / Passcode <span className="text-rose-400">*</span>
+                <label className="text-xs font-mono text-[#334155] font-semibold block">
+                  Current Password / Passcode <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -955,12 +955,12 @@ export const AdminProfilePage: React.FC = () => {
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter current password or passcode"
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500 transition-colors pr-10"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500 transition-colors pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155]"
                     tabIndex={-1}
                   >
                     {showCurrentPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -970,8 +970,8 @@ export const AdminProfilePage: React.FC = () => {
 
               {/* New Password */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-300 font-semibold block">
-                  New Password <span className="text-rose-400">*</span>
+                <label className="text-xs font-mono text-[#334155] font-semibold block">
+                  New Password <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -980,12 +980,12 @@ export const AdminProfilePage: React.FC = () => {
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter new strong password"
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500 transition-colors pr-10"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500 transition-colors pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155]"
                     tabIndex={-1}
                   >
                     {showNewPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -995,8 +995,8 @@ export const AdminProfilePage: React.FC = () => {
 
               {/* Confirm New Password */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-zinc-300 font-semibold block">
-                  Confirm New Password <span className="text-rose-400">*</span>
+                <label className="text-xs font-mono text-[#334155] font-semibold block">
+                  Confirm New Password <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -1005,12 +1005,12 @@ export const AdminProfilePage: React.FC = () => {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-type new password to confirm"
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500 transition-colors pr-10"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500 transition-colors pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155]"
                     tabIndex={-1}
                   >
                     {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -1019,25 +1019,25 @@ export const AdminProfilePage: React.FC = () => {
               </div>
 
               {/* Password Rule Requirements Checklist */}
-              <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-                <div className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+                <div className="text-[11px] font-mono font-bold text-[#64748B] uppercase tracking-wider">
                   Mandatory Password Requirements
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-                  <div className={`flex items-center gap-2 ${isMinLength ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    <CheckCircle2 size={14} className={isMinLength ? 'text-emerald-400' : 'text-zinc-600'} />
+                  <div className={`flex items-center gap-2 ${isMinLength ? 'text-emerald-600' : 'text-[#64748B]'}`}>
+                    <CheckCircle2 size={14} className={isMinLength ? 'text-emerald-600' : 'text-[#94A3B8]'} />
                     <span>Minimum 6 characters</span>
                   </div>
-                  <div className={`flex items-center gap-2 ${hasUppercase ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    <CheckCircle2 size={14} className={hasUppercase ? 'text-emerald-400' : 'text-zinc-600'} />
+                  <div className={`flex items-center gap-2 ${hasUppercase ? 'text-emerald-600' : 'text-[#64748B]'}`}>
+                    <CheckCircle2 size={14} className={hasUppercase ? 'text-emerald-600' : 'text-[#94A3B8]'} />
                     <span>At least 1 uppercase letter (A-Z)</span>
                   </div>
-                  <div className={`flex items-center gap-2 ${hasSpecialChar ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    <CheckCircle2 size={14} className={hasSpecialChar ? 'text-emerald-400' : 'text-zinc-600'} />
+                  <div className={`flex items-center gap-2 ${hasSpecialChar ? 'text-emerald-600' : 'text-[#64748B]'}`}>
+                    <CheckCircle2 size={14} className={hasSpecialChar ? 'text-emerald-600' : 'text-[#94A3B8]'} />
                     <span>At least 1 special char (!@#$...)</span>
                   </div>
-                  <div className={`flex items-center gap-2 ${isMatch ? 'text-emerald-400' : 'text-zinc-500'}`}>
-                    <CheckCircle2 size={14} className={isMatch ? 'text-emerald-400' : 'text-zinc-600'} />
+                  <div className={`flex items-center gap-2 ${isMatch ? 'text-emerald-600' : 'text-[#64748B]'}`}>
+                    <CheckCircle2 size={14} className={isMatch ? 'text-emerald-600' : 'text-[#94A3B8]'} />
                     <span>Passwords match</span>
                   </div>
                 </div>
@@ -1047,7 +1047,7 @@ export const AdminProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={!isPasswordValid || isChangingPassword}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-black text-xs font-mono font-bold transition-colors shadow-lg shadow-emerald-500/20 disabled:shadow-none flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-[#F1F5F9] disabled:text-[#94A3B8] text-white text-xs font-mono font-bold transition-colors shadow-xs disabled:shadow-none flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Lock size={14} />
                 <span>{isChangingPassword ? 'Updating Database...' : 'Update Password & Save to Database'}</span>
@@ -1057,22 +1057,22 @@ export const AdminProfilePage: React.FC = () => {
 
           {/* Security Info Card */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-            <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1.5">
-              <span className="text-zinc-500 uppercase font-bold text-[10px] flex items-center gap-1.5">
-                <ShieldCheck size={13} className="text-emerald-400" />
+            <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-1.5">
+              <span className="text-[#64748B] uppercase font-bold text-[10px] flex items-center gap-1.5">
+                <ShieldCheck size={13} className="text-emerald-600" />
                 Cryptographic Hashing
               </span>
-              <p className="text-zinc-400 text-[11px] leading-relaxed">
+              <p className="text-[#64748B] text-[11px] leading-relaxed">
                 Passwords are never stored in plain text. They are hashed using scrypt with unique cryptographic salts before storing in the PostgreSQL database.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1.5">
-              <span className="text-zinc-500 uppercase font-bold text-[10px] flex items-center gap-1.5">
-                <Lock size={13} className="text-cyan-400" />
+            <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-1.5">
+              <span className="text-[#64748B] uppercase font-bold text-[10px] flex items-center gap-1.5">
+                <Lock size={13} className="text-sky-600" />
                 Two-Factor Verification
               </span>
-              <p className="text-zinc-400 text-[11px] leading-relaxed">
+              <p className="text-[#64748B] text-[11px] leading-relaxed">
                 After password verification, an ultra-fast second factor OTP is dispatched to your registered email address to protect your portfolio.
               </p>
             </div>
@@ -1082,27 +1082,27 @@ export const AdminProfilePage: React.FC = () => {
 
       {/* LIVE PREVIEW MODAL */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-5xl h-[90vh] rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-150">
+          <div className="w-full max-w-5xl h-[90vh] rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col overflow-hidden shadow-2xl">
             {/* Modal Header */}
-            <div className="h-14 px-6 border-b border-zinc-800 bg-zinc-900/80 flex items-center justify-between shrink-0 font-mono text-xs">
+            <div className="h-14 px-6 border-b border-[#E2E8F0] bg-white flex items-center justify-between shrink-0 font-mono text-xs">
               <div className="flex items-center gap-3">
-                <span className="font-bold text-white flex items-center gap-2">
-                  <Eye size={16} className="text-cyan-400" />
+                <span className="font-bold text-[#0F172A] flex items-center gap-2">
+                  <Eye size={16} className="text-sky-600" />
                   <span>LIVE PROFILE PREVIEW</span>
                 </span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 border border-amber-500/20 text-[10px] font-bold">
                   PREVIEW MODE • NOT PUBLISHED YET
                 </span>
               </div>
 
               {/* Device Toggle */}
               <div className="flex items-center gap-3">
-                <div className="flex items-center p-1 rounded-lg bg-zinc-950 border border-zinc-800">
+                <div className="flex items-center p-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                   <button
                     onClick={() => setPreviewDevice('desktop')}
                     className={`p-1.5 rounded ${
-                      previewDevice === 'desktop' ? 'bg-zinc-800 text-white' : 'text-zinc-500'
+                      previewDevice === 'desktop' ? 'bg-[#F1F5F9] text-[#0F172A]' : 'text-[#64748B]'
                     }`}
                     title="Desktop Preview"
                   >
@@ -1111,7 +1111,7 @@ export const AdminProfilePage: React.FC = () => {
                   <button
                     onClick={() => setPreviewDevice('mobile')}
                     className={`p-1.5 rounded ${
-                      previewDevice === 'mobile' ? 'bg-zinc-800 text-white' : 'text-zinc-500'
+                      previewDevice === 'mobile' ? 'bg-[#F1F5F9] text-[#0F172A]' : 'text-[#64748B]'
                     }`}
                     title="Mobile Preview"
                   >
@@ -1121,40 +1121,40 @@ export const AdminProfilePage: React.FC = () => {
 
                 <button
                   onClick={handlePublish}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs"
+                  className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
                 >
                   Publish Now
                 </button>
 
-                <button onClick={() => setPreviewOpen(false)} className="text-zinc-400 hover:text-white">
+                <button onClick={() => setPreviewOpen(false)} className="text-[#64748B] hover:text-[#0F172A]">
                   <X size={18} />
                 </button>
               </div>
             </div>
 
             {/* Modal Body: Render Simulated Public Component */}
-            <div className="flex-1 overflow-y-auto p-6 bg-[#050807] flex justify-center items-start custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-6 bg-[#F8FAFC] flex justify-center items-start custom-scrollbar">
               <div
-                className={`transition-all duration-200 border border-zinc-800/80 rounded-2xl bg-[#090d0b] p-8 shadow-2xl space-y-8 ${
+                className={`transition-all duration-200 border border-[#E2E8F0] rounded-2xl bg-[#F8FAFC] p-8 shadow-2xl space-y-8 ${
                   previewDevice === 'mobile' ? 'w-[375px]' : 'w-full max-w-4xl'
                 }`}
               >
                 {/* Hero Simulation */}
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-semibold">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-xs font-mono font-semibold">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                     <span>{profile.availabilityStatus}</span>
                   </div>
 
-                  <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight">
+                  <h1 className="text-3xl md:text-5xl font-black text-[#0F172A] tracking-tight">
                     {profile.name}
                   </h1>
 
-                  <p className="text-base text-emerald-400 font-mono font-semibold">
+                  <p className="text-base text-emerald-600 font-mono font-semibold">
                     {profile.title}
                   </p>
 
-                  <p className="text-xs md:text-sm text-zinc-300 leading-relaxed font-mono">
+                  <p className="text-xs md:text-sm text-[#334155] leading-relaxed font-mono">
                     {profile.shortIntro || profile.tagline}
                   </p>
 
@@ -1165,7 +1165,7 @@ export const AdminProfilePage: React.FC = () => {
                       .map((s) => (
                         <span
                           key={s.id}
-                          className="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300"
+                          className="px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#334155]"
                         >
                           {s.platform}
                         </span>
@@ -1175,35 +1175,35 @@ export const AdminProfilePage: React.FC = () => {
 
                 {/* About Section Simulation */}
                 {profile.aboutVisible && (
-                  <div className="pt-6 border-t border-zinc-800/80 space-y-4">
-                    <h2 className="text-xl font-bold text-white font-mono flex items-center gap-2">
-                      <Sparkles size={18} className="text-emerald-400" />
+                  <div className="pt-6 border-t border-[#E2E8F0] space-y-4">
+                    <h2 className="text-xl font-bold text-[#0F172A] font-mono flex items-center gap-2">
+                      <Sparkles size={18} className="text-emerald-600" />
                       <span>{profile.aboutHeading}</span>
                     </h2>
 
-                    <p className="text-xs text-zinc-300 leading-relaxed font-mono">
+                    <p className="text-xs text-[#334155] leading-relaxed font-mono">
                       {profile.aboutDescription}
                     </p>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-850">
-                        <span className="text-[10px] text-zinc-500 font-mono uppercase">University</span>
-                        <div className="text-xs font-bold text-white truncate">{profile.college}</div>
+                      <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                        <span className="text-[10px] text-[#64748B] font-mono uppercase">University</span>
+                        <div className="text-xs font-bold text-[#0F172A] truncate">{profile.college}</div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-850">
-                        <span className="text-[10px] text-zinc-500 font-mono uppercase">Degree</span>
-                        <div className="text-xs font-bold text-white truncate">{profile.degree}</div>
+                      <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                        <span className="text-[10px] text-[#64748B] font-mono uppercase">Degree</span>
+                        <div className="text-xs font-bold text-[#0F172A] truncate">{profile.degree}</div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-850">
-                        <span className="text-[10px] text-zinc-500 font-mono uppercase">CGPA</span>
-                        <div className="text-xs font-bold text-emerald-400">{profile.cgpa} / 10.0</div>
+                      <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                        <span className="text-[10px] text-[#64748B] font-mono uppercase">CGPA</span>
+                        <div className="text-xs font-bold text-emerald-600">{profile.cgpa} / 10.0</div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-850">
-                        <span className="text-[10px] text-zinc-500 font-mono uppercase">Graduation</span>
-                        <div className="text-xs font-bold text-white">{profile.graduationYear}</div>
+                      <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                        <span className="text-[10px] text-[#64748B] font-mono uppercase">Graduation</span>
+                        <div className="text-xs font-bold text-[#0F172A]">{profile.graduationYear}</div>
                       </div>
                     </div>
 
@@ -1211,7 +1211,7 @@ export const AdminProfilePage: React.FC = () => {
                       {profile.interests.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] font-mono border border-emerald-500/20"
+                          className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-mono border border-emerald-500/20"
                         >
                           {tag}
                         </span>

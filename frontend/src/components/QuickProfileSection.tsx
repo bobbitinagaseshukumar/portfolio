@@ -97,7 +97,7 @@ export const QuickProfileSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 bg-white border-y border-[#F1F5F9] relative overflow-hidden">
+    <section id="profiles" className="py-20 bg-[#F8FAFC] border-y border-[#E2E8F0] relative overflow-hidden">
       {/* Subtle Ambient Glow */}
       <div className="absolute top-0 right-1/3 w-80 h-80 rounded-full bg-gradient-to-br from-blue-500/5 via-indigo-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
 

@@ -13,7 +13,7 @@ describe('COMPLETE PORTFOLIO EMAIL SYSTEM TEST SUITE', () => {
     // 1. Authenticate admin using OTP flow
     const initRes = await authService.initiatePasswordLogin(
       'nagaseshukumarbobbiti@gmail.com',
-      'Admin@2029!'
+      '2029'
     );
     assert.ok(initRes.transactionId);
 

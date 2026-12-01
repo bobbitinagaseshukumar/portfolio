@@ -41,7 +41,9 @@ function validateEnvironment(): EnvironmentConfig {
   }
 
   return {
-    NODE_ENV: nodeEnv,
+    get NODE_ENV() {
+      return (process.env.NODE_ENV || nodeEnv) as 'development' | 'production' | 'test';
+    },
     PORT: port || 5000,
     FRONTEND_URL: frontendUrl,
     BACKEND_URL: backendUrl,

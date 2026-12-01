@@ -645,61 +645,63 @@ describe('Admin Authentication & Security System Tests', () => {
     test('POST /api/v1/auth/change-password successfully updates password and new password is required for subsequent logins', async () => {
       const NEW_PWD = 'NewSecretPass@2029!';
 
-      // 1. Change password
-      const changeRes = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${sessionToken}`,
-        },
-        body: JSON.stringify({
-          currentPassword: VALID_PASSWORD,
-          newPassword: NEW_PWD,
-          confirmPassword: NEW_PWD,
-        }),
-      });
-      assert.equal(changeRes.status, 200);
-      const changeJson = (await changeRes.json()) as any;
-      assert.equal(changeJson.success, true);
+      try {
+        // 1. Change password
+        const changeRes = await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionToken}`,
+          },
+          body: JSON.stringify({
+            currentPassword: VALID_PASSWORD,
+            newPassword: NEW_PWD,
+            confirmPassword: NEW_PWD,
+          }),
+        });
+        assert.equal(changeRes.status, 200);
+        const changeJson = (await changeRes.json()) as any;
+        assert.equal(changeJson.success, true);
 
-      // 2. Old password should now fail
-      const oldLoginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: AUTHORIZED_EMAIL,
-          password: VALID_PASSWORD,
-        }),
-      });
-      assert.equal(oldLoginRes.status, 401);
+        // 2. Old password should now fail
+        const oldLoginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: AUTHORIZED_EMAIL,
+            password: VALID_PASSWORD,
+          }),
+        });
+        assert.equal(oldLoginRes.status, 401);
 
-      // 3. New password should succeed
-      const newLoginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: AUTHORIZED_EMAIL,
-          password: NEW_PWD,
-        }),
-      });
-      assert.equal(newLoginRes.status, 200);
-      const newLoginJson = (await newLoginRes.json()) as any;
-      assert.equal(newLoginJson.success, true);
-      assert.ok(newLoginJson.data.transactionId);
-
-      // 4. Restore original baseline password so all test suites remain idempotent
-      await fetch(`${testServer.url}/api/v1/auth/change-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${sessionToken}`,
-        },
-        body: JSON.stringify({
-          currentPassword: NEW_PWD,
-          newPassword: VALID_PASSWORD,
-          confirmPassword: VALID_PASSWORD,
-        }),
-      });
+        // 3. New password should succeed
+        const newLoginRes = await fetch(`${testServer.url}/api/v1/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: AUTHORIZED_EMAIL,
+            password: NEW_PWD,
+          }),
+        });
+        assert.equal(newLoginRes.status, 200);
+        const newLoginJson = (await newLoginRes.json()) as any;
+        assert.equal(newLoginJson.success, true);
+        assert.ok(newLoginJson.data.transactionId);
+      } finally {
+        // 4. Restore original baseline password so all test suites remain idempotent
+        await fetch(`${testServer.url}/api/v1/auth/change-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionToken}`,
+          },
+          body: JSON.stringify({
+            currentPassword: NEW_PWD,
+            newPassword: VALID_PASSWORD,
+            confirmPassword: VALID_PASSWORD,
+          }),
+        });
+      }
     });
   });
 });

@@ -63,52 +63,56 @@ export const SchedulePublishModal: React.FC<SchedulePublishModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-zinc-900 border-b border-zinc-800">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
+    >
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] rounded-2xl shadow-2xl overflow-hidden text-[#0F172A]">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <Calendar size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">Schedule Future Publication</h3>
-              <p className="text-xs text-zinc-400">Automated background execution</p>
+              <h3 className="text-sm font-bold text-[#0F172A]">Schedule Future Publication</h3>
+              <p className="text-xs text-[#64748B]">Automated background execution</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg transition"
+            aria-label="Close schedule modal"
+            className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
           >
             <X size={17} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-500/10 border-b border-red-500/20 text-xs text-red-400 flex items-center gap-2">
+          <div className="p-3 bg-rose-50 border-b border-rose-200 text-xs text-rose-700 flex items-center gap-2">
             <AlertCircle size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Form Body */}
         <form onSubmit={handleSchedule} className="p-5 space-y-4 text-xs">
           <div>
-            <label className="text-zinc-300 block mb-1 font-medium">Release Title / Label</label>
+            <label className="text-[#0F172A] block mb-1.5 font-bold">Release Title / Label</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-100 focus:outline-none focus:border-emerald-500"
+              className="w-full bg-white border border-[#CBD5E1] rounded-xl px-3 py-2 text-[#0F172A] focus:outline-none focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="text-zinc-300 block mb-1 font-medium flex items-center justify-between">
-              <span>Publication Date & Time</span>
-              <span className="text-[11px] text-zinc-500 font-mono">
+            <label className="text-[#0F172A] block mb-1.5 font-bold flex items-center justify-between">
+              <span>Publication Date &amp; Time</span>
+              <span className="text-[11px] text-[#64748B] font-mono font-normal">
                 {Intl.DateTimeFormat().resolvedOptions().timeZone}
               </span>
             </label>
@@ -117,26 +121,25 @@ export const SchedulePublishModal: React.FC<SchedulePublishModalProps> = ({
               required
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-100 focus:outline-none focus:border-emerald-500 font-mono"
+              className="w-full bg-white border border-[#CBD5E1] rounded-xl px-3 py-2 text-[#0F172A] focus:outline-none focus:border-indigo-500 font-mono"
             />
-            <p className="text-[11px] text-zinc-500 mt-1">
-              Changes will automatically go live at this exact timestamp without requiring an open browser tab.
+            <p className="text-[11px] text-[#64748B] mt-1.5">
+              Changes will automatically go live at this exact timestamp.
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-1">
-            <span className="text-zinc-400 font-medium block">Target Section:</span>
-            <span className="font-mono text-emerald-400 uppercase font-semibold">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+            <span className="text-[#64748B] font-medium block">Target Section:</span>
+            <span className="font-mono text-indigo-600 uppercase font-bold">
               {entityType} ({entityId || 'global'})
             </span>
           </div>
 
-          {/* Actions */}
           <div className="pt-2 flex flex-col gap-2">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-1.5 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition shadow-md disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <Clock size={14} />
               <span>{isSubmitting ? 'Scheduling...' : 'Confirm Scheduled Release'}</span>
@@ -149,9 +152,9 @@ export const SchedulePublishModal: React.FC<SchedulePublishModalProps> = ({
                   onClose();
                   onPublishNow();
                 }}
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-medium rounded-xl border border-zinc-800 transition"
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 bg-white hover:bg-[#F8FAFC] text-[#334155] font-semibold rounded-xl border border-[#CBD5E1] transition cursor-pointer"
               >
-                <Send size={13} className="text-emerald-400" />
+                <Send size={13} className="text-emerald-600" />
                 <span>Publish Immediately Instead</span>
               </button>
             )}

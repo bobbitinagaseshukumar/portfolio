@@ -38,7 +38,6 @@ export function DataTable<T extends Record<string, any>>({
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortAsc, setSortAsc] = useState<boolean>(true);
 
-  // Filter
   const filteredData = React.useMemo(() => {
     if (!searchTerm.trim() || !searchKey) return data;
     const term = searchTerm.toLowerCase().trim();
@@ -48,7 +47,6 @@ export function DataTable<T extends Record<string, any>>({
     });
   }, [data, searchTerm, searchKey]);
 
-  // Sort
   const sortedData = React.useMemo(() => {
     if (!sortKey) return filteredData;
     return [...filteredData].sort((a, b) => {
@@ -62,7 +60,6 @@ export function DataTable<T extends Record<string, any>>({
     });
   }, [filteredData, sortKey, sortAsc]);
 
-  // Paginate
   const totalPages = Math.max(1, Math.ceil(sortedData.length / pageSize));
   const paginatedData = React.useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -79,12 +76,11 @@ export function DataTable<T extends Record<string, any>>({
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden shadow-sm">
-      {/* Search and Action Bar */}
-      <div className="p-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden shadow-xs">
+      <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         {searchKey ? (
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
             <input
               type="text"
               value={searchTerm}
@@ -93,30 +89,29 @@ export function DataTable<T extends Record<string, any>>({
                 setCurrentPage(1);
               }}
               placeholder={searchPlaceholder}
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-xs font-medium text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all"
             />
           </div>
         ) : (
           <div />
         )}
 
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
       </div>
 
-      {/* Table Container */}
       <div className="overflow-x-auto">
         {paginatedData.length === 0 ? (
           <EmptyState title={emptyTitle} message={emptyMessage} />
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-950/80 border-b border-zinc-800 text-zinc-400 font-mono uppercase tracking-wider">
+            <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-mono uppercase tracking-wider">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     onClick={() => col.sortable && handleSort(col.key)}
-                    className={`py-3 px-4 font-semibold ${
-                      col.sortable ? 'cursor-pointer hover:text-white transition-colors select-none' : ''
+                    className={`py-3.5 px-4 font-bold ${
+                      col.sortable ? 'cursor-pointer hover:text-[#0F172A] transition-colors select-none' : ''
                     } ${col.className || ''}`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -127,17 +122,17 @@ export function DataTable<T extends Record<string, any>>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
+            <tbody className="divide-y divide-[#F1F5F9]">
               {paginatedData.map((row, idx) => (
                 <tr
                   key={row.id || idx}
                   onClick={() => onRowClick && onRowClick(row)}
-                  className={`hover:bg-zinc-800/40 transition-colors ${
+                  className={`hover:bg-indigo-50/35 transition-colors ${
                     onRowClick ? 'cursor-pointer' : ''
                   }`}
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className={`py-3 px-4 text-zinc-300 ${col.className || ''}`}>
+                    <td key={col.key} className={`py-3.5 px-4 text-[#334155] ${col.className || ''}`}>
                       {col.render ? col.render(row) : row[col.key]}
                     </td>
                   ))}
@@ -148,28 +143,27 @@ export function DataTable<T extends Record<string, any>>({
         )}
       </div>
 
-      {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="p-3 border-t border-zinc-800 bg-zinc-950/40 flex items-center justify-between text-xs text-zinc-400 font-mono">
+        <div className="p-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] font-mono">
           <div>
             Showing {(currentPage - 1) * pageSize + 1} to{' '}
             {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length} records
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1 rounded border border-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-zinc-800 text-zinc-300 transition-colors"
+              className="p-1.5 rounded-lg border border-[#CBD5E1] bg-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F1F5F9] text-[#334155] transition-colors cursor-pointer"
             >
               <ChevronLeft size={16} />
             </button>
-            <span className="px-2">
+            <span className="px-2 font-semibold text-[#0F172A]">
               Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1 rounded border border-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-zinc-800 text-zinc-300 transition-colors"
+              className="p-1.5 rounded-lg border border-[#CBD5E1] bg-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F1F5F9] text-[#334155] transition-colors cursor-pointer"
             >
               <ChevronRight size={16} />
             </button>

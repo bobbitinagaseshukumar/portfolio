@@ -5,6 +5,10 @@ import { Link, useLocation } from 'react-router-dom';
 const ROUTE_LABELS: Record<string, string> = {
   admin: 'Admin',
   dashboard: 'Dashboard',
+  'website-editor': 'Visual Website Editor',
+  sections: 'Sections & Layout',
+  navigation: 'Navigation Menu',
+  'social-links': 'Social & Custom Links',
   profile: 'Profile Details',
   education: 'Education',
   skills: 'Skills Matrix',
@@ -12,12 +16,23 @@ const ROUTE_LABELS: Record<string, string> = {
   experience: 'Work Experience',
   achievements: 'Achievements',
   certifications: 'Certifications',
+  resumes: 'Resumes & CVs',
   resume: 'Resume Curriculum',
-  documents: 'Documents Storage',
+  files: 'Files & Media Library',
+  documents: 'Documents Vault',
   media: 'Media Library',
-  messages: 'Contact Messages',
+  messages: 'Inquiries Inbox',
+  emails: 'Email Center',
+  appearance: 'Appearance',
+  fonts: 'Fonts & Typography',
+  themes: 'Theme Builder',
+  content: 'Content',
+  publishing: 'Publishing & Versions',
+  quality: 'Quality & Health',
+  analytics: 'Analytics & Telemetry',
+  backups: 'Backups & Recovery',
   'website-settings': 'Website Settings',
-  'activity-logs': 'Security Activity Logs',
+  'activity-logs': 'Activity Logs',
 };
 
 export const AdminBreadcrumbs: React.FC = () => {
@@ -27,13 +42,13 @@ export const AdminBreadcrumbs: React.FC = () => {
   if (segments.length === 0) return null;
 
   return (
-    <nav className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono" aria-label="Breadcrumb">
+    <nav className="flex items-center gap-1.5 text-xs font-medium text-[#64748B]" aria-label="Breadcrumb">
       <Link
         to="/admin/dashboard"
-        className="flex items-center gap-1 text-zinc-400 hover:text-emerald-400 transition-colors"
+        className="flex items-center gap-1.5 text-[#64748B] hover:text-indigo-600 transition-colors shrink-0"
       >
-        <Home size={13} />
-        <span className="hidden sm:inline">Admin</span>
+        <Home size={14} className="text-indigo-500" />
+        <span className="hidden sm:inline font-semibold">Studio</span>
       </Link>
 
       {segments.map((seg, idx) => {
@@ -44,13 +59,16 @@ export const AdminBreadcrumbs: React.FC = () => {
 
         return (
           <React.Fragment key={path}>
-            <ChevronRight size={12} className="text-zinc-600 shrink-0" />
+            <ChevronRight size={13} className="text-[#CBD5E1] shrink-0" />
             {isLast ? (
-              <span className="text-emerald-400 font-semibold capitalize truncate max-w-[150px]">
+              <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/80 text-indigo-700 font-bold capitalize truncate max-w-[180px] sm:max-w-[260px]">
                 {label}
               </span>
             ) : (
-              <Link to={path} className="hover:text-emerald-400 transition-colors capitalize">
+              <Link
+                to={path}
+                className="hover:text-indigo-600 transition-colors capitalize truncate max-w-[140px]"
+              >
                 {label}
               </Link>
             )}

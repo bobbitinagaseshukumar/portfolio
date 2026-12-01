@@ -46,38 +46,41 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-md animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/50 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
-        className={`flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
+        className={`flex flex-col bg-white border border-[#CBD5E1] rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
           isFullscreen ? 'w-full h-full rounded-none' : 'w-full max-w-6xl h-[92vh]'
         }`}
       >
-        {/* Header Bar */}
-        <div className="flex items-center justify-between px-4 py-3 bg-zinc-900 border-b border-zinc-800 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <Sparkles size={16} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono">
+                <h3 className="text-sm font-bold text-[#0F172A]">{title}</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono font-bold">
                   Live Viewport Sandbox
                 </span>
               </div>
-              <p className="text-xs text-zinc-400">Rendering real production components and styles</p>
+              <p className="text-xs text-[#64748B]">Rendering live portfolio components and theme tokens</p>
             </div>
           </div>
 
-          {/* Viewport Device Switcher */}
-          <div className="flex items-center gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#CBD5E1]">
             <button
               type="button"
               onClick={() => setDevice('desktop')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 device === 'desktop'
-                  ? 'bg-zinc-800 text-emerald-400 shadow'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               <Monitor size={14} />
@@ -87,10 +90,10 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
             <button
               type="button"
               onClick={() => setDevice('tablet')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 device === 'tablet'
-                  ? 'bg-zinc-800 text-emerald-400 shadow'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               <Tablet size={14} />
@@ -100,10 +103,10 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
             <button
               type="button"
               onClick={() => setDevice('mobile')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 device === 'mobile'
-                  ? 'bg-zinc-800 text-emerald-400 shadow'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               <Smartphone size={14} />
@@ -111,12 +114,11 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
             </button>
           </div>
 
-          {/* Window Actions */}
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setIframeKey(Date.now())}
-              className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition"
+              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
               title="Reload Preview Frame"
             >
               <RefreshCw size={15} />
@@ -125,7 +127,7 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
             <button
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
-              className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition"
+              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
               title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
@@ -134,39 +136,37 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition ml-1"
+              aria-label="Close live preview"
+              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition ml-1 cursor-pointer"
             >
               <X size={17} />
             </button>
           </div>
         </div>
 
-        {/* Viewport Frame Container */}
-        <div className="flex-1 bg-zinc-950 p-3 sm:p-6 flex items-center justify-center overflow-auto">
+        <div className="flex-1 bg-[#EEF2F7] p-3 sm:p-6 flex items-center justify-center overflow-auto">
           <div
-            className={`h-full ${getDeviceWidth()} transition-all duration-300 rounded-2xl border-4 border-zinc-800 bg-[#050807] shadow-2xl overflow-hidden flex flex-col`}
+            className={`h-full ${getDeviceWidth()} transition-all duration-300 rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl overflow-hidden flex flex-col`}
           >
-            {/* Fake Browser Address Bar for Realistic Device Context */}
-            <div className="h-7 bg-zinc-900 border-b border-zinc-800 px-3 flex items-center justify-between text-[11px] text-zinc-400 shrink-0">
+            <div className="h-8 bg-[#F8FAFC] border-b border-[#E2E8F0] px-3 flex items-center justify-between text-[11px] text-[#64748B] shrink-0">
               <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-500/60" />
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/60" />
+                <div className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
               </div>
-              <span className="font-mono text-zinc-500 truncate max-w-xs">{previewUrl}</span>
+              <span className="font-mono text-[#475569] truncate max-w-xs">{previewUrl}</span>
               <a
                 href={previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-emerald-400"
+                className="text-indigo-600 hover:text-indigo-700"
                 title="Open in new window"
               >
                 <ExternalLink size={12} />
               </a>
             </div>
 
-            {/* Live Rendered Iframe */}
-            <div className="flex-1 w-full h-full relative bg-[#050807]">
+            <div className="flex-1 w-full h-full relative bg-white">
               <iframe
                 key={iframeKey}
                 src={previewUrl}
@@ -177,19 +177,18 @@ export const LivePreviewModal: React.FC<LivePreviewModalProps> = ({
           </div>
         </div>
 
-        {/* Footer Bar */}
-        <div className="px-5 py-2.5 bg-zinc-900 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 shrink-0">
+        <div className="px-5 py-2.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B] shrink-0">
           <div className="flex items-center gap-2">
             <span>Current Viewport:</span>
-            <span className="font-mono text-emerald-400 font-semibold uppercase">{device}</span>
-            <span className="text-zinc-600">•</span>
-            <span>Unpublished changes remain sandboxed inside admin session</span>
+            <span className="font-mono text-indigo-600 font-bold uppercase">{device}</span>
+            <span className="text-[#CBD5E1]">•</span>
+            <span>Rendering current portfolio route</span>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs"
+            className="px-3.5 py-1.5 bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] font-semibold rounded-xl text-xs cursor-pointer"
           >
             Exit Preview
           </button>

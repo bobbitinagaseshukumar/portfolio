@@ -18,7 +18,7 @@ export const EducationSection: React.FC = () => {
       style={{
         fontFamily: eduFont.fontFamily ? `'${eduFont.fontFamily}', system-ui, sans-serif` : undefined,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className="py-24 bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden"
     >
       {/* Ambient Lighting Background */}
       <div className="absolute top-1/3 left-10 w-96 h-96 rounded-full bg-gradient-to-tr from-blue-500/5 via-indigo-500/5 to-transparent blur-3xl pointer-events-none -z-10" />

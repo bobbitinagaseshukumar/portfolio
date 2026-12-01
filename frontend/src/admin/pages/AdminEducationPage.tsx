@@ -406,7 +406,7 @@ export const AdminEducationPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setRestoreModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-[#334155] hover:text-[#0F172A] text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw size={13} />
             <span>Restore Baseline</span>
@@ -415,7 +415,7 @@ export const AdminEducationPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
           >
             <Plus size={14} />
             <span>Add Education Record</span>
@@ -424,16 +424,16 @@ export const AdminEducationPage: React.FC = () => {
       </PageHeader>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-white border border-[#E2E8F0]">
         {/* Search */}
         <div className="relative w-full sm:w-80">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by degree, institution, or field..."
-            className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+            className="w-full pl-9 pr-4 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-emerald-500"
           />
         </div>
 
@@ -453,12 +453,12 @@ export const AdminEducationPage: React.FC = () => {
               onClick={() => setActiveFilter(tab.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                 activeFilter === tab.key
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-zinc-950/60 text-zinc-400 border border-zinc-800/80 hover:text-white'
+                  ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+                  : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0] hover:text-[#0F172A]'
               }`}
             >
               <span>{tab.label}</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-zinc-800 text-[10px] text-zinc-400">
+              <span className="px-1.5 py-0.2 rounded-full bg-[#F1F5F9] text-[10px] text-[#64748B]">
                 {tab.count}
               </span>
             </button>
@@ -468,10 +468,10 @@ export const AdminEducationPage: React.FC = () => {
 
       {/* Education Records List / Cards */}
       {filteredRecords.length === 0 ? (
-        <div className="p-12 text-center rounded-xl bg-zinc-900/40 border border-zinc-800 space-y-3">
-          <GraduationCap size={36} className="mx-auto text-zinc-600" />
-          <h3 className="text-sm font-mono font-semibold text-white">No Education Records Found</h3>
-          <p className="text-xs font-mono text-zinc-400 max-w-sm mx-auto">
+        <div className="p-12 text-center rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+          <GraduationCap size={36} className="mx-auto text-[#94A3B8]" />
+          <h3 className="text-sm font-mono font-semibold text-[#0F172A]">No Education Records Found</h3>
+          <p className="text-xs font-mono text-[#64748B] max-w-sm mx-auto">
             {searchQuery
               ? `No records match your search query '${searchQuery}'.`
               : 'Add your university degree or academic background to showcase on the live portfolio.'}
@@ -479,7 +479,7 @@ export const AdminEducationPage: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold"
+            className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold"
           >
             <Plus size={13} />
             <span>Add Record</span>
@@ -492,14 +492,14 @@ export const AdminEducationPage: React.FC = () => {
               key={rec.id}
               className={`p-5 rounded-xl border transition-all ${
                 rec.isArchived
-                  ? 'bg-zinc-950/80 border-zinc-850 opacity-75'
-                  : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700 shadow-sm'
+                  ? 'bg-[#F8FAFC] border-[#E2E8F0] opacity-75'
+                  : 'bg-white border-[#E2E8F0] hover:border-[#CBD5E1] shadow-sm'
               }`}
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 {/* Left: Institution Logo & Degree Summary */}
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                  <div className="w-12 h-12 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
                     {rec.institutionLogoUrl ? (
                       <img
                         src={rec.institutionLogoUrl}
@@ -507,14 +507,14 @@ export const AdminEducationPage: React.FC = () => {
                         className="w-full h-full object-contain p-1"
                       />
                     ) : (
-                      <GraduationCap size={22} className="text-emerald-400" />
+                      <GraduationCap size={22} className="text-emerald-600" />
                     )}
                   </div>
 
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-bold text-white tracking-tight">{rec.degree}</h3>
-                      <span className="text-xs text-zinc-400 font-mono">— {rec.fieldOfStudy}</span>
+                      <h3 className="text-base font-bold text-[#0F172A] tracking-tight">{rec.degree}</h3>
+                      <span className="text-xs text-[#64748B] font-mono">— {rec.fieldOfStudy}</span>
 
                       {/* Status Badges */}
                       {rec.isArchived ? (
@@ -526,22 +526,22 @@ export const AdminEducationPage: React.FC = () => {
                       )}
 
                       {!rec.isVisible && !rec.isArchived && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-800 text-zinc-400 border border-zinc-700">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#F1F5F9] text-[#64748B] border border-[#CBD5E1]">
                           Hidden
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-400">
-                      <span className="flex items-center gap-1.5 text-zinc-300">
-                        <Building size={13} className="text-emerald-400" />
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[#64748B]">
+                      <span className="flex items-center gap-1.5 text-[#334155]">
+                        <Building size={13} className="text-emerald-600" />
                         <span>{rec.institution}</span>
                       </span>
 
                       <span>•</span>
 
                       <span className="flex items-center gap-1.5">
-                        <Calendar size={13} className="text-zinc-500" />
+                        <Calendar size={13} className="text-[#64748B]" />
                         <span>
                           {rec.startDate} — {rec.isCurrent ? 'Present (Expected 2029)' : rec.endDate || 'N/A'}
                         </span>
@@ -549,7 +549,7 @@ export const AdminEducationPage: React.FC = () => {
 
                       <span>•</span>
 
-                      <span className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                      <span className="flex items-center gap-1.5 font-semibold text-emerald-600">
                         <Award size={13} />
                         <span>
                           {rec.gradingSystem}: {rec.gradeScore || 'In Progress'}
@@ -558,7 +558,7 @@ export const AdminEducationPage: React.FC = () => {
                     </div>
 
                     {rec.description && (
-                      <p className="text-xs font-mono text-zinc-400 line-clamp-2 max-w-3xl pt-1">
+                      <p className="text-xs font-mono text-[#64748B] line-clamp-2 max-w-3xl pt-1">
                         {rec.description}
                       </p>
                     )}
@@ -569,7 +569,7 @@ export const AdminEducationPage: React.FC = () => {
                         {rec.relevantSubjects.map((sub) => (
                           <span
                             key={sub}
-                            className="px-2 py-0.5 rounded-full bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-300"
+                            className="px-2 py-0.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] text-[10px] font-mono text-[#334155]"
                           >
                             {sub}
                           </span>
@@ -580,15 +580,15 @@ export const AdminEducationPage: React.FC = () => {
                 </div>
 
                 {/* Right: Actions and Reorder */}
-                <div className="flex flex-wrap items-center gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-zinc-800 justify-end">
+                <div className="flex flex-wrap items-center gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E2E8F0] justify-end">
                   {/* Reorder Arrows */}
-                  <div className="flex items-center bg-zinc-950 rounded-lg border border-zinc-800 p-0.5">
+                  <div className="flex items-center bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] p-0.5">
                     <button
                       type="button"
                       disabled={index === 0}
                       onClick={() => handleMoveOrder(index, 'up')}
                       title="Move Up"
-                      className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 rounded text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowUp size={13} />
                     </button>
@@ -597,7 +597,7 @@ export const AdminEducationPage: React.FC = () => {
                       disabled={index === records.length - 1}
                       onClick={() => handleMoveOrder(index, 'down')}
                       title="Move Down"
-                      className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 rounded text-[#64748B] hover:text-[#0F172A] disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       <ArrowDown size={13} />
                     </button>
@@ -608,7 +608,7 @@ export const AdminEducationPage: React.FC = () => {
                     type="button"
                     onClick={() => handleOpenPreview(rec)}
                     title="Live Preview"
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] text-[#64748B] hover:text-[#0F172A] transition-colors"
                   >
                     <Eye size={13} />
                   </button>
@@ -620,8 +620,8 @@ export const AdminEducationPage: React.FC = () => {
                     title={rec.isPublished ? 'Unpublish from live website' : 'Publish to live website'}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium border transition-colors flex items-center gap-1.5 ${
                       rec.isPublished
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                        : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'
+                        ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20'
+                        : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0] hover:text-[#0F172A]'
                     }`}
                   >
                     <Globe size={12} />
@@ -633,7 +633,7 @@ export const AdminEducationPage: React.FC = () => {
                     type="button"
                     onClick={() => handleToggleArchive(rec)}
                     title={rec.isArchived ? 'Restore record' : 'Archive record'}
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-amber-400 transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] text-[#64748B] hover:text-amber-600 transition-colors"
                   >
                     <Archive size={13} />
                   </button>
@@ -643,7 +643,7 @@ export const AdminEducationPage: React.FC = () => {
                     type="button"
                     onClick={() => handleOpenEditModal(rec)}
                     title="Edit Record"
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-emerald-500/50 text-zinc-400 hover:text-emerald-400 transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-emerald-500/50 text-[#64748B] hover:text-emerald-600 transition-colors"
                   >
                     <Edit3 size={13} />
                   </button>
@@ -656,7 +656,7 @@ export const AdminEducationPage: React.FC = () => {
                       setDeleteModalOpen(true);
                     }}
                     title="Delete Record"
-                    className="p-2 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-rose-500/50 text-zinc-400 hover:text-rose-400 transition-colors"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-rose-500/50 text-[#64748B] hover:text-rose-600 transition-colors"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -671,19 +671,19 @@ export const AdminEducationPage: React.FC = () => {
       {/* ADD / EDIT DRAWER MODAL                                                   */}
       {/* ========================================================================= */}
       {isModalOpen && editingRecord && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl max-h-[90vh] bg-zinc-950 border border-zinc-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl max-h-[90vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/60">
+            <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
                   <GraduationCap size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-mono font-bold text-white">
+                  <h3 className="text-sm font-mono font-bold text-[#0F172A]">
                     {editingRecord.id ? 'Edit Academic Qualification' : 'Add New Academic Qualification'}
                   </h3>
-                  <p className="text-[11px] font-mono text-zinc-400">
+                  <p className="text-[11px] font-mono text-[#64748B]">
                     Grouped configuration for accredited courses, scores, achievements, and transcripts.
                   </p>
                 </div>
@@ -692,14 +692,14 @@ export const AdminEducationPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Modal Navigation Tabs (8 Grouped Sections) */}
-            <div className="flex items-center gap-1 px-5 pt-3 border-b border-zinc-800/80 bg-zinc-900/30 overflow-x-auto">
+            <div className="flex items-center gap-1 px-5 pt-3 border-b border-[#E2E8F0] bg-white overflow-x-auto">
               {(
                 [
                   { key: 'basic', label: '1. Basic Info', icon: BookOpen },
@@ -720,8 +720,8 @@ export const AdminEducationPage: React.FC = () => {
                     onClick={() => setModalTab(tab.key)}
                     className={`px-3 py-2 text-xs font-mono font-medium border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                       modalTab === tab.key
-                        ? 'border-emerald-400 text-emerald-400'
-                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                        ? 'border-emerald-400 text-emerald-600'
+                        : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     <Icon size={13} />
@@ -737,33 +737,33 @@ export const AdminEducationPage: React.FC = () => {
               {modalTab === 'basic' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
-                      Degree / Qualification Title <span className="text-rose-400">*</span>
+                    <label className="block text-xs font-mono text-[#334155]">
+                      Degree / Qualification Title <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
                       value={editingRecord.degree}
                       onChange={(e) => setEditingRecord({ ...editingRecord, degree: e.target.value })}
                       placeholder="e.g. B.Tech (Bachelor of Technology)"
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
-                      Branch / Field of Study <span className="text-rose-400">*</span>
+                    <label className="block text-xs font-mono text-[#334155]">
+                      Branch / Field of Study <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
                       value={editingRecord.fieldOfStudy}
                       onChange={(e) => setEditingRecord({ ...editingRecord, fieldOfStudy: e.target.value })}
                       placeholder="e.g. Computer Science and Machine Learning (CSM)"
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">Education Level</label>
+                    <label className="block text-xs font-mono text-[#334155]">Education Level</label>
                     <select
                       value={editingRecord.educationLevel}
                       onChange={(e) =>
@@ -772,7 +772,7 @@ export const AdminEducationPage: React.FC = () => {
                           educationLevel: e.target.value as any,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     >
                       <option value="undergraduate">Undergraduate Degree (e.g. B.Tech / B.E. / B.Sc)</option>
                       <option value="postgraduate">Postgraduate Degree (e.g. M.Tech / M.S. / MBA)</option>
@@ -788,30 +788,30 @@ export const AdminEducationPage: React.FC = () => {
               {modalTab === 'institution' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
-                      Institution Name <span className="text-rose-400">*</span>
+                    <label className="block text-xs font-mono text-[#334155]">
+                      Institution Name <span className="text-rose-600">*</span>
                     </label>
                     <input
                       type="text"
                       value={editingRecord.institution}
                       onChange={(e) => setEditingRecord({ ...editingRecord, institution: e.target.value })}
                       placeholder="e.g. Vignan Lara Institute of Technology & Science"
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">Campus Location</label>
+                    <label className="block text-xs font-mono text-[#334155]">Campus Location</label>
                     <input
                       type="text"
                       value={editingRecord.location}
                       onChange={(e) => setEditingRecord({ ...editingRecord, location: e.target.value })}
                       placeholder="e.g. Vadlamudi, Guntur, Andhra Pradesh, India"
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
-                  <div className="pt-2 border-t border-zinc-800">
+                  <div className="pt-2 border-t border-[#E2E8F0]">
                     <UniversalUploadField
                       label="Institution Logo / Crest"
                       helperText="Square emblem or university insignia (1:1)"
@@ -831,7 +831,7 @@ export const AdminEducationPage: React.FC = () => {
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-mono text-zinc-300">Grading System</label>
+                      <label className="block text-xs font-mono text-[#334155]">Grading System</label>
                       <select
                         value={editingRecord.gradingSystem}
                         onChange={(e) =>
@@ -840,7 +840,7 @@ export const AdminEducationPage: React.FC = () => {
                             gradingSystem: e.target.value as any,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                       >
                         <option value="CGPA">CGPA (Scale 10.0)</option>
                         <option value="Percentage">Percentage (%)</option>
@@ -849,7 +849,7 @@ export const AdminEducationPage: React.FC = () => {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-mono text-zinc-300">
+                      <label className="block text-xs font-mono text-[#334155]">
                         Result / Score Achieved
                       </label>
                       <input
@@ -857,7 +857,7 @@ export const AdminEducationPage: React.FC = () => {
                         value={editingRecord.gradeScore}
                         onChange={(e) => setEditingRecord({ ...editingRecord, gradeScore: e.target.value })}
                         placeholder="e.g. 9.2 or 92.4%"
-                        className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -867,10 +867,10 @@ export const AdminEducationPage: React.FC = () => {
               {/* SECTION 4: DATES & DURATION */}
               {modalTab === 'dates' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="p-3 rounded-lg bg-zinc-900/60 border border-zinc-800 flex items-center justify-between">
+                  <div className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-mono font-semibold text-white">Currently Enrolled / Studying</div>
-                      <div className="text-[11px] font-mono text-zinc-400">
+                      <div className="text-xs font-mono font-semibold text-[#0F172A]">Currently Enrolled / Studying</div>
+                      <div className="text-[11px] font-mono text-[#64748B]">
                         Mark as ongoing academic engagement
                       </div>
                     </div>
@@ -878,29 +878,29 @@ export const AdminEducationPage: React.FC = () => {
                       type="checkbox"
                       checked={editingRecord.isCurrent}
                       onChange={(e) => setEditingRecord({ ...editingRecord, isCurrent: e.target.checked })}
-                      className="w-4 h-4 rounded border-zinc-700 text-emerald-500 focus:ring-emerald-500"
+                      className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500 focus:ring-emerald-500"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-mono text-zinc-300">Start Date</label>
+                      <label className="block text-xs font-mono text-[#334155]">Start Date</label>
                       <input
                         type="date"
                         value={editingRecord.startDate}
                         onChange={(e) => setEditingRecord({ ...editingRecord, startDate: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                       />
                     </div>
 
                     {!editingRecord.isCurrent && (
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-mono text-zinc-300">End Date / Graduation</label>
+                        <label className="block text-xs font-mono text-[#334155]">End Date / Graduation</label>
                         <input
                           type="date"
                           value={editingRecord.endDate || ''}
                           onChange={(e) => setEditingRecord({ ...editingRecord, endDate: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                     )}
@@ -912,7 +912,7 @@ export const AdminEducationPage: React.FC = () => {
               {modalTab === 'subjects' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono text-zinc-300">
+                    <label className="block text-xs font-mono text-[#334155]">
                       Academic Overview & Highlights
                     </label>
                     <textarea
@@ -920,24 +920,24 @@ export const AdminEducationPage: React.FC = () => {
                       value={editingRecord.description}
                       onChange={(e) => setEditingRecord({ ...editingRecord, description: e.target.value })}
                       placeholder="Specialization focus, coursework depth, laboratory exposure..."
-                      className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   {/* Relevant Subjects Tag Manager */}
-                  <div className="space-y-2 pt-2 border-t border-zinc-800">
-                    <label className="block text-xs font-mono text-zinc-300">Relevant Course Subjects</label>
+                  <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+                    <label className="block text-xs font-mono text-[#334155]">Relevant Course Subjects</label>
                     <div className="flex flex-wrap gap-2 mb-3">
                       {editingRecord.relevantSubjects.map((sub) => (
                         <span
                           key={sub}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs font-mono"
                         >
                           <span>{sub}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveSubject(sub)}
-                            className="text-zinc-500 hover:text-rose-400"
+                            className="text-[#64748B] hover:text-rose-600"
                           >
                             <X size={12} />
                           </button>
@@ -952,12 +952,12 @@ export const AdminEducationPage: React.FC = () => {
                         onChange={(e) => setNewSubjectInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSubject())}
                         placeholder="e.g. Distributed Operating Systems"
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-emerald-500"
                       />
                       <button
                         type="button"
                         onClick={handleAddSubject}
-                        className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-mono"
+                        className="px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-white text-xs font-mono"
                       >
                         Add Subject
                       </button>
@@ -970,30 +970,30 @@ export const AdminEducationPage: React.FC = () => {
               {modalTab === 'achievements' && (
                 <div className="space-y-5 animate-in fade-in duration-150">
                   {/* Add Achievement Box */}
-                  <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
-                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-2">
                       <Plus size={14} />
                       <span>Add Academic Achievement or Distinction</span>
                     </h4>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-mono text-zinc-400">Title</label>
+                        <label className="text-[11px] font-mono text-[#64748B]">Title</label>
                         <input
                           type="text"
                           value={newAchTitle}
                           onChange={(e) => setNewAchTitle(e.target.value)}
                           placeholder="e.g. Semester Topper Distinction"
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[11px] font-mono text-zinc-400">Category</label>
+                        <label className="text-[11px] font-mono text-[#64748B]">Category</label>
                         <select
                           value={newAchCategory}
                           onChange={(e) => setNewAchCategory(e.target.value)}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                         >
                           <option value="Academic Distinction">Academic Distinction</option>
                           <option value="Hackathon / Contest">Hackathon / Contest</option>
@@ -1004,23 +1004,23 @@ export const AdminEducationPage: React.FC = () => {
                       </div>
 
                       <div className="sm:col-span-2 space-y-1">
-                        <label className="text-[11px] font-mono text-zinc-400">Description</label>
+                        <label className="text-[11px] font-mono text-[#64748B]">Description</label>
                         <input
                           type="text"
                           value={newAchDesc}
                           onChange={(e) => setNewAchDesc(e.target.value)}
                           placeholder="Details of recognition..."
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[11px] font-mono text-zinc-400">Date Awarded</label>
+                        <label className="text-[11px] font-mono text-[#64748B]">Date Awarded</label>
                         <input
                           type="date"
                           value={newAchDate}
                           onChange={(e) => setNewAchDate(e.target.value)}
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                         />
                       </div>
 
@@ -1028,7 +1028,7 @@ export const AdminEducationPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleAddAchievement}
-                          className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold font-mono transition-colors"
+                          className="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-mono transition-colors"
                         >
                           Add Achievement
                         </button>
@@ -1038,32 +1038,32 @@ export const AdminEducationPage: React.FC = () => {
 
                   {/* Existing Achievements List */}
                   <div className="space-y-2">
-                    <h5 className="text-xs font-mono font-semibold text-zinc-400">
+                    <h5 className="text-xs font-mono font-semibold text-[#64748B]">
                       Associated Achievements ({editingRecord.achievements.length})
                     </h5>
                     {editingRecord.achievements.length === 0 ? (
-                      <p className="text-xs font-mono text-zinc-500 italic">No achievements added yet.</p>
+                      <p className="text-xs font-mono text-[#64748B] italic">No achievements added yet.</p>
                     ) : (
                       editingRecord.achievements.map((ach) => (
                         <div
                           key={ach.id}
-                          className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-between"
+                          className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between"
                         >
                           <div>
-                            <div className="text-xs font-mono font-bold text-white flex items-center gap-2">
+                            <div className="text-xs font-mono font-bold text-[#0F172A] flex items-center gap-2">
                               <span>{ach.title}</span>
-                              <span className="px-2 py-0.2 rounded bg-emerald-500/10 text-emerald-400 text-[10px]">
+                              <span className="px-2 py-0.2 rounded bg-emerald-500/10 text-emerald-600 text-[10px]">
                                 {ach.category}
                               </span>
                             </div>
                             {ach.description && (
-                              <p className="text-[11px] font-mono text-zinc-400">{ach.description}</p>
+                              <p className="text-[11px] font-mono text-[#64748B]">{ach.description}</p>
                             )}
                           </div>
                           <button
                             type="button"
                             onClick={() => handleRemoveAchievement(ach.id)}
-                            className="p-1 rounded text-zinc-500 hover:text-rose-400"
+                            className="p-1 rounded text-[#64748B] hover:text-rose-600"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -1078,35 +1078,35 @@ export const AdminEducationPage: React.FC = () => {
               {modalTab === 'documents' && (
                 <div className="space-y-5 animate-in fade-in duration-150">
                   {/* Upload Form */}
-                  <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
-                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-2">
                       <FileText size={14} />
                       <span>Upload Official Academic Document / Transcript</span>
                     </h4>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-mono text-zinc-400">Document Title</label>
+                        <label className="text-[11px] font-mono text-[#64748B]">Document Title</label>
                         <input
                           type="text"
                           value={newDocTitle}
                           onChange={(e) => setNewDocTitle(e.target.value)}
                           placeholder="e.g. Semester 1 Grade Sheet"
-                          className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-white"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[11px] font-mono text-zinc-400">Privacy Setting</label>
+                        <label className="text-[11px] font-mono text-[#64748B]">Privacy Setting</label>
                         <div className="flex items-center gap-2 pt-2">
                           <input
                             type="checkbox"
                             checked={newDocPrivate}
                             onChange={(e) => setNewDocPrivate(e.target.checked)}
-                            className="w-4 h-4 rounded border-zinc-700 text-emerald-500"
+                            className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
                           />
-                          <span className="text-xs font-mono text-zinc-300 flex items-center gap-1.5">
-                            <Lock size={12} className="text-amber-400" />
+                          <span className="text-xs font-mono text-[#334155] flex items-center gap-1.5">
+                            <Lock size={12} className="text-amber-600" />
                             <span>Private (Hidden from public visitors)</span>
                           </span>
                         </div>
@@ -1124,7 +1124,7 @@ export const AdminEducationPage: React.FC = () => {
                           type="button"
                           disabled={uploadingDoc}
                           onClick={() => docFileInputRef.current?.click()}
-                          className="w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-white text-xs font-mono font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                          className="w-full py-2 px-3 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-mono font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           <Upload size={13} />
                           <span>{uploadingDoc ? 'Uploading Document...' : 'Select File (PDF, PNG, JPG)'}</span>
@@ -1135,30 +1135,30 @@ export const AdminEducationPage: React.FC = () => {
 
                   {/* Existing Documents List */}
                   <div className="space-y-2">
-                    <h5 className="text-xs font-mono font-semibold text-zinc-400">
+                    <h5 className="text-xs font-mono font-semibold text-[#64748B]">
                       Uploaded Documents ({editingRecord.documents.length})
                     </h5>
                     {editingRecord.documents.length === 0 ? (
-                      <p className="text-xs font-mono text-zinc-500 italic">No documents uploaded.</p>
+                      <p className="text-xs font-mono text-[#64748B] italic">No documents uploaded.</p>
                     ) : (
                       editingRecord.documents.map((doc) => (
                         <div
                           key={doc.id}
-                          className="p-3 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-between"
+                          className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between"
                         >
                           <div className="flex items-center gap-2.5">
-                            <FileText size={16} className="text-emerald-400" />
+                            <FileText size={16} className="text-emerald-600" />
                             <div>
-                              <div className="text-xs font-mono font-bold text-white flex items-center gap-2">
+                              <div className="text-xs font-mono font-bold text-[#0F172A] flex items-center gap-2">
                                 <span>{doc.title}</span>
                                 {doc.isPrivate && (
-                                  <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 text-[10px] flex items-center gap-1">
+                                  <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 text-[10px] flex items-center gap-1">
                                     <Lock size={10} />
                                     <span>Private</span>
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[10px] font-mono text-zinc-500 uppercase">
+                              <span className="text-[10px] font-mono text-[#64748B] uppercase">
                                 {doc.fileType} • {Math.round(doc.fileSize / 1024)} KB
                               </span>
                             </div>
@@ -1171,7 +1171,7 @@ export const AdminEducationPage: React.FC = () => {
                                 documents: editingRecord.documents.filter((d) => d.id !== doc.id),
                               })
                             }
-                            className="p-1 rounded text-zinc-500 hover:text-rose-400"
+                            className="p-1 rounded text-[#64748B] hover:text-rose-600"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -1185,11 +1185,11 @@ export const AdminEducationPage: React.FC = () => {
               {/* SECTION 8: PUBLISHING & VISIBILITY */}
               {modalTab === 'publishing' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-4">
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-mono font-bold text-white">Live Publication Status</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-[#0F172A]">Live Publication Status</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           When published, this record is visible on the public website
                         </div>
                       </div>
@@ -1203,14 +1203,14 @@ export const AdminEducationPage: React.FC = () => {
                             isDraft: !e.target.checked,
                           })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-emerald-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
                       <div>
-                        <div className="text-xs font-mono font-bold text-white">Public Visibility</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-[#0F172A]">Public Visibility</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           Toggle visibility without deleting or unpublishing
                         </div>
                       </div>
@@ -1220,14 +1220,14 @@ export const AdminEducationPage: React.FC = () => {
                         onChange={(e) =>
                           setEditingRecord({ ...editingRecord, isVisible: e.target.checked })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-emerald-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
                       <div>
-                        <div className="text-xs font-mono font-bold text-amber-400">Archive Record</div>
-                        <div className="text-[11px] font-mono text-zinc-400">
+                        <div className="text-xs font-mono font-bold text-amber-600">Archive Record</div>
+                        <div className="text-[11px] font-mono text-[#64748B]">
                           Archived records are kept for records but hidden from public portfolio
                         </div>
                       </div>
@@ -1237,7 +1237,7 @@ export const AdminEducationPage: React.FC = () => {
                         onChange={(e) =>
                           setEditingRecord({ ...editingRecord, isArchived: e.target.checked })
                         }
-                        className="w-4 h-4 rounded border-zinc-700 text-amber-500"
+                        className="w-4 h-4 rounded border-[#CBD5E1] text-amber-500"
                       />
                     </div>
                   </div>
@@ -1246,11 +1246,11 @@ export const AdminEducationPage: React.FC = () => {
             </div>
 
             {/* Modal Footer Actions */}
-            <div className="p-4 border-t border-zinc-800 bg-zinc-900/60 flex items-center justify-between">
+            <div className="p-4 border-t border-[#E2E8F0] bg-white flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-mono font-semibold"
+                className="px-4 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-mono font-semibold"
               >
                 Cancel
               </button>
@@ -1258,7 +1258,7 @@ export const AdminEducationPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveRecord}
-                className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-sm"
+                className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <Check size={14} />
                 <span>Save Education Record</span>
@@ -1272,22 +1272,22 @@ export const AdminEducationPage: React.FC = () => {
       {/* LIVE PREVIEW MODAL (DESKTOP & MOBILE VIEWPORTS)                          */}
       {/* ========================================================================= */}
       {previewOpen && previewRecord && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl max-h-[90vh] bg-zinc-950 border border-zinc-800 rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl max-h-[90vh] bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl flex flex-col shadow-2xl overflow-hidden">
             {/* Preview Toolbar */}
-            <div className="p-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/80">
+            <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono text-zinc-400 uppercase tracking-wider font-semibold">
+                <span className="text-xs font-mono text-[#64748B] uppercase tracking-wider font-semibold">
                   Live Viewport Simulation:
                 </span>
-                <div className="flex items-center bg-zinc-950 rounded-lg border border-zinc-800 p-0.5">
+                <div className="flex items-center bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] p-0.5">
                   <button
                     type="button"
                     onClick={() => setPreviewDevice('desktop')}
                     className={`px-3 py-1 rounded text-xs font-mono flex items-center gap-1.5 transition-colors ${
                       previewDevice === 'desktop'
-                        ? 'bg-zinc-800 text-emerald-400 font-bold'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#F1F5F9] text-emerald-600 font-bold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     <Monitor size={13} />
@@ -1298,8 +1298,8 @@ export const AdminEducationPage: React.FC = () => {
                     onClick={() => setPreviewDevice('mobile')}
                     className={`px-3 py-1 rounded text-xs font-mono flex items-center gap-1.5 transition-colors ${
                       previewDevice === 'mobile'
-                        ? 'bg-zinc-800 text-emerald-400 font-bold'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#F1F5F9] text-emerald-600 font-bold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
                     }`}
                   >
                     <Smartphone size={13} />
@@ -1311,14 +1311,14 @@ export const AdminEducationPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPreviewOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Preview Canvas */}
-            <div className="flex-1 overflow-y-auto p-6 bg-[#070b09] flex justify-center">
+            <div className="flex-1 overflow-y-auto p-6 bg-[#F8FAFC] flex justify-center">
               <div
                 className={`transition-all duration-300 w-full ${
                   previewDevice === 'mobile' ? 'max-w-sm' : 'max-w-2xl'
@@ -1327,22 +1327,22 @@ export const AdminEducationPage: React.FC = () => {
                 {/* Simulated Public Card */}
                 <div className="relative pl-8 border-l-2 border-emerald-500/40 space-y-6">
                   {/* Glowing Node */}
-                  <div className="absolute -left-[41px] top-1.5 w-6 h-6 rounded-full bg-[#050807] border-2 border-emerald-400 flex items-center justify-center glow-green">
+                  <div className="absolute -left-[41px] top-1.5 w-6 h-6 rounded-full bg-[#F8FAFC] border-2 border-emerald-400 flex items-center justify-center glow-green">
                     <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                   </div>
 
-                  <div className="p-6 rounded-2xl bg-zinc-950 border border-emerald-950/80 shadow-xl space-y-4">
+                  <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-emerald-950/80 shadow-xl space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h3 className="text-xl font-bold text-white tracking-tight">
+                        <h3 className="text-xl font-bold text-[#0F172A] tracking-tight">
                           {previewRecord.institution}
                         </h3>
-                        <p className="text-emerald-400 font-medium text-xs mt-0.5">
+                        <p className="text-emerald-600 font-medium text-xs mt-0.5">
                           {previewRecord.degree} — {previewRecord.fieldOfStudy}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-xs font-mono">
+                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-500/30 text-emerald-700 text-xs font-mono">
                         <Calendar size={12} />
                         <span>
                           {previewRecord.startDate.split('-')[0]} –{' '}
@@ -1352,28 +1352,28 @@ export const AdminEducationPage: React.FC = () => {
                     </div>
 
                     {/* CGPA Badge */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-xl bg-emerald-50 border border-emerald-500/30 text-emerald-600 text-xs font-semibold">
                       <Award size={14} />
                       <span>
                         Academic Score: {previewRecord.gradingSystem} {previewRecord.gradeScore}
                       </span>
                     </div>
 
-                    <p className="text-zinc-300 text-xs leading-relaxed font-mono">
+                    <p className="text-[#334155] text-xs leading-relaxed font-mono">
                       {previewRecord.description}
                     </p>
 
                     {/* Relevant Subjects */}
                     {previewRecord.relevantSubjects && previewRecord.relevantSubjects.length > 0 && (
-                      <div className="pt-3 border-t border-zinc-800/80">
-                        <span className="text-[10px] font-mono text-zinc-500 uppercase block mb-1.5">
+                      <div className="pt-3 border-t border-[#E2E8F0]">
+                        <span className="text-[10px] font-mono text-[#64748B] uppercase block mb-1.5">
                           Focus Coursework:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {previewRecord.relevantSubjects.map((sub) => (
                             <span
                               key={sub}
-                              className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-mono border border-emerald-500/20"
+                              className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] font-mono border border-emerald-500/20"
                             >
                               {sub}
                             </span>
@@ -1384,21 +1384,21 @@ export const AdminEducationPage: React.FC = () => {
 
                     {/* Achievements */}
                     {previewRecord.achievements && previewRecord.achievements.length > 0 && (
-                      <div className="pt-3 border-t border-zinc-800/80 space-y-2">
-                        <span className="text-[10px] font-mono text-zinc-500 uppercase block">
+                      <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+                        <span className="text-[10px] font-mono text-[#64748B] uppercase block">
                           Honors & Distinctions:
                         </span>
                         {previewRecord.achievements.map((ach) => (
                           <div
                             key={ach.id}
-                            className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono"
+                            className="p-2.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-mono"
                           >
-                            <div className="font-bold text-white flex items-center justify-between">
+                            <div className="font-bold text-[#0F172A] flex items-center justify-between">
                               <span>{ach.title}</span>
-                              <span className="text-emerald-400 text-[10px]">{ach.category}</span>
+                              <span className="text-emerald-600 text-[10px]">{ach.category}</span>
                             </div>
                             {ach.description && (
-                              <p className="text-[11px] text-zinc-400 mt-1">{ach.description}</p>
+                              <p className="text-[11px] text-[#64748B] mt-1">{ach.description}</p>
                             )}
                           </div>
                         ))}

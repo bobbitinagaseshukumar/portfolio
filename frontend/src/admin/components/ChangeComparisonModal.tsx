@@ -27,38 +27,42 @@ export const ChangeComparisonModal: React.FC<ChangeComparisonModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[88vh] overflow-hidden shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-zinc-900 border-b border-zinc-800 shrink-0">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex flex-col bg-white border border-[#CBD5E1] rounded-2xl w-full max-w-4xl max-h-[88vh] overflow-hidden shadow-2xl text-[#0F172A]">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <GitCompare size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">Visual Change Comparison</h3>
-              <p className="text-xs text-zinc-400 truncate max-w-md">{title}</p>
+              <h3 className="text-sm font-bold text-[#0F172A]">Visual Change Comparison</h3>
+              <p className="text-xs text-[#64748B] truncate max-w-md">{title}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition"
+            aria-label="Close comparison dialog"
+            className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {summary && (
-          <div className="px-5 py-2.5 bg-emerald-500/10 border-b border-emerald-500/20 text-xs text-emerald-400 font-mono">
+          <div className="px-5 py-2.5 bg-indigo-50 border-b border-indigo-200 text-xs text-indigo-700 font-mono">
             {summary}
           </div>
         )}
 
-        {/* Diff List */}
-        <div className="flex-1 p-5 overflow-y-auto space-y-3 bg-zinc-950 text-xs">
+        <div className="flex-1 p-5 overflow-y-auto space-y-3 bg-[#F8FAFC] text-xs">
           {allKeys.length === 0 ? (
-            <p className="text-zinc-500 text-center py-10">No fields to compare</p>
+            <p className="text-[#64748B] text-center py-10">No fields to compare</p>
           ) : (
             allKeys.map((key) => {
               const prev = previousData ? previousData[key] : undefined;
@@ -74,29 +78,29 @@ export const ChangeComparisonModal: React.FC<ChangeComparisonModalProps> = ({
               return (
                 <div
                   key={key}
-                  className={`p-3.5 rounded-xl border transition-all ${
+                  className={`p-3.5 rounded-xl border transition-all bg-white ${
                     isAdded
-                      ? 'bg-emerald-500/5 border-emerald-500/30'
+                      ? 'border-emerald-300'
                       : isRemoved
-                        ? 'bg-red-500/5 border-red-500/30'
-                        : 'bg-zinc-900/60 border-zinc-800'
+                        ? 'border-rose-300'
+                        : 'border-[#E2E8F0]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono font-semibold text-zinc-300 text-xs flex items-center gap-1.5">
-                      {isAdded && <PlusCircle size={14} className="text-emerald-400" />}
-                      {isRemoved && <MinusCircle size={14} className="text-red-400" />}
-                      {isModified && <Edit3 size={14} className="text-amber-400" />}
+                    <span className="font-mono font-bold text-[#0F172A] text-xs flex items-center gap-1.5">
+                      {isAdded && <PlusCircle size={14} className="text-emerald-600" />}
+                      {isRemoved && <MinusCircle size={14} className="text-rose-600" />}
+                      {isModified && <Edit3 size={14} className="text-amber-600" />}
                       <span>{key}</span>
                     </span>
 
                     <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
                         isAdded
-                          ? 'bg-emerald-500/20 text-emerald-400'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : isRemoved
-                            ? 'bg-red-500/20 text-red-400'
-                            : 'bg-amber-500/20 text-amber-300'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
                       }`}
                     >
                       {isAdded ? 'Added' : isRemoved ? 'Removed' : 'Modified'}
@@ -104,16 +108,16 @@ export const ChangeComparisonModal: React.FC<ChangeComparisonModalProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] font-mono">
-                    <div className="p-2.5 rounded-lg bg-zinc-950/80 border border-zinc-850 overflow-hidden">
-                      <span className="text-[10px] text-zinc-500 uppercase block mb-1">Previous Value</span>
-                      <pre className="text-red-400/90 whitespace-pre-wrap break-all">
+                    <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] overflow-hidden">
+                      <span className="text-[10px] text-[#64748B] uppercase block mb-1">Previous Value</span>
+                      <pre className="text-rose-700 whitespace-pre-wrap break-all">
                         {prev !== undefined ? JSON.stringify(prev, null, 2) : '<undefined>'}
                       </pre>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-zinc-950/80 border border-zinc-850 overflow-hidden">
-                      <span className="text-[10px] text-zinc-500 uppercase block mb-1">Staged New Value</span>
-                      <pre className="text-emerald-400 whitespace-pre-wrap break-all">
+                    <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] overflow-hidden">
+                      <span className="text-[10px] text-[#64748B] uppercase block mb-1">Staged New Value</span>
+                      <pre className="text-emerald-700 whitespace-pre-wrap break-all">
                         {next !== undefined ? JSON.stringify(next, null, 2) : '<removed>'}
                       </pre>
                     </div>
@@ -124,12 +128,11 @@ export const ChangeComparisonModal: React.FC<ChangeComparisonModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between px-5 py-3 bg-zinc-900 border-t border-zinc-800 shrink-0">
+        <div className="flex items-center justify-between px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white transition"
+            className="px-4 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition cursor-pointer"
           >
             Close
           </button>
@@ -141,9 +144,9 @@ export const ChangeComparisonModal: React.FC<ChangeComparisonModalProps> = ({
                 onClose();
                 onConfirmPublish();
               }}
-              className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition shadow-md flex items-center gap-1.5"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
-              <span>Accept & Publish Changes</span>
+              <span>Accept &amp; Publish Changes</span>
               <ArrowRight size={14} />
             </button>
           )}
