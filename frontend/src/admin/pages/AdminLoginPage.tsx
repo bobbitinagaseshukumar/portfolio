@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { auth, googleProvider } from '../../config/firebase';
 import { signInWithPopup, getRedirectResult } from 'firebase/auth';
@@ -29,7 +29,17 @@ const GoogleIcon: React.FC<{ size?: number; className?: string }> = ({ size = 18
 
 export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, loginWithGoogle, isAuthenticated } = useAuth();
+
+  // Preserve originally requested protected route across OTP redirect
+  useEffect(() => {
+    const fromState = (location.state as any)?.from;
+    if (fromState?.pathname && fromState.pathname !== '/admin/login' && fromState.pathname !== '/admin/verify-otp') {
+      const target = `${fromState.pathname}${fromState.search || ''}`;
+      sessionStorage.setItem('pending_admin_redirect', target);
+    }
+  }, [location.state]);
 
   const [email, setEmail] = useState('nagaseshukumarbobbiti@gmail.com');
   const [password, setPassword] = useState('');
@@ -40,10 +50,12 @@ export const AdminLoginPage: React.FC = () => {
   const [serverReady, setServerReady] = useState<'warming' | 'ready'>('warming');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // If already authenticated, redirect straight to dashboard
+  // If already authenticated, redirect straight to intended admin route or dashboard
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/admin/dashboard', { replace: true });
+      const savedTarget = sessionStorage.getItem('pending_admin_redirect') || '/admin/dashboard';
+      sessionStorage.removeItem('pending_admin_redirect');
+      navigate(savedTarget, { replace: true });
     }
   }, [isAuthenticated, navigate]);
 

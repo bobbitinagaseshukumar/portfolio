@@ -34,11 +34,12 @@ export interface ResumeStats {
 }
 
 import { apiClient } from './apiClient';
+import { authService } from './authService';
 
 const getApiBase = () => `${apiClient.getBaseURL()}/v1`;
 
 function getAuthHeader(): Record<string, string> {
-  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+  const token = authService.getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 

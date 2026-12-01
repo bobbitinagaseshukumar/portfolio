@@ -305,7 +305,7 @@ export function useSkills() {
     .map((category) => ({
       category,
       skills: skills.filter(
-        (s) => (s.categoryId === category.id || s.categoryName === category.name) && s.isVisible
+        (s) => (s.categoryId === category.id || s.categoryName === category.name) && s.isVisible !== false
       ),
     }))
     .filter((group) => group.skills.length > 0);

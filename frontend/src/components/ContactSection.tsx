@@ -56,9 +56,25 @@ export const ContactSection: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === 'loading') return;
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanSubject = formData.subject.trim();
+    const cleanMessage = formData.message.trim();
+
+    if (cleanName.length < 2) {
       setStatus('error');
-      setStatusMessage('Please fill in your name, email, and message.');
+      setStatusMessage('Please enter your name (at least 2 characters).');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setStatus('error');
+      setStatusMessage('Please enter a valid email address.');
+      return;
+    }
+    if (cleanMessage.length < 5) {
+      setStatusMessage('Please enter a message of at least 5 characters.');
+      setStatus('error');
       return;
     }
 
@@ -68,11 +84,11 @@ export const ContactSection: React.FC = () => {
 
     try {
       const response = await apiClient.post<any>('/v1/inquiries', {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
+        name: cleanName,
+        email: cleanEmail,
         inquiryType: formData.inquiryType,
-        subject: formData.subject.trim() || `${formData.inquiryType.toUpperCase()} Inquiry from ${formData.name.trim()}`,
-        message: formData.message.trim(),
+        subject: cleanSubject || `${formData.inquiryType.toUpperCase()} Inquiry from ${cleanName}`,
+        message: cleanMessage,
       });
 
       if (response && response.success) {
@@ -218,14 +234,14 @@ export const ContactSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Dynamic Social Links */}
-            {contactLinks.length > 0 && (
+            {/* Dynamic Social Links (falls back cleanly to all public profile links) */}
+            {(contactLinks.length > 0 ? contactLinks : links).length > 0 && (
               <div className="pt-2">
                 <span className="block text-xs font-mono uppercase tracking-wider text-[#94A3B8] font-bold mb-3">
-                  External Profiles:
+                  Social &amp; Engineering Profiles:
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {contactLinks.map((link) => (
+                  {(contactLinks.length > 0 ? contactLinks : links).map((link) => (
                     <a
                       key={link.id}
                       href={link.url}
@@ -269,7 +285,7 @@ export const ContactSection: React.FC = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 
                 {/* Inquiry Category Selector */}
                 <div>

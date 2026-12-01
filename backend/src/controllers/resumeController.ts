@@ -1,7 +1,41 @@
 import { Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
 import { sendSuccess, sendError } from '../utils/response';
 import { getSupabaseClient, getSupabaseAdminClient, queryPg } from '../database/client';
+import { env } from '../config/env';
 import { auditService } from '../auth/auditService';
+
+function isNeonPgActive(): boolean {
+  return env.NODE_ENV !== 'test' || Boolean(process.env.RUN_PG_TESTS);
+}
+
+function mapPgResumeRow(item: any): ResumeRecord {
+  return {
+    id: item.id,
+    title: item.title || item.version_name || 'Resume Document',
+    description: item.description || '',
+    category: item.category || 'Full-Stack Developer',
+    file_url: item.file_url,
+    file_path: item.file_path,
+    file_name: item.file_name || 'Naga_Seshu_Kumar_Resume.pdf',
+    file_size_bytes: Number(item.file_size_bytes) || 0,
+    mime_type: item.mime_type || 'application/pdf',
+    version_label: item.version_label || item.version_name || 'v1.0',
+    version_number: item.version_number,
+    is_default: Boolean(item.is_default || item.is_active),
+    is_visible: Boolean(item.is_visible),
+    is_draft: Boolean(item.is_draft),
+    is_archived: Boolean(item.is_archived),
+    status: item.status || 'published',
+    display_order: item.display_order ?? 0,
+    download_count: Number(item.download_count) || 0,
+    notes: item.notes || item.change_notes,
+    uploaded_at: item.uploaded_at || item.created_at,
+    created_at: item.created_at,
+    updated_at: item.updated_at,
+  };
+}
 
 export interface ResumeRecord {
   id: string;
@@ -153,6 +187,33 @@ export const resumeController = {
   getPublicResumes: async (req: Request, res: Response): Promise<void> => {
     try {
       const { category, search } = req.query;
+
+      if (isNeonPgActive()) {
+        const pgRes = await queryPg(
+          `SELECT * FROM public.resume_versions
+           WHERE status = 'published' AND is_visible = true AND is_archived = false AND is_draft = false
+           ORDER BY is_default DESC, display_order ASC, created_at DESC`
+        );
+        if (pgRes && pgRes.rows.length > 0) {
+          let list = pgRes.rows.map(mapPgResumeRow);
+          if (category && category !== 'all') {
+            list = list.filter((r) => r.category.toLowerCase() === String(category).toLowerCase());
+          }
+          if (search) {
+            const s = String(search).toLowerCase();
+            list = list.filter(
+              (r) =>
+                r.title.toLowerCase().includes(s) ||
+                r.description.toLowerCase().includes(s) ||
+                r.category.toLowerCase().includes(s) ||
+                r.version_label.toLowerCase().includes(s)
+            );
+          }
+          sendSuccess(res, list, 'Public resumes retrieved successfully');
+          return;
+        }
+      }
+
       const supabase = getSupabaseClient();
 
       if (supabase) {
@@ -238,6 +299,19 @@ export const resumeController = {
   // Public: Get default resume
   getDefaultResume: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonPgActive()) {
+        const pgRes = await queryPg(
+          `SELECT * FROM public.resume_versions
+           WHERE status = 'published' AND is_visible = true AND is_archived = false AND is_draft = false
+           ORDER BY (is_default OR is_active) DESC, display_order ASC
+           LIMIT 1`
+        );
+        if (pgRes && pgRes.rows.length > 0) {
+          sendSuccess(res, mapPgResumeRow(pgRes.rows[0]), 'Default resume retrieved successfully');
+          return;
+        }
+      }
+
       const supabase = getSupabaseClient();
       if (supabase) {
         const { data, error } = await supabase
@@ -360,8 +434,24 @@ export const resumeController = {
   downloadResume: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const supabase = getSupabaseClient();
       let target: ResumeRecord | undefined;
+
+      if (isNeonPgActive()) {
+        const pgRes = await queryPg(`SELECT * FROM public.resume_versions WHERE id::text = $1 LIMIT 1`, [id]);
+        if (pgRes && pgRes.rows.length > 0) {
+          target = mapPgResumeRow(pgRes.rows[0]);
+          await queryPg(
+            `UPDATE public.resume_versions SET download_count = COALESCE(download_count, 0) + 1 WHERE id::text = $1`,
+            [id]
+          );
+          await queryPg(
+            `INSERT INTO public.resume_download_logs (resume_id, visitor_ip, user_agent) VALUES ($1, $2, $3)`,
+            [id, req.ip || '127.0.0.1', req.headers['user-agent'] || 'unknown']
+          );
+        }
+      }
+
+      const supabase = !target ? getSupabaseClient() : null;
 
       if (supabase) {
         const { data } = await supabase
@@ -455,17 +545,22 @@ export const resumeController = {
         return;
       }
 
-      // Fallback: send response payload / redirect to assets
-      sendSuccess(
-        res,
-        {
-          id: target.id,
-          fileName: safeFilename,
-          downloadUrl: target.file_url,
-          downloadCount: target.download_count,
-        },
-        'Resume download initiated'
-      );
+      // Resolve static PDF path safely from backend/assets or frontend/public/assets
+      const candidatePaths = [
+        path.resolve(__dirname, '../../assets/resume.pdf'),
+        path.resolve(process.cwd(), 'assets/resume.pdf'),
+        path.resolve(process.cwd(), 'backend/assets/resume.pdf'),
+        path.resolve(process.cwd(), 'frontend/public', target.file_url.replace(/^\/+/, '')),
+        path.resolve(process.cwd(), '../frontend/public', target.file_url.replace(/^\/+/, '')),
+      ];
+      const existingPdfPath = candidatePaths.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+      if (existingPdfPath) {
+        const pdfBytes = fs.readFileSync(existingPdfPath);
+        res.send(pdfBytes);
+        return;
+      }
+
+      sendError(res, 'No uploaded PDF binary found for this resume.', 'RESUME_FILE_MISSING', 404);
     } catch (err: any) {
       sendError(res, err.message || 'Download error', 'DOWNLOAD_ERROR', 500);
     }
@@ -687,6 +782,44 @@ export const resumeController = {
         }
       }
 
+      if (isNeonPgActive()) {
+        if (shouldBeDefault) {
+          await queryPg(`UPDATE public.resume_versions SET is_default = false, is_active = false`);
+        }
+        const pgIns = await queryPg(
+          `INSERT INTO public.resume_versions
+             (profile_id, version_name, title, description, category, file_url, file_path, file_name,
+              file_size_bytes, mime_type, version_label, version_number, is_default, is_active,
+              is_visible, is_draft, is_archived, status, display_order, download_count, notes, change_notes)
+           VALUES
+             ('00000000-0000-0000-0000-000000000001', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $12, $13, $14, $15, $16, $17, 0, $18, $18)
+           RETURNING *`,
+          [
+            newRecord.version_label,
+            newRecord.title,
+            newRecord.description,
+            newRecord.category,
+            newRecord.file_url,
+            newRecord.file_path || null,
+            newRecord.file_name,
+            newRecord.file_size_bytes,
+            newRecord.mime_type,
+            newRecord.version_label,
+            newRecord.version_number,
+            newRecord.is_default,
+            newRecord.is_visible,
+            newRecord.is_draft,
+            newRecord.is_archived,
+            newRecord.status,
+            newRecord.display_order,
+            newRecord.notes,
+          ]
+        );
+        if (pgIns && pgIns.rows.length > 0) {
+          newRecord.id = pgIns.rows[0].id;
+        }
+      }
+
       localResumes.push(newRecord);
 
       await auditService.log({
@@ -773,6 +906,48 @@ export const resumeController = {
             updated_at: now,
           })
           .eq('id', id);
+      }
+
+      if (isNeonPgActive()) {
+        if (shouldBeDefault) {
+          await queryPg(`UPDATE public.resume_versions SET is_default = false, is_active = false WHERE id::text <> $1`, [id]);
+        }
+        await queryPg(
+          `UPDATE public.resume_versions SET
+             title = COALESCE($2, title),
+             version_name = COALESCE($3, version_name),
+             description = COALESCE($4, description),
+             category = COALESCE($5, category),
+             file_url = COALESCE($6, file_url),
+             file_name = COALESCE($7, file_name),
+             file_size_bytes = COALESCE($8, file_size_bytes),
+             version_label = COALESCE($3, version_label),
+             is_default = COALESCE($9, is_default),
+             is_active = COALESCE($9, is_active),
+             is_visible = COALESCE($10, is_visible),
+             is_draft = COALESCE($11, is_draft),
+             is_archived = COALESCE($12, is_archived),
+             status = COALESCE($13, status),
+             notes = COALESCE($14, notes),
+             updated_at = NOW()
+           WHERE id::text = $1`,
+          [
+            id,
+            updatedFields.title || null,
+            updatedFields.version_label || null,
+            updatedFields.description || null,
+            updatedFields.category || null,
+            updatedFields.file_url || null,
+            updatedFields.file_name || null,
+            updatedFields.file_size_bytes ?? null,
+            updatedFields.is_default ?? null,
+            updatedFields.is_visible ?? null,
+            updatedFields.is_draft ?? null,
+            updatedFields.is_archived ?? null,
+            updatedFields.status || null,
+            updatedFields.notes || null,
+          ]
+        );
       }
 
       if (index !== -1) {
@@ -970,7 +1145,24 @@ export const resumeController = {
   setDefaultResume: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const target = localResumes.find((r) => r.id === id);
+      let target: ResumeRecord | undefined = localResumes.find((r) => r.id === id);
+
+      if (isNeonPgActive()) {
+        const pgTarget = await queryPg(`SELECT * FROM public.resume_versions WHERE id::text = $1 LIMIT 1`, [id]);
+        if (pgTarget && pgTarget.rows.length > 0) {
+          await queryPg(`UPDATE public.resume_versions SET is_default = false, is_active = false`);
+          const pgUpd = await queryPg(
+            `UPDATE public.resume_versions
+             SET is_default = true, is_active = true, status = 'published', is_visible = true, is_draft = false, updated_at = NOW()
+             WHERE id::text = $1
+             RETURNING *`,
+            [id]
+          );
+          if (pgUpd && pgUpd.rows.length > 0) {
+            target = mapPgResumeRow(pgUpd.rows[0]);
+          }
+        }
+      }
 
       if (!target) {
         sendError(res, 'Resume record not found', 'NOT_FOUND', 404);

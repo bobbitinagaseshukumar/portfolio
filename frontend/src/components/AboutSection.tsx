@@ -70,19 +70,57 @@ export const AboutSection: React.FC = () => {
                 `Maintaining an academic standing of ${profile.cgpa || '9.2'} / 10.0 CGPA, I combine rigorous theoretical foundations in algorithms, distributed systems, and mathematics with relentless, practical hands-on software development.`}
             </p>
 
-            {/* Quick Interactive Highlights */}
-            <div className="pt-4 flex flex-wrap gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+            {/* Technical & Software Development Interests */}
+            {Array.isArray(profile.interests) && profile.interests.length > 0 && (
+              <div className="pt-2 space-y-2">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#64748B] block">
+                  Technical &amp; Software Interests
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {profile.interests.map((interest) => (
+                    <span
+                      key={interest}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-indigo-800 text-xs font-semibold"
+                    >
+                      <Cpu size={12} className="text-indigo-600" />
+                      <span>{interest}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Career Goals Callout */}
+            {profile.careerObjectives && (
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-700 block mb-1">
+                  Career Goals &amp; Engineering Direction
+                </span>
+                <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                  {String(profile.careerObjectives)
+                    .replace(/^\{|\}$/g, '')
+                    .replace(/"/g, '')
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </div>
+            )}
+
+            {/* Personal Strengths Badges */}
+            <div className="pt-2 flex flex-wrap gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold">
                 <Terminal size={13} />
-                <span>Full Stack Engineering</span>
+                <span>Analytical Problem Solving</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-                <Cpu size={13} />
-                <span>Applied Machine Learning</span>
+                <Sparkles size={13} />
+                <span>Clean Maintainable Code</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
                 <BookOpen size={13} />
-                <span>9.20 First-Class Standing</span>
+                <span>{profile.cgpa || '9.2'} / 10.0 Academic Standing</span>
               </span>
             </div>
           </div>

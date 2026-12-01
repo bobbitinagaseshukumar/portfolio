@@ -209,15 +209,26 @@ export const emailSystemController = {
   async submitInquiryPublic(req: Request, res: Response) {
     try {
       const { name, email, message, inquiryType, subject, organization, budget, timeline, rating } = req.body;
-      if (!email || !message) {
-        return res.status(400).json({ success: false, error: 'Email and message are required.' });
+      const cleanName = typeof name === 'string' ? name.trim() : '';
+      const cleanEmail = typeof email === 'string' ? email.trim() : '';
+      const cleanMessage = typeof message === 'string' ? message.trim() : '';
+
+      if (cleanName && cleanName.length < 2) {
+        return res.status(400).json({ success: false, error: 'Name must be at least 2 characters.' });
       }
+      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return res.status(400).json({ success: false, error: 'Please provide a valid email address.' });
+      }
+      if (!cleanMessage || cleanMessage.length < 5) {
+        return res.status(400).json({ success: false, error: 'Message must be at least 5 characters.' });
+      }
+
       const record = await emailSystemService.createInquiry({
-        name,
-        email,
-        message,
+        name: cleanName || 'Portfolio Visitor',
+        email: cleanEmail,
+        message: cleanMessage,
         inquiryType: inquiryType || 'contact',
-        subject: subject || 'Portfolio Inquiry',
+        subject: (typeof subject === 'string' && subject.trim()) || 'Portfolio Inquiry',
         organization,
         budget,
         timeline,

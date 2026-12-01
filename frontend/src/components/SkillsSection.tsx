@@ -170,14 +170,8 @@ export const SkillsSection: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Badges / Metrics */}
+                        {/* Related Projects Indicator (No Fake Proficiency Percentages/Ratings) */}
                         <div className="shrink-0 flex items-center gap-2">
-                          {skill.showProficiency && skill.proficiencyLevel && (
-                            <span className="text-[10px] font-mono font-bold text-indigo-700 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 capitalize">
-                              {skill.proficiencyLevel}
-                            </span>
-                          )}
-
                           {skill.relatedProjects && skill.relatedProjects.length > 0 && (
                             <span
                               title={`Implemented in ${skill.relatedProjects.length} project(s)`}

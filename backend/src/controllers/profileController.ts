@@ -1,7 +1,48 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
-import { getSupabaseAdminClient, getSupabaseClient } from '../database/client';
+import { getSupabaseAdminClient, getSupabaseClient, queryPg } from '../database/client';
+import { env } from '../config/env';
 import { auditService } from '../auth/auditService';
+
+function isNeonProfilePg(): boolean {
+  return env.NODE_ENV !== 'test' || Boolean(process.env.RUN_PG_TESTS);
+}
+
+function mapPgProfile(data: any, fallback: ProfileData): ProfileData {
+  return {
+    id: data.id,
+    name: data.name || fallback.name,
+    title: data.title || fallback.title,
+    shortIntro: data.short_intro || fallback.shortIntro,
+    tagline: data.tagline || fallback.tagline,
+    aboutHeading: data.about_heading || fallback.aboutHeading,
+    aboutDescription: data.about_description || data.bio || fallback.aboutDescription,
+    bio: data.bio || fallback.bio,
+    detailedBio: fallback.detailedBio,
+    location: data.location || fallback.location,
+    email: data.email || fallback.email,
+    phone: data.phone || fallback.phone,
+    avatarUrl: data.avatar_url || '',
+    heroImageUrl: data.hero_image_url || '',
+    backgroundImageUrl: data.background_image_url || '',
+    availabilityStatus: data.availability_status || fallback.availabilityStatus,
+    college: data.college || fallback.college,
+    degree: data.degree || fallback.degree,
+    cgpa: data.cgpa ? String(data.cgpa) : fallback.cgpa,
+    graduationYear: data.graduation_year ? String(data.graduation_year) : fallback.graduationYear,
+    githubUrl: data.github_url || fallback.githubUrl,
+    linkedinUrl: data.linkedin_url || fallback.linkedinUrl,
+    resumeUrl: data.resume_url || fallback.resumeUrl,
+    interests: Array.isArray(data.interests) ? data.interests : fallback.interests,
+    careerObjectives: data.career_objectives || fallback.careerObjectives,
+    aboutVisible: data.about_visible ?? true,
+    isPublished: Boolean(data.is_published),
+    isDraft: Boolean(data.is_draft),
+    version: data.version || 1,
+    publishedAt: data.published_at || fallback.publishedAt,
+    updatedAt: data.updated_at || fallback.updatedAt,
+  };
+}
 
 export interface ProfileData {
   id?: string;
@@ -91,6 +132,16 @@ export const profileController = {
    */
   getProfile: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonProfilePg()) {
+        const pgRes = await queryPg(
+          `SELECT * FROM public.profiles WHERE is_published = true ORDER BY updated_at DESC LIMIT 1`
+        );
+        if (pgRes && pgRes.rows.length > 0) {
+          sendSuccess(res, mapPgProfile(pgRes.rows[0], activeProfileState), 'Published profile retrieved successfully');
+          return;
+        }
+      }
+
       const client = getSupabaseClient();
       if (client) {
         const { data, error } = await client
@@ -154,6 +205,16 @@ export const profileController = {
    */
   getAdminProfile: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonProfilePg()) {
+        const pgRes = await queryPg(`SELECT * FROM public.profiles ORDER BY updated_at DESC LIMIT 1`);
+        if (pgRes && pgRes.rows.length > 0) {
+          const mapped = mapPgProfile(pgRes.rows[0], activeProfileState);
+          activeProfileState = mapped;
+          sendSuccess(res, mapped, 'Admin profile retrieved');
+          return;
+        }
+      }
+
       const client = getSupabaseAdminClient();
       if (client) {
         const { data, error } = await client
@@ -225,6 +286,66 @@ export const profileController = {
         updatedAt: new Date().toISOString(),
       };
 
+      if (isNeonProfilePg()) {
+        await queryPg(
+          `UPDATE public.profiles SET
+             name = $1,
+             title = $2,
+             short_intro = $3,
+             tagline = $4,
+             about_heading = $5,
+             about_description = $6,
+             bio = $7,
+             location = $8,
+             phone = $9,
+             avatar_url = $10,
+             hero_image_url = $11,
+             background_image_url = $12,
+             availability_status = $13,
+             college = $14,
+             degree = $15,
+             cgpa = $16,
+             graduation_year = $17,
+             github_url = $18,
+             linkedin_url = $19,
+             resume_url = $20,
+             interests = $21,
+             career_objectives = $22,
+             about_visible = $23,
+             is_published = $24,
+             is_draft = $25,
+             updated_at = NOW()
+           WHERE id = (SELECT id FROM public.profiles ORDER BY updated_at DESC LIMIT 1)`,
+          [
+            activeProfileState.name,
+            activeProfileState.title,
+            activeProfileState.shortIntro || '',
+            activeProfileState.tagline,
+            activeProfileState.aboutHeading,
+            activeProfileState.aboutDescription,
+            activeProfileState.bio,
+            activeProfileState.location,
+            activeProfileState.phone || null,
+            activeProfileState.avatarUrl || null,
+            activeProfileState.heroImageUrl || null,
+            activeProfileState.backgroundImageUrl || null,
+            activeProfileState.availabilityStatus,
+            activeProfileState.college,
+            activeProfileState.degree,
+            parseFloat(activeProfileState.cgpa) || 9.2,
+            parseInt(activeProfileState.graduationYear, 10) || 2029,
+            activeProfileState.githubUrl,
+            activeProfileState.linkedinUrl || null,
+            activeProfileState.resumeUrl || null,
+            activeProfileState.interests || [],
+            activeProfileState.careerObjectives,
+            activeProfileState.aboutVisible,
+            activeProfileState.isPublished,
+            isDraft,
+          ]
+        );
+      }
+
       const client = getSupabaseAdminClient();
       if (client) {
         try {
@@ -293,6 +414,13 @@ export const profileController = {
       activeProfileState.version += 1;
       activeProfileState.publishedAt = now;
       activeProfileState.updatedAt = now;
+
+      if (isNeonProfilePg()) {
+        await queryPg(
+          `UPDATE public.profiles SET is_published = true, is_draft = false, version = COALESCE(version, 1) + 1, published_at = NOW(), updated_at = NOW()
+           WHERE id = (SELECT id FROM public.profiles ORDER BY updated_at DESC LIMIT 1)`
+        );
+      }
 
       const client = getSupabaseAdminClient();
       if (client) {

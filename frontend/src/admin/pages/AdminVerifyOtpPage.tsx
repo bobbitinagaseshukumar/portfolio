@@ -39,10 +39,12 @@ export const AdminVerifyOtpPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
-  // If already authenticated, redirect to dashboard
+  // If already authenticated, redirect to intended target or dashboard
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/admin/dashboard', { replace: true });
+      const savedTarget = sessionStorage.getItem('pending_admin_redirect') || '/admin/dashboard';
+      sessionStorage.removeItem('pending_admin_redirect');
+      navigate(savedTarget, { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
@@ -139,8 +141,10 @@ export const AdminVerifyOtpPage: React.FC = () => {
       await verifyOtp(transactionData.transactionId, otpCode);
       setSuccessNotice('Email verified successfully. Redirecting you to your dashboard...');
       sessionStorage.removeItem('pending_otp_transaction');
+      const savedTarget = sessionStorage.getItem('pending_admin_redirect') || '/admin/dashboard';
+      sessionStorage.removeItem('pending_admin_redirect');
       setTimeout(() => {
-        navigate('/admin/dashboard', { replace: true });
+        navigate(savedTarget, { replace: true });
       }, 500);
     } catch (err: any) {
       const rawMsg = err.message || '';

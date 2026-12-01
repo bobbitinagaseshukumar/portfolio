@@ -1,7 +1,12 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
-import { getSupabaseAdminClient, getSupabaseClient } from '../database/client';
+import { getSupabaseAdminClient, getSupabaseClient, queryPg } from '../database/client';
+import { env } from '../config/env';
 import { auditService } from '../auth/auditService';
+
+function isNeonSkillsPg(): boolean {
+  return env.NODE_ENV !== 'test' || Boolean(process.env.RUN_PG_TESTS);
+}
 
 export interface SkillCategory {
   id: string;
@@ -327,6 +332,35 @@ export const skillsController = {
    */
   getSkills: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonSkillsPg()) {
+        const pgSkills = await queryPg(`
+          SELECT s.*, c.name AS cat_name
+          FROM public.skills s
+          LEFT JOIN public.skill_categories c ON c.id = s.category_id
+          WHERE s.is_published = true AND s.is_visible = true AND s.is_archived = false AND s.is_draft = false
+          ORDER BY s.display_order ASC, s.created_at ASC
+        `);
+        if (pgSkills && pgSkills.rows.length > 0) {
+          const formatted = pgSkills.rows.map((s: any) => ({
+            id: s.id,
+            name: s.name,
+            categoryId: s.category_id,
+            categoryName: s.cat_name || 'General',
+            category: s.cat_name || 'General',
+            iconKey: s.icon_key || 'code',
+            iconUrl: s.icon_url || '',
+            description: s.description || '',
+            displayOrder: s.display_order ?? 0,
+            isFeatured: Boolean(s.is_featured),
+            isVisible: true,
+            showProficiency: false,
+            relatedProjects: [],
+          }));
+          sendSuccess(res, formatted, 'Published skills retrieved successfully');
+          return;
+        }
+      }
+
       const client = getSupabaseClient();
       if (client) {
         const { data: skillsData, error } = await client
@@ -384,6 +418,7 @@ export const skillsController = {
             experienceDuration: s.showProficiency ? s.experienceDuration : undefined,
             displayOrder: s.displayOrder,
             isFeatured: s.isFeatured,
+            isVisible: Boolean(s.isVisible),
             showProficiency: s.showProficiency,
             relatedProjects: s.relatedProjects || [],
           };
@@ -401,6 +436,32 @@ export const skillsController = {
    */
   getCategories: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonSkillsPg()) {
+        const pgCats = await queryPg(`
+          SELECT id, name, slug, description, icon_key, display_order, is_visible, created_at
+          FROM public.skill_categories
+          WHERE is_visible = true
+          ORDER BY display_order ASC, name ASC
+        `);
+        if (pgCats && pgCats.rows.length > 0) {
+          sendSuccess(
+            res,
+            pgCats.rows.map((c: any) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug,
+              description: c.description || '',
+              iconKey: c.icon_key || 'code',
+              displayOrder: c.display_order ?? 0,
+              isVisible: Boolean(c.is_visible),
+              createdAt: c.created_at,
+            })),
+            'Skill categories retrieved successfully'
+          );
+          return;
+        }
+      }
+
       const visible = activeCategories
         .filter((c) => c.isVisible)
         .sort((a, b) => a.displayOrder - b.displayOrder);
@@ -438,6 +499,44 @@ export const skillsController = {
    */
   getAdminSkills: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonSkillsPg()) {
+        const pgSkills = await queryPg(`
+          SELECT s.*, c.name AS cat_name
+          FROM public.skills s
+          LEFT JOIN public.skill_categories c ON c.id = s.category_id
+          ORDER BY s.display_order ASC, s.created_at ASC
+        `);
+        if (pgSkills && pgSkills.rows.length > 0) {
+          sendSuccess(
+            res,
+            pgSkills.rows.map((s: any) => ({
+              id: s.id,
+              categoryId: s.category_id,
+              categoryName: s.cat_name || 'General',
+              name: s.name,
+              iconKey: s.icon_key || 'code',
+              iconUrl: s.icon_url || '',
+              description: s.description || '',
+              proficiencyLevel: s.proficiency_level || 'intermediate',
+              percentage: s.percentage ?? undefined,
+              experienceDuration: s.experience_duration || '',
+              showProficiency: Boolean(s.show_proficiency),
+              displayOrder: s.display_order ?? 0,
+              isFeatured: Boolean(s.is_featured),
+              isPublished: Boolean(s.is_published),
+              isDraft: Boolean(s.is_draft),
+              isArchived: Boolean(s.is_archived),
+              isVisible: Boolean(s.is_visible),
+              relatedProjects: [],
+              createdAt: s.created_at,
+              updatedAt: s.updated_at,
+            })),
+            'All administrative skill records retrieved'
+          );
+          return;
+        }
+      }
+
       const sorted = [...activeSkills].sort((a, b) => a.displayOrder - b.displayOrder);
       sendSuccess(res, sorted, 'All administrative skill records retrieved');
     } catch (err: any) {
@@ -515,6 +614,34 @@ export const skillsController = {
 
       activeSkills.push(newSkill);
 
+      if (isNeonSkillsPg()) {
+        const pgIns = await queryPg(
+          `INSERT INTO public.skills
+             (category_id, name, icon_key, icon_url, description, proficiency_level, percentage,
+              experience_duration, show_proficiency, display_order, is_featured, is_published, is_draft, is_archived, is_visible)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, false, true)
+           RETURNING id`,
+          [
+            categoryId,
+            newSkill.name,
+            newSkill.iconKey,
+            newSkill.iconUrl || null,
+            newSkill.description || '',
+            newSkill.proficiencyLevel || 'intermediate',
+            newSkill.percentage ?? null,
+            newSkill.experienceDuration || '',
+            newSkill.showProficiency,
+            newSkill.displayOrder,
+            newSkill.isFeatured,
+            newSkill.isPublished,
+            newSkill.isDraft,
+          ]
+        );
+        if (pgIns && pgIns.rows.length > 0) {
+          newSkill.id = pgIns.rows[0].id;
+        }
+      }
+
       await auditService.log({
         adminId: (req as any).user?.id || 'admin',
         action: 'SKILL_CREATED',
@@ -561,6 +688,37 @@ export const skillsController = {
 
       activeSkills[index] = updatedSkill;
 
+      if (isNeonSkillsPg()) {
+        await queryPg(
+          `UPDATE public.skills SET
+             category_id = COALESCE($2::uuid, category_id),
+             name = COALESCE($3, name),
+             icon_key = COALESCE($4, icon_key),
+             description = COALESCE($5, description),
+             display_order = COALESCE($6, display_order),
+             is_featured = COALESCE($7, is_featured),
+             is_published = COALESCE($8, is_published),
+             is_draft = COALESCE($9, is_draft),
+             is_archived = COALESCE($10, is_archived),
+             is_visible = COALESCE($11, is_visible),
+             updated_at = NOW()
+           WHERE id::text = $1`,
+          [
+            id,
+            updates.categoryId || null,
+            updatedSkill.name,
+            updatedSkill.iconKey,
+            updatedSkill.description || '',
+            updatedSkill.displayOrder,
+            updatedSkill.isFeatured,
+            updatedSkill.isPublished,
+            updatedSkill.isDraft,
+            updatedSkill.isArchived,
+            updatedSkill.isVisible,
+          ]
+        );
+      }
+
       await auditService.log({
         adminId: (req as any).user?.id || 'admin',
         action: 'SKILL_UPDATED',
@@ -592,6 +750,10 @@ export const skillsController = {
 
       const deleted = activeSkills[index];
       activeSkills.splice(index, 1);
+
+      if (isNeonSkillsPg()) {
+        await queryPg(`DELETE FROM public.skills WHERE id::text = $1`, [id]);
+      }
 
       await auditService.log({
         adminId: (req as any).user?.id || 'admin',
@@ -750,6 +912,31 @@ export const skillsController = {
    */
   getAdminCategories: async (_req: Request, res: Response): Promise<void> => {
     try {
+      if (isNeonSkillsPg()) {
+        const pgCats = await queryPg(`
+          SELECT id, name, slug, description, icon_key, display_order, is_visible, created_at
+          FROM public.skill_categories
+          ORDER BY display_order ASC, name ASC
+        `);
+        if (pgCats && pgCats.rows.length > 0) {
+          sendSuccess(
+            res,
+            pgCats.rows.map((c: any) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug,
+              description: c.description || '',
+              iconKey: c.icon_key || 'code',
+              displayOrder: c.display_order ?? 0,
+              isVisible: Boolean(c.is_visible),
+              createdAt: c.created_at,
+            })),
+            'All categories retrieved'
+          );
+          return;
+        }
+      }
+
       const sorted = [...activeCategories].sort((a, b) => a.displayOrder - b.displayOrder);
       sendSuccess(res, sorted, 'All categories retrieved');
     } catch (err: any) {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -14,7 +14,7 @@ import { ResumeSection } from './components/ResumeSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { EngineTestPage } from './engine3d/EngineTestPage';
-import { ChapterProvider, useChapter } from './engine3d/chapters/ChapterContext';
+import { ChapterProvider } from './engine3d/chapters/ChapterContext';
 
 // Authentication & Admin Portal
 import { AuthProvider } from './context/AuthContext';
@@ -98,12 +98,13 @@ function CustomSectionRenderer({
   );
 }
 
-function PortfolioMain({
-  onOpenAdmin,
+function PortfolioMainInternal({
+  onExploreProjects,
+  onContactClick,
 }: {
-  onOpenAdmin: () => void;
+  onExploreProjects: () => void;
+  onContactClick: () => void;
 }) {
-  const { navigateToSection } = useChapter();
   const { sections, design, isDraftPreview } = useSiteConfig();
   const dummyNoop = () => {};
 
@@ -153,8 +154,8 @@ function PortfolioMain({
       case 'hero':
         return (
           <HeroSection
-            onExploreProjects={() => navigateToSection('projects')}
-            onContactClick={() => navigateToSection('contact')}
+            onExploreProjects={onExploreProjects}
+            onContactClick={onContactClick}
             onReplayIntro={dummyNoop}
           />
         );
@@ -198,10 +199,10 @@ function PortfolioMain({
       {(!headerSection || headerSection.isVisible !== false) &&
         (headerSection ? (
           <PreviewSectionFrame section={headerSection}>
-            <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
+            <Navbar onReplayIntro={dummyNoop} />
           </PreviewSectionFrame>
         ) : (
-          <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
+          <Navbar onReplayIntro={dummyNoop} />
         ))}
 
       {/* 2 - N. Ordered Dynamic Main Content Sections */}
@@ -229,18 +230,49 @@ function PortfolioMain({
   );
 }
 
-function PublicPortfolioPage() {
+function PublicPortfolioPage({ initialSection }: { initialSection?: string }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isDraftPreview } = useSiteConfig();
 
-  const handleOpenAdmin = () => {
-    navigate('/admin/dashboard');
+  const navigateAndScroll = (sectionId: string, routePath: string) => {
+    if (!isDraftPreview && location.pathname !== routePath) {
+      navigate(routePath);
+    }
+    const target = document.getElementById(sectionId);
+    if (target) {
+      const y = target.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
   };
+
+  // Scroll smoothly on direct route entry, refresh, or browser Back/Forward navigation
+  useEffect(() => {
+    if (isDraftPreview) return;
+    const pathKey = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    const targetSection = initialSection || (pathKey || 'hero');
+
+    const timer = window.setTimeout(() => {
+      if (targetSection === 'hero') {
+        if (!location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const el = document.getElementById(targetSection);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 84;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [initialSection, isDraftPreview, location.hash, location.pathname]);
 
   return (
     <ChapterProvider>
       <div className="min-h-screen bg-white text-[#111111] selection:bg-[#315EFB] selection:text-white">
-        <PortfolioMain
-          onOpenAdmin={handleOpenAdmin}
+        <PortfolioMainInternal
+          onExploreProjects={() => navigateAndScroll('projects', '/projects')}
+          onContactClick={() => navigateAndScroll('contact', '/contact')}
         />
       </div>
     </ChapterProvider>
@@ -259,8 +291,17 @@ export function App() {
           <CustomLinksProvider>
             <AuthProvider>
               <Routes>
-              {/* 1. Public Developer Portfolio & Real-Time 3D Chapters */}
-              <Route path="/" element={<PublicPortfolioPage />} />
+              {/* 1. Public Developer Portfolio Section Routes (Clean SPA URLs & Back/Forward Support) */}
+              <Route path="/" element={<PublicPortfolioPage initialSection="hero" />} />
+              <Route path="/about" element={<PublicPortfolioPage initialSection="about" />} />
+              <Route path="/skills" element={<PublicPortfolioPage initialSection="skills" />} />
+              <Route path="/projects" element={<PublicPortfolioPage initialSection="projects" />} />
+              <Route path="/experience" element={<PublicPortfolioPage initialSection="experience" />} />
+              <Route path="/education" element={<PublicPortfolioPage initialSection="education" />} />
+              <Route path="/achievements" element={<PublicPortfolioPage initialSection="achievements" />} />
+              <Route path="/certifications" element={<PublicPortfolioPage initialSection="certifications" />} />
+              <Route path="/resume" element={<PublicPortfolioPage initialSection="resume" />} />
+              <Route path="/contact" element={<PublicPortfolioPage initialSection="contact" />} />
               <Route path="/projects/:slug" element={<ProjectDetailPage />} />
 
               {/* 2. 3D Engine Diagnostics Test Environment */}
@@ -293,6 +334,11 @@ export function App() {
                 <Route path="dashboard" element={<AdminDashboardPage />} />
                 <Route path="website-editor" element={<VisualWebsiteEditorPage />} />
                 <Route path="dashboard/website-editor" element={<VisualWebsiteEditorPage />} />
+                <Route path="dashboard/content" element={<AdminProfilePage />} />
+                <Route path="dashboard/media" element={<AdminFilesPage />} />
+                <Route path="dashboard/settings" element={<AdminWebsiteSettingsPage />} />
+                <Route path="content" element={<AdminProfilePage />} />
+                <Route path="settings" element={<AdminWebsiteSettingsPage />} />
                 <Route path="backups" element={<AdminBackupsPage />} />
                 <Route path="quality" element={<AdminQualityPage />} />
                 <Route path="analytics" element={<AdminAnalyticsPage />} />
