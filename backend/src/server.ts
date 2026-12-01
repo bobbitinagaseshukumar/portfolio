@@ -15,7 +15,7 @@ initDatabaseSchemas().catch((err) => {
   console.warn('[Schema Init Warning]:', err?.message);
 });
 
-const server = app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(`🚀 Naga Seshu Kumar Portfolio REST API`);
   console.log(`📡 Port:              ${env.PORT}`);
