@@ -52,7 +52,51 @@ import { VisualWebsiteEditorPage } from './admin/pages/VisualWebsiteEditorPage';
 import { AdminAppearanceStudioPage } from './admin/pages/AdminAppearanceStudioPage';
 import { AppearanceProvider } from './context/AppearanceContext';
 import { CustomLinksProvider } from './context/CustomLinksContext';
+import { SiteConfigProvider, useSiteConfig } from './context/SiteConfigContext';
+import { PreviewSectionFrame } from './components/PreviewSectionFrame';
+import { LearningJourneySection } from './components/LearningJourneySection';
 import { analyticsTracker } from './services/analyticsTracker';
+
+function CustomSectionRenderer({
+  section,
+}: {
+  section: {
+    sectionKey: string;
+    name: string;
+    displayTitle: string;
+    subtitle: string | null;
+    content: Record<string, any>;
+    paddingY: string;
+  };
+}) {
+  const { content } = section;
+  return (
+    <section id={section.sectionKey} className={`${section.paddingY || 'py-24'} bg-white border-t border-[#F1F5F9]`}>
+      <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
+        <div className="max-w-3xl text-left">
+          {content.badge && (
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
+              {content.badge}
+            </span>
+          )}
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+            {content.heading || section.displayTitle || section.name}
+          </h2>
+          {(content.subtitle || section.subtitle) && (
+            <p className="text-base sm:text-lg text-[#64748B] mt-3 leading-relaxed">
+              {content.subtitle || section.subtitle}
+            </p>
+          )}
+          {content.summary && (
+            <p className="text-sm sm:text-base text-[#475569] mt-4 leading-relaxed">
+              {content.summary}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function PortfolioMain({
   onOpenAdmin,
@@ -60,55 +104,127 @@ function PortfolioMain({
   onOpenAdmin: () => void;
 }) {
   const { navigateToSection } = useChapter();
+  const { sections, design, isDraftPreview } = useSiteConfig();
   const dummyNoop = () => {};
 
+  const orderedSections =
+    sections.length > 0
+      ? [...sections].sort((a, b) => a.displayOrder - b.displayOrder)
+      : [
+          { sectionKey: 'header', name: 'Header', isVisible: true },
+          { sectionKey: 'hero', name: 'Hero Section', isVisible: true },
+          { sectionKey: 'about', name: 'About', isVisible: true },
+          { sectionKey: 'quick-profile', name: 'Coding Profiles', isVisible: true },
+          { sectionKey: 'skills', name: 'Technical Skills', isVisible: true },
+          { sectionKey: 'projects', name: 'Selected Projects', isVisible: true },
+          { sectionKey: 'education', name: 'Academic Education', isVisible: true },
+          { sectionKey: 'experience', name: 'Work & Learning', isVisible: true },
+          { sectionKey: 'achievements', name: 'Honors & Achievements', isVisible: true },
+          { sectionKey: 'certifications', name: 'Verified Credentials', isVisible: true },
+          { sectionKey: 'resume', name: 'Curriculum Vitae', isVisible: true },
+          { sectionKey: 'contact', name: 'Direct Contact', isVisible: true },
+          { sectionKey: 'footer', name: 'Footer', isVisible: true },
+        ].map((s, idx) => ({
+          ...s,
+          id: `fallback-${s.sectionKey}`,
+          displayTitle: s.name,
+          subtitle: null,
+          category: s.sectionKey === 'header' || s.sectionKey === 'footer' ? 'chrome' : 'content',
+          iconKey: 'layout',
+          isCore: true,
+          isSystem: true,
+          displayOrder: idx,
+          layoutVariant: 'standard',
+          backgroundType: 'default',
+          alignment: 'left',
+          paddingY: 'py-24',
+          content: {},
+          settings: {},
+        }));
+
+  const headerSection = orderedSections.find((s) => s.sectionKey === 'header');
+  const footerSection = orderedSections.find((s) => s.sectionKey === 'footer');
+  const bodySections = orderedSections.filter(
+    (s) => s.sectionKey !== 'header' && s.sectionKey !== 'footer' && s.isVisible !== false
+  );
+
+  const renderSectionByKey = (sec: typeof orderedSections[number]) => {
+    switch (sec.sectionKey) {
+      case 'hero':
+        return (
+          <HeroSection
+            onExploreProjects={() => navigateToSection('projects')}
+            onContactClick={() => navigateToSection('contact')}
+            onReplayIntro={dummyNoop}
+          />
+        );
+      case 'about':
+        return <AboutSection />;
+      case 'quick-profile':
+        return <QuickProfileSection />;
+      case 'skills':
+        return <SkillsSection />;
+      case 'projects':
+        return <ProjectsSection />;
+      case 'education':
+        return <EducationSection />;
+      case 'experience':
+        return <ExperienceSection />;
+      case 'learning-journey':
+        return <LearningJourneySection />;
+      case 'achievements':
+        return <AchievementsSection />;
+      case 'certifications':
+        return <CertificationsSection />;
+      case 'resume':
+        return <ResumeSection />;
+      case 'contact':
+        return <ContactSection />;
+      default:
+        return <CustomSectionRenderer section={sec} />;
+    }
+  };
+
   return (
-    <div className="relative min-h-screen bg-white text-[#111111]">
+    <div
+      style={{
+        backgroundColor: design.canvasBackground || '#FFFFFF',
+        color: design.bodyTextColor || '#111111',
+        fontFamily: design.fontBody ? `'${design.fontBody}', Inter, system-ui, sans-serif` : undefined,
+      }}
+      className={`relative min-h-screen ${isDraftPreview ? 'overflow-x-clip' : ''}`}
+    >
       {/* 1. Top Navigation Header */}
-      <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
+      {(!headerSection || headerSection.isVisible !== false) &&
+        (headerSection ? (
+          <PreviewSectionFrame section={headerSection}>
+            <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
+          </PreviewSectionFrame>
+        ) : (
+          <Navbar onReplayIntro={dummyNoop} onOpenAdmin={onOpenAdmin} />
+        ))}
 
-      {/* 2 - 12. Main Content Sections in Strict Sequence */}
-      <main className="relative z-10 bg-white">
-        {/* 2. Hero Section */}
-        <HeroSection
-          onExploreProjects={() => navigateToSection('projects')}
-          onContactClick={() => navigateToSection('contact')}
-          onReplayIntro={dummyNoop}
-        />
-
-        {/* 3. Professional Introduction / About */}
-        <AboutSection />
-
-        {/* 4. Quick Profile Information */}
-        <QuickProfileSection />
-
-        {/* 5. Technical Skills */}
-        <SkillsSection />
-
-        {/* 6. Featured Projects */}
-        <ProjectsSection />
-
-        {/* 7. Education */}
-        <EducationSection />
-
-        {/* 8. Experience and Internships */}
-        <ExperienceSection />
-
-        {/* 9. Achievements */}
-        <AchievementsSection />
-
-        {/* 10. Certifications */}
-        <CertificationsSection />
-
-        {/* 11. Resume Section */}
-        <ResumeSection />
-
-        {/* 12. Contact Section */}
-        <ContactSection />
+      {/* 2 - N. Ordered Dynamic Main Content Sections */}
+      <main
+        style={{ backgroundColor: design.canvasBackground || '#FFFFFF' }}
+        className="relative z-10"
+      >
+        {bodySections.map((sec) => (
+          <PreviewSectionFrame key={sec.sectionKey} section={sec}>
+            {renderSectionByKey(sec)}
+          </PreviewSectionFrame>
+        ))}
       </main>
 
-      {/* 13. Footer */}
-      <Footer />
+      {/* Final. Footer */}
+      {(!footerSection || footerSection.isVisible !== false) &&
+        (footerSection ? (
+          <PreviewSectionFrame section={footerSection}>
+            <Footer />
+          </PreviewSectionFrame>
+        ) : (
+          <Footer />
+        ))}
     </div>
   );
 }
@@ -139,9 +255,10 @@ export function App() {
   return (
     <BrowserRouter>
       <AppearanceProvider>
-        <CustomLinksProvider>
-          <AuthProvider>
-            <Routes>
+        <SiteConfigProvider>
+          <CustomLinksProvider>
+            <AuthProvider>
+              <Routes>
               {/* 1. Public Developer Portfolio & Real-Time 3D Chapters */}
               <Route path="/" element={<PublicPortfolioPage />} />
               <Route path="/projects/:slug" element={<ProjectDetailPage />} />
@@ -220,8 +337,9 @@ export function App() {
           {/* Catch-all redirect to public portfolio */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-          </AuthProvider>
-        </CustomLinksProvider>
+            </AuthProvider>
+          </CustomLinksProvider>
+        </SiteConfigProvider>
       </AppearanceProvider>
     </BrowserRouter>
   );

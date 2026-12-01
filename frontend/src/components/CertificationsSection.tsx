@@ -9,6 +9,8 @@ import {
 import { useCertifications } from '../hooks/useCertifications';
 import type { CertificationRecord } from '../services/certificationsService';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 export const CertificationsSection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -17,7 +19,9 @@ export const CertificationsSection: React.FC = () => {
     category: selectedCategory !== 'all' ? selectedCategory : undefined,
   });
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const certFont = getSectionFont('certifications');
+  const cfg = resolveSectionConfig(getSection('certifications'), { paddingClass: 'py-28' });
 
   const categories = [
     'all',
@@ -32,8 +36,9 @@ export const CertificationsSection: React.FC = () => {
       id="certifications"
       style={{
         fontFamily: certFont.fontFamily ? `'${certFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-white border-t border-[#F1F5F9] relative overflow-hidden`}
     >
       {/* Ambient Lighting Background */}
       <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full bg-gradient-to-bl from-purple-500/6 via-indigo-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -41,20 +46,24 @@ export const CertificationsSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 text-left">
+        <div className={`max-w-3xl mb-12 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Award size={12} className="text-purple-600" />
-            <span>08 / Verified Credentials</span>
+            <span>{cfg.badge || '08 / Verified Credentials'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Professional certifications &amp;{' '}
-            <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
-              technical credentials.
-            </span>
+            {cfg.heading || (
+              <>
+                Professional certifications &amp;{' '}
+                <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                  technical credentials.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 mt-5 mb-4" />
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-            Verified course completions, specialized credentials, and professional assessments.
+            {cfg.subtitle || 'Verified course completions, specialized credentials, and professional assessments.'}
           </p>
         </div>
 

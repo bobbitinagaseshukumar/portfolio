@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminTopbar } from './AdminTopbar';
 import { ToastProvider } from './Toast';
@@ -7,6 +7,8 @@ import { AdminThemeProvider } from '../context/AdminThemeContext';
 import { QuickSearchModal } from './QuickSearchModal';
 
 export const AdminLayout: React.FC = () => {
+  const { pathname } = useLocation();
+  const isVisualEditor = pathname.includes('website-editor');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -30,7 +32,7 @@ export const AdminLayout: React.FC = () => {
       <ToastProvider>
         <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex overflow-x-hidden selection:bg-indigo-600 selection:text-white">
           <AdminSidebar
-            collapsed={collapsed}
+            collapsed={collapsed || isVisualEditor}
             onToggleCollapse={() => setCollapsed(!collapsed)}
             mobileOpen={mobileOpen}
             onCloseMobile={() => setMobileOpen(false)}
@@ -42,7 +44,13 @@ export const AdminLayout: React.FC = () => {
               onOpenQuickSearch={() => setIsSearchOpen(true)}
             />
 
-            <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <main
+              className={
+                isVisualEditor
+                  ? 'flex-1 p-0 w-full min-h-0 flex flex-col overflow-hidden'
+                  : 'flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto'
+              }
+            >
               <Outlet />
             </main>
 
@@ -51,9 +59,11 @@ export const AdminLayout: React.FC = () => {
               onClose={() => setIsSearchOpen(false)}
             />
 
-            <footer className="py-4 px-6 border-t border-[#E2E8F0] bg-white/80 text-center text-xs font-mono text-[#64748B]">
-              Portfolio Control Center • Naga Seshu Kumar • Neon PostgreSQL CMS
-            </footer>
+            {!isVisualEditor && (
+              <footer className="py-4 px-6 border-t border-[#E2E8F0] bg-white/80 text-center text-xs font-mono text-[#64748B]">
+                Portfolio Control Center • Naga Seshu Kumar • Neon PostgreSQL CMS
+              </footer>
+            )}
           </div>
         </div>
       </ToastProvider>

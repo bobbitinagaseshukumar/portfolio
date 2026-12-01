@@ -84,11 +84,14 @@ const PRIMARY_ADMIN: AdminUser = {
   isActive: true,
 };
 
-// Resilient in-memory fallback stores for development or offline testing
+// Resilient in-memory fallback stores and short-TTL caches for instant auth responses
 const activeOtpTransactions = new Map<string, OtpTransaction>();
 const activeSessions = new Map<string, SessionRecord>();
 const activePasswordResets = new Map<string, PasswordResetRecord>();
 const customPasswordHashes = new Map<string, string>();
+const adminProfileCache = new Map<string, { admin: AdminUser; expiresAt: number }>();
+
+const ADMIN_CACHE_TTL_MS = 60_000;
 
 export const authService = {
   /**
@@ -117,16 +120,27 @@ export const authService = {
       return null;
     }
 
-    // 2. Query PostgreSQL admin_profiles directly
+    const cached = adminProfileCache.get(normalizedEmail);
+    if (cached && cached.expiresAt > Date.now()) {
+      return {
+        ...cached.admin,
+        passwordHash: storedHash || cached.admin.passwordHash,
+      };
+    }
+
+    // 2. Query PostgreSQL admin_profiles directly (bounded to avoid slow auth stalls)
     try {
-      const pgRes = await queryPg(
-        `SELECT ap.id, ap.email, ap.full_name, ap.is_active, ap.password_hash, ar.slug AS role_slug
-         FROM admin_profiles ap
-         LEFT JOIN admin_roles ar ON ap.role_id = ar.id
-         WHERE LOWER(ap.email) = $1
-         LIMIT 1`,
-        [normalizedEmail]
-      );
+      const pgRes = await Promise.race([
+        queryPg(
+          `SELECT ap.id, ap.email, ap.full_name, ap.is_active, ap.password_hash, ar.slug AS role_slug
+           FROM admin_profiles ap
+           LEFT JOIN admin_roles ar ON ap.role_id = ar.id
+           WHERE LOWER(ap.email) = $1
+           LIMIT 1`,
+          [normalizedEmail]
+        ),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+      ]);
 
       if (pgRes && pgRes.rows.length > 0) {
         const row = pgRes.rows[0];
@@ -135,7 +149,7 @@ export const authService = {
           if (row.password_hash) {
             customPasswordHashes.set(normalizedEmail, row.password_hash);
           }
-          return {
+          const resolved: AdminUser = {
             id: row.id,
             email: row.email,
             fullName: row.full_name,
@@ -143,11 +157,29 @@ export const authService = {
             isActive: row.is_active,
             passwordHash: finalHash,
           };
+          adminProfileCache.set(normalizedEmail, {
+            admin: resolved,
+            expiresAt: Date.now() + ADMIN_CACHE_TTL_MS,
+          });
+          return resolved;
         }
       }
     } catch {}
 
-    // 3. Query Supabase admin_profiles table if cloud connection is active
+    if (ALLOWED_ADMINS.includes(normalizedEmail)) {
+      const fallbackAdmin: AdminUser = {
+        ...PRIMARY_ADMIN,
+        email: normalizedEmail,
+        passwordHash: storedHash,
+      };
+      adminProfileCache.set(normalizedEmail, {
+        admin: fallbackAdmin,
+        expiresAt: Date.now() + ADMIN_CACHE_TTL_MS,
+      });
+      return fallbackAdmin;
+    }
+
+    // 3. Query Supabase only for non-allowlist emails if configured
     const client = getSupabaseAdminClient();
     if (client) {
       try {
@@ -159,7 +191,7 @@ export const authService = {
 
         if (!error && data && data.is_active) {
           const roleSlug = (data.admin_roles as any)?.slug || 'editor';
-          return {
+          const supaAdmin: AdminUser = {
             id: data.id,
             email: data.email,
             fullName: data.full_name,
@@ -167,16 +199,13 @@ export const authService = {
             isActive: data.is_active,
             passwordHash: data.password_hash || storedHash,
           };
+          adminProfileCache.set(normalizedEmail, {
+            admin: supaAdmin,
+            expiresAt: Date.now() + ADMIN_CACHE_TTL_MS,
+          });
+          return supaAdmin;
         }
       } catch {}
-    }
-
-    if (ALLOWED_ADMINS.includes(normalizedEmail)) {
-      return {
-        ...PRIMARY_ADMIN,
-        email: normalizedEmail,
-        passwordHash: storedHash,
-      };
     }
 
     return null;
@@ -251,61 +280,44 @@ export const authService = {
 
     activeOtpTransactions.set(transactionId, transaction);
 
-    // Persist into PostgreSQL admin_otps table
-    try {
-      const pgRes = await queryPg(
-        `INSERT INTO admin_otps (
-           admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
-           resend_available_at, expires_at, is_verified, ip_address, user_agent
-         ) VALUES ($1, $2, $3, $4, 0, 5, $5, $6, false, $7, $8)
-         ON CONFLICT (transaction_id) DO UPDATE SET
-           otp_hash = EXCLUDED.otp_hash,
-           attempts = 0,
-           resend_available_at = EXCLUDED.resend_available_at,
-           expires_at = EXCLUDED.expires_at`,
-        [
-          admin.id,
-          admin.email,
-          transactionId,
-          otpHash,
-          resendAvailableAt.toISOString(),
-          expiresAt.toISOString(),
-          sanitizeIpForDb(clientMeta.ipAddress),
-          clientMeta.userAgent || null,
-        ]
-      );
-      if (!pgRes) {
-        // Fallback with NULL admin_id if foreign key fails
-        await queryPg(
-          `INSERT INTO admin_otps (
-             admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
-             resend_available_at, expires_at, is_verified, ip_address, user_agent
-           ) VALUES (NULL, $1, $2, $3, 0, 5, $4, $5, false, $6, $7)
-           ON CONFLICT (transaction_id) DO UPDATE SET
-             otp_hash = EXCLUDED.otp_hash,
-             attempts = 0,
-             resend_available_at = EXCLUDED.resend_available_at,
-             expires_at = EXCLUDED.expires_at`,
-          [
-            admin.email,
-            transactionId,
-            otpHash,
-            resendAvailableAt.toISOString(),
-            expiresAt.toISOString(),
-            sanitizeIpForDb(clientMeta.ipAddress),
-            clientMeta.userAgent || null,
-          ]
-        );
-      }
-    } catch (err: any) {
+    // Single-query PostgreSQL persistence (avoids FK retry roundtrip), bounded so response returns quickly
+    const persistOtpPromise = queryPg(
+      `INSERT INTO admin_otps (
+         admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
+         resend_available_at, expires_at, is_verified, ip_address, user_agent
+       ) VALUES (
+         (SELECT id FROM admin_profiles WHERE id = $1 LIMIT 1),
+         $2, $3, $4, 0, 5, $5, $6, false, $7, $8
+       )
+       ON CONFLICT (transaction_id) DO UPDATE SET
+         otp_hash = EXCLUDED.otp_hash,
+         attempts = 0,
+         resend_available_at = EXCLUDED.resend_available_at,
+         expires_at = EXCLUDED.expires_at`,
+      [
+        admin.id,
+        admin.email,
+        transactionId,
+        otpHash,
+        resendAvailableAt.toISOString(),
+        expiresAt.toISOString(),
+        sanitizeIpForDb(clientMeta.ipAddress),
+        clientMeta.userAgent || null,
+      ]
+    ).catch((err: any) => {
       console.warn('[authService] Error persisting OTP to PostgreSQL:', err?.message);
-    }
+    });
 
-    // Also persist into Supabase admin_otps table if configured
+    await Promise.race([
+      persistOtpPromise,
+      new Promise<void>((resolve) => setTimeout(resolve, 600)),
+    ]);
+
+    // Non-blocking secondary Supabase mirror, email dispatch, and audit log
     const client = getSupabaseAdminClient();
     if (client) {
-      try {
-        await client.from('admin_otps').insert([
+      void Promise.resolve(
+        client.from('admin_otps').insert([
           {
             admin_id: admin.id,
             email: admin.email,
@@ -316,18 +328,17 @@ export const authService = {
             ip_address: sanitizeIpForDb(clientMeta.ipAddress),
             user_agent: clientMeta.userAgent,
           },
-        ]);
-      } catch {}
+        ])
+      ).catch(() => {});
     }
 
-    // Dispatch OTP email
-    await emailService.sendOtpEmail(admin.email, rawOtp, {
+    void emailService.sendOtpEmail(admin.email, rawOtp, {
       ipAddress: clientMeta.ipAddress,
       userAgent: clientMeta.userAgent,
       expiryMinutes: 10,
     });
 
-    await auditService.log({
+    void auditService.log({
       adminId: admin.id,
       action: 'OTP_DISPATCHED',
       resourceType: 'admin_auth',
@@ -439,12 +450,10 @@ export const authService = {
       throw new ValidationError(`Incorrect verification code. ${remaining} attempt(s) remaining.`);
     }
 
-    // Mark verified & consume OTP to prevent replay attacks
+    // Mark verified & consume OTP immediately
     transaction.isVerified = true;
     activeOtpTransactions.delete(transactionId);
-    try {
-      await queryPg(`DELETE FROM admin_otps WHERE transaction_id = $1`, [transactionId]);
-    } catch {}
+    void queryPg(`DELETE FROM admin_otps WHERE transaction_id = $1`, [transactionId]).catch(() => {});
 
     const admin = await this.findAuthorizedAdmin(transaction.email);
     if (!admin || !admin.isActive) {
@@ -467,31 +476,31 @@ export const authService = {
 
     activeSessions.set(sessionTokenHash, sessionRecord);
 
-    // Persist into PostgreSQL database admin_sessions table
-    try {
-      await queryPg(
-        `INSERT INTO admin_sessions (admin_id, session_token_hash, ip_address, user_agent, expires_at)
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (session_token_hash) DO NOTHING`,
-        [
-          admin.id,
-          sessionTokenHash,
-          sanitizeIpForDb(clientMeta.ipAddress),
-          clientMeta.userAgent || null,
-          sessionExpiresAt.toISOString(),
-        ]
-      );
-      await queryPg(
-        `UPDATE admin_profiles SET last_login_at = NOW() WHERE id = $1`,
-        [admin.id]
-      );
-    } catch {}
+    // Persist session into PostgreSQL (bounded wait so verification finishes immediately)
+    const sessionInsertPromise = queryPg(
+      `INSERT INTO admin_sessions (admin_id, session_token_hash, ip_address, user_agent, expires_at)
+       VALUES ((SELECT id FROM admin_profiles WHERE id = $1 LIMIT 1), $2, $3, $4, $5)
+       ON CONFLICT (session_token_hash) DO NOTHING`,
+      [
+        admin.id,
+        sessionTokenHash,
+        sanitizeIpForDb(clientMeta.ipAddress),
+        clientMeta.userAgent || null,
+        sessionExpiresAt.toISOString(),
+      ]
+    ).catch(() => {});
 
-    // Persist into database admin_sessions table
+    await Promise.race([
+      sessionInsertPromise,
+      new Promise<void>((resolve) => setTimeout(resolve, 600)),
+    ]);
+
+    void queryPg(`UPDATE admin_profiles SET last_login_at = NOW() WHERE id = $1`, [admin.id]).catch(() => {});
+
     const client = getSupabaseAdminClient();
     if (client) {
-      try {
-        await client.from('admin_sessions').insert([
+      void Promise.resolve(
+        client.from('admin_sessions').insert([
           {
             admin_id: admin.id,
             session_token_hash: sessionTokenHash,
@@ -499,15 +508,14 @@ export const authService = {
             user_agent: clientMeta.userAgent,
             expires_at: sessionExpiresAt.toISOString(),
           },
-        ]);
-        await client
-          .from('admin_profiles')
-          .update({ last_login_at: new Date().toISOString() })
-          .eq('id', admin.id);
-      } catch {}
+        ])
+      ).catch(() => {});
+      void Promise.resolve(
+        client.from('admin_profiles').update({ last_login_at: new Date().toISOString() }).eq('id', admin.id)
+      ).catch(() => {});
     }
 
-    await auditService.log({
+    void auditService.log({
       adminId: admin.id,
       action: 'LOGIN_SUCCESS_OTP',
       resourceType: 'admin_auth',
@@ -658,60 +666,43 @@ export const authService = {
 
     activeOtpTransactions.set(transactionId, transaction);
 
-    // Persist into PostgreSQL admin_otps table
-    try {
-      const pgRes = await queryPg(
-        `INSERT INTO admin_otps (
-           admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
-           resend_available_at, expires_at, is_verified, ip_address, user_agent
-         ) VALUES ($1, $2, $3, $4, 0, 5, $5, $6, false, $7, $8)
-         ON CONFLICT (transaction_id) DO UPDATE SET
-           otp_hash = EXCLUDED.otp_hash,
-           attempts = 0,
-           resend_available_at = EXCLUDED.resend_available_at,
-           expires_at = EXCLUDED.expires_at`,
-        [
-          admin.id,
-          admin.email,
-          transactionId,
-          otpHash,
-          resendAvailableAt.toISOString(),
-          expiresAt.toISOString(),
-          sanitizeIpForDb(clientMeta.ipAddress),
-          clientMeta.userAgent || null,
-        ]
-      );
-      if (!pgRes) {
-        // Fallback with NULL admin_id if foreign key fails
-        await queryPg(
-          `INSERT INTO admin_otps (
-             admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
-             resend_available_at, expires_at, is_verified, ip_address, user_agent
-           ) VALUES (NULL, $1, $2, $3, 0, 5, $4, $5, false, $6, $7)
-           ON CONFLICT (transaction_id) DO UPDATE SET
-             otp_hash = EXCLUDED.otp_hash,
-             attempts = 0,
-             resend_available_at = EXCLUDED.resend_available_at,
-             expires_at = EXCLUDED.expires_at`,
-          [
-            admin.email,
-            transactionId,
-            otpHash,
-            resendAvailableAt.toISOString(),
-            expiresAt.toISOString(),
-            sanitizeIpForDb(clientMeta.ipAddress),
-            clientMeta.userAgent || null,
-          ]
-        );
-      }
-    } catch (err: any) {
+    // Single-query PostgreSQL persistence bounded cleanly
+    const persistGoogleOtp = queryPg(
+      `INSERT INTO admin_otps (
+         admin_id, email, transaction_id, otp_hash, attempts, max_attempts,
+         resend_available_at, expires_at, is_verified, ip_address, user_agent
+       ) VALUES (
+         (SELECT id FROM admin_profiles WHERE id = $1 LIMIT 1),
+         $2, $3, $4, 0, 5, $5, $6, false, $7, $8
+       )
+       ON CONFLICT (transaction_id) DO UPDATE SET
+         otp_hash = EXCLUDED.otp_hash,
+         attempts = 0,
+         resend_available_at = EXCLUDED.resend_available_at,
+         expires_at = EXCLUDED.expires_at`,
+      [
+        admin.id,
+        admin.email,
+        transactionId,
+        otpHash,
+        resendAvailableAt.toISOString(),
+        expiresAt.toISOString(),
+        sanitizeIpForDb(clientMeta.ipAddress),
+        clientMeta.userAgent || null,
+      ]
+    ).catch((err: any) => {
       console.warn('[authService] Error persisting OTP to PostgreSQL:', err?.message);
-    }
+    });
+
+    await Promise.race([
+      persistGoogleOtp,
+      new Promise<void>((resolve) => setTimeout(resolve, 600)),
+    ]);
 
     const client = getSupabaseAdminClient();
     if (client) {
-      try {
-        await client.from('admin_otps').insert([
+      void Promise.resolve(
+        client.from('admin_otps').insert([
           {
             admin_id: admin.id,
             email: admin.email,
@@ -722,18 +713,18 @@ export const authService = {
             ip_address: clientMeta.ipAddress,
             user_agent: clientMeta.userAgent,
           },
-        ]);
-      } catch {}
+        ])
+      ).catch(() => {});
     }
 
-    await emailService.sendOtpEmail(admin.email, rawOtp, {
+    void emailService.sendOtpEmail(admin.email, rawOtp, {
       ipAddress: clientMeta.ipAddress,
       userAgent: clientMeta.userAgent,
       expiryMinutes: 10,
       authMethod: 'Google OAuth',
     } as any);
 
-    await auditService.log({
+    void auditService.log({
       adminId: admin.id,
       action: 'OTP_DISPATCHED_GOOGLE',
       resourceType: 'admin_auth',
@@ -855,6 +846,7 @@ export const authService = {
     // Cryptographically hash and update password in PostgreSQL database admin_profiles
     const hashedPassword = hashPassword(newPassword);
     customPasswordHashes.set(resetRecord.email.toLowerCase(), hashedPassword);
+    adminProfileCache.delete(resetRecord.email.toLowerCase());
 
     if (process.env.NODE_ENV !== 'test') {
       try {
@@ -977,6 +969,7 @@ export const authService = {
     // 3. Cryptographically hash new password and update in PostgreSQL database
     const newHash = hashPassword(newPassword);
     customPasswordHashes.set(email.toLowerCase(), newHash);
+    adminProfileCache.delete(email.toLowerCase());
 
     if (process.env.NODE_ENV !== 'test') {
       try {

@@ -2,11 +2,15 @@ import React from 'react';
 import { Calendar, Award, GraduationCap, MapPin, Sparkles, BookOpen, Check } from 'lucide-react';
 import { useEducation } from '../hooks/useEducation';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 export const EducationSection: React.FC = () => {
   const { records } = useEducation();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const eduFont = getSectionFont('education');
+  const cfg = resolveSectionConfig(getSection('education'), { paddingClass: 'py-24' });
 
   if (!records || records.length === 0) {
     return null;
@@ -17,8 +21,9 @@ export const EducationSection: React.FC = () => {
       id="education"
       style={{
         fontFamily: eduFont.fontFamily ? `'${eduFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-24 bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden`}
     >
       {/* Ambient Lighting Background */}
       <div className="absolute top-1/3 left-10 w-96 h-96 rounded-full bg-gradient-to-tr from-blue-500/5 via-indigo-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -26,20 +31,24 @@ export const EducationSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-16 text-left">
+        <div className={`max-w-3xl mb-16 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <GraduationCap size={12} className="text-indigo-600" />
-            <span>04 / Academic Qualifications</span>
+            <span>{cfg.badge || '04 / Academic Qualifications'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Academic foundation &amp;{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              theoretical excellence.
-            </span>
+            {cfg.heading || (
+              <>
+                Academic foundation &amp;{' '}
+                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  theoretical excellence.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mt-5 mb-4" />
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-            Formal undergraduate education in computer science, algorithm analysis, and artificial intelligence.
+            {cfg.subtitle || 'Formal undergraduate education in computer science, algorithm analysis, and artificial intelligence.'}
           </p>
         </div>
 

@@ -3,6 +3,8 @@ import { Star, FolderGit2, Cpu, CheckCircle2 } from 'lucide-react';
 import { useSkills } from '../hooks/useSkills';
 import { TechIcon } from './TechIcon';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 interface CategoryStyle {
   borderHover: string;
@@ -61,7 +63,9 @@ const DEFAULT_STYLE: CategoryStyle = {
 export const SkillsSection: React.FC = () => {
   const { groupedSkills, isLoading } = useSkills();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const skillsFont = getSectionFont('skills');
+  const cfg = resolveSectionConfig(getSection('skills'), { paddingClass: 'py-24' });
 
   if (!isLoading && groupedSkills.length === 0) {
     return null;
@@ -72,8 +76,9 @@ export const SkillsSection: React.FC = () => {
       id="skills"
       style={{
         fontFamily: skillsFont.fontFamily ? `'${skillsFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-24 bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden`}
     >
       {/* Ambient Lighting Gradients */}
       <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full bg-gradient-to-bl from-cyan-500/6 via-blue-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -82,20 +87,24 @@ export const SkillsSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-16 text-left">
+        <div className={`max-w-3xl mb-16 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Cpu size={12} className="text-blue-600" />
-            <span>03 / Technical Matrix</span>
+            <span>{cfg.badge || '03 / Technical Matrix'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Tools, technologies &amp;{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              engineering proficiencies.
-            </span>
+            {cfg.heading || (
+              <>
+                Tools, technologies &amp;{' '}
+                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  engineering proficiencies.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 mt-5 mb-4" />
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-            Technologies I leverage to architect full-stack applications, scalable backend microservices, and applied AI systems.
+            {cfg.subtitle || 'Technologies I leverage to architect full-stack applications, scalable backend microservices, and applied AI systems.'}
           </p>
         </div>
 

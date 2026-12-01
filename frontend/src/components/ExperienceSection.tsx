@@ -8,6 +8,8 @@ import {
 import { useExperience } from '../hooks/useExperience';
 import TechIcon from './TechIcon';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 const DEFAULT_DEV_JOURNEY = [
   {
@@ -61,7 +63,9 @@ export const ExperienceSection: React.FC = () => {
     category: selectedCategory !== 'all' ? selectedCategory : undefined,
   });
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const expFont = getSectionFont('experience');
+  const cfg = resolveSectionConfig(getSection('experience'), { paddingClass: 'py-28' });
 
   const categories = ['all', 'Professional', 'Engineering & Open Source', 'Problem Solving', 'Leadership'];
   const rawList = experiences.length > 0
@@ -78,8 +82,9 @@ export const ExperienceSection: React.FC = () => {
       id="experience"
       style={{
         fontFamily: expFont.fontFamily ? `'${expFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-white border-t border-[#F1F5F9] relative overflow-hidden`}
     >
       {/* Ambient Glow */}
       <div className="absolute top-1/3 right-10 w-96 h-96 rounded-full bg-gradient-to-bl from-indigo-500/5 via-blue-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -87,20 +92,24 @@ export const ExperienceSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 text-left">
+        <div className={`max-w-3xl mb-12 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Briefcase size={12} className="text-indigo-600" />
-            <span>06 / Practical Journey</span>
+            <span>{cfg.badge || '06 / Practical Journey'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Engineering experience &amp;{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              development journey.
-            </span>
+            {cfg.heading || (
+              <>
+                Engineering experience &amp;{' '}
+                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  development journey.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mt-5 mb-4" />
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-            Hands-on software development, competitive problem solving, and practical technical leadership.
+            {cfg.subtitle || 'Hands-on software development, competitive problem solving, and practical technical leadership.'}
           </p>
         </div>
 

@@ -3,12 +3,16 @@ import { ArrowUp, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useCustomLinks } from '../context/CustomLinksContext';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { useProfile } from '../hooks/useProfile';
 
 export const Footer: React.FC = () => {
   const { getLinksForLocation, trackClick } = useCustomLinks();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const footerFont = getSectionFont('footer');
+  const cfg = resolveSectionConfig(getSection('footer'), { paddingClass: 'pt-20 pb-12' });
   const footerLinks = getLinksForLocation('footer');
 
   const [email, setEmail] = useState('');
@@ -68,10 +72,10 @@ export const Footer: React.FC = () => {
 
           <div className="max-w-lg text-left">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 block mb-1.5">
-              Engineering Insights &amp; Case Studies
+              {cfg.content.newsletterTag || 'Engineering Insights & Case Studies'}
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              Subscribe to Architectural Case Studies
+              {cfg.content.newsletterHeading || 'Subscribe to Architectural Case Studies'}
             </h3>
             <p className="text-xs sm:text-sm text-[#64748B] mt-1.5 leading-relaxed">
               Concise architectural deep-dives into scalable web architectures, distributed systems, and applied AI. No spam, ever.
@@ -236,7 +240,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar: Copyright & Back-to-Top */}
         <div className="pt-8 border-t border-[#F1F5F9] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#94A3B8]">
           <p>
-            © {new Date().getFullYear()} Naga Seshu Kumar. All rights reserved. Pure White Canvas with Vibrant Accent Palette.
+            {cfg.content.copyrightText || `© ${new Date().getFullYear()} Naga Seshu Kumar. All rights reserved. Pure White Canvas with Vibrant Accent Palette.`}
           </p>
 
           <button

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, Shield, FileText, Mail, ExternalLink } from 'lucide-react';
 import { useChapter } from '../engine3d/chapters/ChapterContext';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { navigationService } from '../services/navigationService';
 
 interface NavbarProps {
@@ -26,7 +28,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
   const [dynamicNav, setDynamicNav] = useState<any[]>(DEFAULT_NAV_LINKS);
   const { activeChapter, navigateToSection } = useChapter();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const navFont = getSectionFont('navbar');
+  const cfg = resolveSectionConfig(getSection('header'), { paddingClass: 'py-3' });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -85,14 +89,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
           className="flex items-center gap-3 group focus:outline-none"
         >
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#315EFB] via-[#6366F1] to-[#06B6D4] text-white flex items-center justify-center font-bold text-sm tracking-wider shadow-md shadow-[#315EFB]/20 group-hover:scale-105 transition-transform">
-            NS
+            {cfg.content.brandMonogram || 'NS'}
           </div>
           <div className="flex flex-col text-left">
             <span className="font-extrabold text-sm sm:text-base text-[#0F172A] tracking-tight group-hover:text-[#315EFB] transition-colors">
-              Naga Seshu Kumar
+              {cfg.content.brandName || 'Naga Seshu Kumar'}
             </span>
             <span className="text-[11px] text-[#64748B] font-medium leading-none">
-              Full Stack &amp; AI Developer
+              {cfg.content.brandSubtitle || 'Full Stack & AI Developer'}
             </span>
           </div>
         </a>
@@ -143,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#315EFB] to-[#4F46E5] hover:from-[#254ED9] hover:to-[#4338CA] transition-all cursor-pointer shadow-sm shadow-[#315EFB]/25 hover:-translate-y-0.5"
           >
             <Mail size={13} />
-            <span>Contact</span>
+            <span>{cfg.content.ctaLabel || 'Contact'}</span>
           </a>
 
           <button

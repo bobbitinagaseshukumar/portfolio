@@ -5,6 +5,8 @@ import { analyticsTracker } from '../services/analyticsTracker';
 import { apiClient } from '../api/client';
 import { useCustomLinks } from '../context/CustomLinksContext';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { useProfile } from '../hooks/useProfile';
 
 const INQUIRY_CATEGORIES = [
@@ -18,12 +20,15 @@ export const ContactSection: React.FC = () => {
   const { links, getLinksForLocation, trackClick } = useCustomLinks();
   const { profile } = useProfile();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const contactFont = getSectionFont('contact');
+  const cfg = resolveSectionConfig(getSection('contact'), { paddingClass: 'py-28' });
   const contactLinks = getLinksForLocation('contact');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const emailLink = links.find((l) => l.url.startsWith('mailto:'));
   const displayEmail =
+    cfg.content.email ||
     profile.email ||
     (emailLink ? emailLink.url.replace(/^mailto:/i, '') : '') ||
     'nagaseshukumarbobbiti@gmail.com';
@@ -98,8 +103,9 @@ export const ContactSection: React.FC = () => {
       id="contact"
       style={{
         fontFamily: contactFont.fontFamily ? `'${contactFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-white border-t border-[#F1F5F9] relative overflow-hidden`}
     >
       {/* Radiant Emerald & Cyan Ambient Glow */}
       <div className="absolute top-1/3 left-10 w-96 h-96 rounded-full bg-gradient-to-tr from-emerald-500/6 via-teal-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -108,20 +114,24 @@ export const ContactSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-16 text-left">
+        <div className={`max-w-3xl mb-16 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <MessageSquare size={12} className="text-emerald-600" />
-            <span>10 / Direct Communication</span>
+            <span>{cfg.badge || '10 / Direct Communication'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Let&apos;s build something{' '}
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-              remarkable together.
-            </span>
+            {cfg.heading || (
+              <>
+                Let&apos;s build something{' '}
+                <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
+                  remarkable together.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 mt-5 mb-4" />
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-            Have an engineering role, project collaboration, or architectural problem in mind? Reach out and I will respond promptly.
+            {cfg.subtitle || 'Have an engineering role, project collaboration, or architectural problem in mind? Reach out and I will respond promptly.'}
           </p>
         </div>
 

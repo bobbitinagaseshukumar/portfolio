@@ -2,11 +2,15 @@ import React from 'react';
 import { GraduationCap, Code2, Layers, Sparkles, Compass, Cpu, BookOpen, Terminal } from 'lucide-react';
 import { useProfile } from '../hooks/useProfile';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 export const AboutSection: React.FC = () => {
   const { profile } = useProfile();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const aboutFont = getSectionFont('about');
+  const cfg = resolveSectionConfig(getSection('about'), { paddingClass: 'py-28' });
 
   if (!profile.aboutVisible) {
     return null;
@@ -17,8 +21,9 @@ export const AboutSection: React.FC = () => {
       id="about"
       style={{
         fontFamily: aboutFont.fontFamily ? `'${aboutFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-white border-t border-[#F1F5F9] relative overflow-hidden`}
     >
       {/* Soft Ambient Colorful Aura */}
       <div className="absolute top-1/2 left-0 w-80 h-80 rounded-full bg-gradient-to-tr from-[#F43F5E]/6 via-[#FB7185]/4 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -27,16 +32,20 @@ export const AboutSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header with Accent Pill */}
-        <div className="max-w-3xl mb-16 text-left">
+        <div className={`max-w-3xl mb-16 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Compass size={12} className="text-rose-600" />
-            <span>01 / Perspective &amp; Journey</span>
+            <span>{cfg.badge || '01 / Perspective & Journey'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Architecting the future of software with{' '}
-            <span className="bg-gradient-to-r from-rose-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
-              curiosity and craft.
-            </span>
+            {cfg.heading || (
+              <>
+                Architecting the future of software with{' '}
+                <span className="bg-gradient-to-r from-rose-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                  curiosity and craft.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-rose-500 to-indigo-500 mt-5 mb-4" />
         </div>
@@ -48,10 +57,11 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-7 space-y-6 text-[#475569] text-base sm:text-lg leading-relaxed">
             <p className="font-medium text-[#1E293B] text-lg sm:text-xl leading-relaxed">
               I am <strong className="text-[#0F172A] font-bold">{profile.name}</strong>, a computer science student specializing in Artificial Intelligence &amp; Machine Learning at{' '}
-              <span className="text-indigo-600 font-semibold">{profile.college || 'Vignan Lara Institute of Technology & Science'}</span>.
+              <span className="text-indigo-600 font-semibold">{cfg.content.college || profile.college || 'Vignan Lara Institute of Technology & Science'}</span>.
             </p>
             <p>
-              {profile.aboutDescription ||
+              {cfg.content.summary ||
+                profile.aboutDescription ||
                 'My engineering philosophy centers around the union of resilient backend systems and delightful user interactions. I love writing clean, declarative TypeScript, designing relational schemas in PostgreSQL, and deploying cloud services that stand up to real workloads.'}
             </p>
             <p>

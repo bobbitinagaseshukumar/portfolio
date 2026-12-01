@@ -1,6 +1,8 @@
 import React from 'react';
 import { ExternalLink, Terminal, Code2, ArrowUpRight } from 'lucide-react';
 import { useCustomLinks } from '../context/CustomLinksContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { GithubIcon } from './GithubIcon';
 
 interface PlatformTheme {
@@ -51,6 +53,8 @@ const PLATFORM_THEMES: Record<string, PlatformTheme> = {
 
 export const QuickProfileSection: React.FC = () => {
   const { links, trackClick } = useCustomLinks();
+  const { getSection } = useSiteConfig();
+  const cfg = resolveSectionConfig(getSection('quick-profile'), { paddingClass: 'py-20' });
 
   // If no links configured in DB yet, provide verified default platforms
   const displayLinks = links.length > 0 ? links : [
@@ -97,7 +101,11 @@ export const QuickProfileSection: React.FC = () => {
   ];
 
   return (
-    <section id="profiles" className="py-20 bg-[#F8FAFC] border-y border-[#E2E8F0] relative overflow-hidden">
+    <section
+      id="quick-profile"
+      style={cfg.sectionStyle}
+      className={`${cfg.paddingClass} bg-[#F8FAFC] border-y border-[#E2E8F0] relative overflow-hidden`}
+    >
       {/* Subtle Ambient Glow */}
       <div className="absolute top-0 right-1/3 w-80 h-80 rounded-full bg-gradient-to-br from-blue-500/5 via-indigo-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
 
@@ -108,14 +116,14 @@ export const QuickProfileSection: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-2.5">
               <Terminal size={12} className="text-indigo-600" />
-              <span>02 / Developer Presence</span>
+              <span>{cfg.badge || '02 / Developer Presence'}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
-              Coding Profiles &amp; Online Footprint
+              {cfg.heading || 'Coding Profiles & Online Footprint'}
             </h2>
           </div>
           <p className="text-sm text-[#64748B] max-w-md">
-            Direct access to my code repositories, competitive coding platforms, and professional profiles.
+            {cfg.subtitle || 'Direct access to my code repositories, competitive coding platforms, and professional profiles.'}
           </p>
         </div>
 

@@ -339,7 +339,7 @@ export const emailService = {
           subject,
           htmlContent,
         }),
-        signal: AbortSignal.timeout(1200),
+        signal: AbortSignal.timeout(4000),
       });
 
       if (response.ok) {
@@ -473,7 +473,7 @@ export const emailService = {
       const brevoApiResult = await this.sendViaBrevoApi(toEmail, subject, htmlContent);
       if (brevoApiResult?.success) return brevoApiResult;
 
-      // 2. Try Brevo SMTP Relay (with 2.5s timeout)
+      // 2. Try Brevo SMTP Relay (with short timeout)
       const brevoSmtpResult = await this.sendViaBrevoSmtp(toEmail, subject, htmlContent);
       if (brevoSmtpResult?.success) return brevoSmtpResult;
 
@@ -484,34 +484,27 @@ export const emailService = {
       return null;
     };
 
-    // Ultra-fast bounded wait (max 400ms) so login and Google auth respond immediately
-    const dispatched = await Promise.race([
-      trySend(),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
-    ]);
-
-    if (dispatched) return dispatched;
-
-    // Continue attempting network delivery in background without blocking HTTP response
-    trySend()
+    // Start email delivery immediately in background so OTP login/Google sign-in never block
+    void trySend()
       .then((res) => {
-        if (res?.success) console.log(`[Email Service Background] Dispatched via ${res.provider} to ${toEmail}`);
+        if (res?.success) {
+          console.log(`[Email Service] Dispatched via ${res.provider} to ${toEmail}`);
+        } else {
+          console.log(`\n================== [EMAIL DISPATCH STATUS] ==================`);
+          console.log(`📨 To:       ${toEmail}`);
+          console.log(`🔑 OTP Code: ${otpCode}`);
+          console.log(`⏱️ Expiry:   ${expiry} minutes`);
+          console.log(`📡 Client:   ${ip}`);
+          console.log(`ℹ️ Note:     Brevo SMTP/API is queued or pending account activation`);
+          console.log(`=============================================================\n`);
+        }
       })
       .catch(() => {});
-
-    // 4. Fallback Dispatch (Always logs clearly in development & production)
-    console.log(`\n================== [EMAIL DISPATCH STATUS] ==================`);
-    console.log(`📨 To:       ${toEmail}`);
-    console.log(`🔑 OTP Code: ${otpCode}`);
-    console.log(`⏱️ Expiry:   ${expiry} minutes`);
-    console.log(`📡 Client:   ${ip}`);
-    console.log(`ℹ️ Note:     Brevo SMTP/API is queued or pending account activation`);
-    console.log(`=============================================================\n`);
 
     return {
       success: true,
       messageId: `otp-stream-${Date.now()}`,
-      provider: 'simulator',
+      provider: 'async_queue',
     };
   },
 

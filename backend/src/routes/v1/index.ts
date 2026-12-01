@@ -23,6 +23,7 @@ import emailRoutes from './emailRoutes';
 import appearanceRoutes from './appearanceRoutes';
 import navigationRoutes from './navigationRoutes';
 import sectionsRoutes from './sectionsRoutes';
+import websiteEditorRoutes from './websiteEditorRoutes';
 
 const router = Router();
 
@@ -46,6 +47,7 @@ router.use('/', publishingRoutes);
 router.use('/', settingsRoutes);
 router.use('/', navigationRoutes);
 router.use('/', sectionsRoutes);
+router.use('/', websiteEditorRoutes);
 router.use('/', analyticsRoutes);
 router.use('/', qualityRoutes);
 router.use('/', backupRoutes);

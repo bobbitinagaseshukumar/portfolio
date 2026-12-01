@@ -1,4 +1,4 @@
-import { queryPg } from './client';
+import { getPgPool, queryPg } from './client';
 
 /**
  * Ensures all required database tables exist in PostgreSQL with proper constraints and indexes.
@@ -180,6 +180,13 @@ export async function initDatabaseSchemas(): Promise<void> {
     // Seed default portfolio email templates
     const { seedEmailTemplates } = await import('../modules/emailSystem/schema.js');
     await seedEmailTemplates();
+
+    // Ensure normalized visual website editor persistence tables
+    const { ensureWebsiteEditorSchema } = await import('./websiteEditorSchema.js');
+    const pool = getPgPool();
+    if (pool) {
+      await ensureWebsiteEditorSchema(pool);
+    }
   } catch (err: any) {
     console.warn('[Schema Warning] Schema auto-init encountered an issue:', err?.message);
   }

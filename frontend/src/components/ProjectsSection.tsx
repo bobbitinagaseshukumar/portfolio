@@ -6,6 +6,8 @@ import TechIcon from './TechIcon';
 import { useProjects } from '../hooks/useProjects';
 import { analyticsTracker } from '../services/analyticsTracker';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 const CARD_ACCENTS = [
   {
@@ -46,7 +48,9 @@ export const ProjectsSection: React.FC = () => {
     category: activeCategory !== 'all' ? activeCategory : undefined,
   });
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const projFont = getSectionFont('projects');
+  const cfg = resolveSectionConfig(getSection('projects'), { paddingClass: 'py-28' });
 
   const featuredProject = projects.find((p) => p.is_featured) || projects[0];
   const supportingProjects = projects.filter((p) => p.id !== featuredProject?.id);
@@ -56,8 +60,9 @@ export const ProjectsSection: React.FC = () => {
       id="projects"
       style={{
         fontFamily: projFont.fontFamily ? `'${projFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-white border-t border-[#F1F5F9] relative overflow-hidden`}
     >
       {/* Ambient Lighting Gradients */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-gradient-to-tr from-blue-500/6 via-indigo-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -66,20 +71,24 @@ export const ProjectsSection: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-12 text-left">
+        <div className={`max-w-3xl mb-12 ${cfg.alignmentClass}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Layers size={12} className="text-indigo-600" />
-            <span>05 / Selected Engineering Work</span>
+            <span>{cfg.badge || '05 / Selected Engineering Work'}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-            Engineered with precision.{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Built for real-world impact.
-            </span>
+            {cfg.heading || (
+              <>
+                Engineered with precision.{' '}
+                <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                  Built for real-world impact.
+                </span>
+              </>
+            )}
           </h2>
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mt-5 mb-4" />
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-            Full-stack systems, architectural explorations, and modern applications with production rigor.
+            {cfg.subtitle || 'Full-stack systems, architectural explorations, and modern applications with production rigor.'}
           </p>
         </div>
 

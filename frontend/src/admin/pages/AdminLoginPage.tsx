@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { auth, googleProvider } from '../../config/firebase';
-import { signInWithPopup } from 'firebase/auth';
+import { signInWithPopup, getRedirectResult } from 'firebase/auth';
 import { Eye, EyeOff, Lock, ArrowRight, AlertCircle, RefreshCw, Layers, ShieldCheck, BarChart3 } from 'lucide-react';
 import { apiClient } from '../../api/client';
 
@@ -36,6 +36,8 @@ export const AdminLoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [googleStage, setGoogleStage] = useState('Connecting to Google...');
+  const [serverReady, setServerReady] = useState<'warming' | 'ready'>('warming');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // If already authenticated, redirect straight to dashboard
@@ -45,10 +47,47 @@ export const AdminLoginPage: React.FC = () => {
     }
   }, [isAuthenticated, navigate]);
 
-  // Pre-warm backend connection on page load
+  // Pre-warm backend API, Firebase Auth state, and handle any Google redirect return immediately
   useEffect(() => {
-    apiClient.get('/v1/health').catch(() => {});
-  }, []);
+    let active = true;
+    apiClient
+      .get('/v1/health', { timeout: 25000 })
+      .then(() => {
+        if (active) setServerReady('ready');
+      })
+      .catch(() => {
+        if (active) setServerReady('ready');
+      });
+
+    auth.authStateReady().catch(() => {});
+
+    getRedirectResult(auth)
+      .then(async (redirectResult) => {
+        if (!active || !redirectResult?.user?.email) return;
+        setIsGoogleLoading(true);
+        setGoogleStage('Sending 2FA verification code...');
+        try {
+          const res = await loginWithGoogle(redirectResult.user.email, true);
+          const payload = {
+            transactionId: res.transactionId,
+            maskedEmail: res.maskedEmail,
+            resendAvailableInSeconds: res.resendAvailableInSeconds,
+            method: 'Google Authentication',
+          };
+          sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
+          navigate('/admin/verify-otp', { state: payload });
+        } catch (err: any) {
+          if (active) setErrorMessage(err?.message || 'Google sign-in verification failed.');
+        } finally {
+          if (active) setIsGoogleLoading(false);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [loginWithGoogle, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,16 +124,28 @@ export const AdminLoginPage: React.FC = () => {
   const handleGoogleSignIn = async () => {
     setErrorMessage(null);
     setIsGoogleLoading(true);
-    try {
-      // 1. Firebase Google Single Sign-On
-      const result = await signInWithPopup(auth, googleProvider);
-      const googleEmail = result.user?.email;
+    setGoogleStage('Opening Google sign-in...');
 
+    try {
+      // Bound popup wait so blocked COOP/domain setups never hang forever
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      const popupTimeout = new Promise<never>((_, reject) => {
+        timerId = setTimeout(() => reject({ code: 'auth/popup-timeout' }), 12000);
+      });
+
+      let result;
+      try {
+        result = await Promise.race([signInWithPopup(auth, googleProvider), popupTimeout]);
+      } finally {
+        if (timerId) clearTimeout(timerId);
+      }
+
+      const googleEmail = result.user?.email;
       if (!googleEmail) {
         throw new Error('No verified email address returned from Google account.');
       }
 
-      // 2. Request backend 2FA OTP verification challenge
+      setGoogleStage('Sending verification code...');
       const res = await loginWithGoogle(googleEmail, true);
       const payload = {
         transactionId: res.transactionId,
@@ -105,28 +156,44 @@ export const AdminLoginPage: React.FC = () => {
       sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
       navigate('/admin/verify-otp', { state: payload });
     } catch (err: any) {
-      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+      if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
         return;
       }
-      console.warn('Google Authentication note:', err);
-      // Fallback: request direct email OTP challenge for pre-authorized admin
-      try {
-        const fallbackEmail = email.trim() || 'bobbitinagaseshukumar@gmail.com';
-        const res = await loginWithGoogle(fallbackEmail, true);
-        const payload = {
-          transactionId: res.transactionId,
-          maskedEmail: res.maskedEmail,
-          resendAvailableInSeconds: res.resendAvailableInSeconds,
-          method: 'Google Identity OTP Challenge',
-        };
-        sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
-        navigate('/admin/verify-otp', { state: payload });
-      } catch (fallbackErr: any) {
-        setErrorMessage(
-          fallbackErr.message ||
-            'Google administrator identity verification failed. Please check credentials or use passcode.'
-        );
+
+      // Fast fallback: initiate Google Identity 2FA challenge for pre-authorized admin if popup domain/iframe stalled or was blocked
+      const fallbackEmail = email.trim();
+      const canUseAuthorizedEmail =
+        fallbackEmail &&
+        (fallbackEmail.toLowerCase() === 'nagaseshukumarbobbiti@gmail.com' ||
+          fallbackEmail.toLowerCase() === 'bobbitinagaseshukumar@gmail.com');
+
+      if (canUseAuthorizedEmail) {
+        setGoogleStage('Sending email OTP challenge...');
+        try {
+          const res = await loginWithGoogle(fallbackEmail, true);
+          const payload = {
+            transactionId: res.transactionId,
+            maskedEmail: res.maskedEmail,
+            resendAvailableInSeconds: res.resendAvailableInSeconds,
+            method: 'Google Identity OTP Challenge',
+          };
+          sessionStorage.setItem('pending_otp_transaction', JSON.stringify(payload));
+          navigate('/admin/verify-otp', { state: payload });
+          return;
+        } catch (fallbackErr: any) {
+          setErrorMessage(
+            fallbackErr?.message ||
+              'Authentication service timed out. Please try again in a moment.'
+          );
+          return;
+        }
       }
+
+      setErrorMessage(
+        err?.code === 'auth/popup-timeout'
+          ? 'Google popup took too long or was blocked by the browser. Please allow popups or sign in with your password.'
+          : err?.message || 'Google sign-in failed. Please allow popups or use your password.'
+      );
     } finally {
       setIsGoogleLoading(false);
     }
@@ -340,7 +407,7 @@ export const AdminLoginPage: React.FC = () => {
                 {isGoogleLoading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-[#111827] border-t-transparent rounded-full animate-spin" />
-                    <span>Connecting to Google...</span>
+                    <span>{googleStage}</span>
                   </>
                 ) : (
                   <>
@@ -349,6 +416,12 @@ export const AdminLoginPage: React.FC = () => {
                   </>
                 )}
               </button>
+
+              {serverReady === 'warming' && (
+                <p className="mt-2.5 text-center text-[11px] font-mono text-[#6B7280]">
+                  Waking API server in background...
+                </p>
+              )}
 
               {/* Security Note */}
               <div className="mt-6 pt-5 border-t border-[#F1F5F9] flex items-center justify-center gap-2 text-xs text-[#6B7280]">

@@ -54,7 +54,7 @@ export const authService = {
    * Step 1: Initiate Password Login (Dispatches OTP to email)
    */
   async initiateLogin(email: string, password: string): Promise<LoginInitiateResponse> {
-    const res = await apiClient.post<any>('/v1/auth/login', { email, password });
+    const res = await apiClient.post<any>('/v1/auth/login', { email, password }, { timeout: 15000 });
     if (!res.success) {
       throw new ApiError(res.message || 'Login initiation failed');
     }
@@ -65,10 +65,11 @@ export const authService = {
    * Step 2: Verify 6-digit OTP
    */
   async verifyOtp(transactionId: string, otpCode: string): Promise<VerifyOtpResponse> {
-    const res = await apiClient.post<any>('/v1/auth/verify-otp', {
-      transactionId,
-      otpCode,
-    });
+    const res = await apiClient.post<any>(
+      '/v1/auth/verify-otp',
+      { transactionId, otpCode },
+      { timeout: 15000 }
+    );
 
     if (!res.success) {
       throw new ApiError(res.message || 'Verification failed');
@@ -83,7 +84,7 @@ export const authService = {
    * Resend verification OTP
    */
   async resendOtp(transactionId: string): Promise<{ transactionId: string; resendAvailableInSeconds: number }> {
-    const res = await apiClient.post<any>('/v1/auth/resend-otp', { transactionId });
+    const res = await apiClient.post<any>('/v1/auth/resend-otp', { transactionId }, { timeout: 15000 });
     if (!res.success) {
       throw new ApiError(res.message || 'Resend failed');
     }
@@ -94,10 +95,11 @@ export const authService = {
    * Option A: Google Login with Mandatory Second-Factor OTP
    */
   async loginWithGoogle(email: string, emailVerified: boolean = true): Promise<LoginInitiateResponse & { requiresOtp: true }> {
-    const res = await apiClient.post<any>('/v1/auth/google', {
-      email,
-      emailVerified,
-    });
+    const res = await apiClient.post<any>(
+      '/v1/auth/google',
+      { email, emailVerified },
+      { timeout: 15000 }
+    );
 
     if (!res.success) {
       throw new ApiError(res.message || 'Google authentication failed');

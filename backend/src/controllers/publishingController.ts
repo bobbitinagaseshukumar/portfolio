@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
-import { getSupabaseClient, getSupabaseAdminClient } from '../database/client';
+import { getSupabaseClient, getSupabaseAdminClient, queryPg } from '../database/client';
 import { auditService } from '../auth/auditService';
 
 export interface DraftItem {
@@ -398,6 +398,36 @@ export const publishingController = {
         localDrafts.unshift(draftRecord);
       }
 
+      await queryPg(
+        `INSERT INTO public.content_drafts
+           (entity_type, entity_id, title, draft_data, published_snapshot, status, validation_status, validation_errors, is_autosaved, change_summary, last_saved_at, updated_at)
+         VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8::jsonb, $9, $10, $11, $11)
+         ON CONFLICT (entity_type, entity_id) DO UPDATE SET
+           title = EXCLUDED.title,
+           draft_data = EXCLUDED.draft_data,
+           published_snapshot = COALESCE(EXCLUDED.published_snapshot, public.content_drafts.published_snapshot),
+           status = EXCLUDED.status,
+           validation_status = EXCLUDED.validation_status,
+           validation_errors = EXCLUDED.validation_errors,
+           is_autosaved = EXCLUDED.is_autosaved,
+           change_summary = EXCLUDED.change_summary,
+           last_saved_at = EXCLUDED.last_saved_at,
+           updated_at = EXCLUDED.updated_at`,
+        [
+          draftRecord.entity_type,
+          draftRecord.entity_id,
+          draftRecord.title,
+          JSON.stringify(draftRecord.draft_data || {}),
+          draftRecord.published_snapshot ? JSON.stringify(draftRecord.published_snapshot) : null,
+          draftRecord.status,
+          draftRecord.validation_status,
+          JSON.stringify(draftRecord.validation_errors || []),
+          draftRecord.is_autosaved,
+          draftRecord.change_summary || null,
+          now,
+        ]
+      );
+
       const supabase = getSupabaseAdminClient();
       if (supabase) {
         try {
@@ -566,6 +596,17 @@ export const publishingController = {
           localDrafts[dIdx].updated_at = now;
         }
       }
+
+      await queryPg(
+        `INSERT INTO public.publishing_history (version_tag, published_items_count, notes, items_summary, published_at)
+         VALUES ($1, 1, $2, $3::jsonb, $4)`,
+        [
+          `v1.${localRevisions.length}`,
+          revisionRecord.revision_summary,
+          JSON.stringify(pubEvent.items_summary),
+          now,
+        ]
+      );
 
       const supabase = getSupabaseAdminClient();
       if (supabase) {

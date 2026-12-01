@@ -41,8 +41,9 @@ export const auditService = {
     const client = getSupabaseAdminClient();
     if (!client) return;
 
-    try {
-      await client.from('admin_audit_logs').insert([
+    // Non-blocking remote audit log sync so auth endpoints return immediately
+    void Promise.resolve(
+      client.from('admin_audit_logs').insert([
         {
           admin_id: entry.adminId || null,
           action: entry.action,
@@ -51,12 +52,14 @@ export const auditService = {
           details: sanitizedDetails,
           ip_address: entry.ipAddress || null,
         },
-      ]);
-    } catch (err: any) {
-      if (env.NODE_ENV !== 'production') {
-        console.warn('[Audit Warning] Could not record to database table:', err.message);
-      }
-    }
+      ])
+    )
+      .then(({ error }) => {
+        if (error && env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
+          console.warn('[Audit Warning] Could not record to database table:', error.message);
+        }
+      })
+      .catch(() => {});
   },
 
   getLocalLogs() {

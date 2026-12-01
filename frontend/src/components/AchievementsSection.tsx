@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Trophy, Award, Sparkles, ExternalLink } from 'lucide-react';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { sectionsService } from '../services/sectionsService';
 import { apiClient } from '../api/client';
 
@@ -64,7 +66,9 @@ const CARD_PALETTES = [
 
 export const AchievementsSection: React.FC = () => {
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const achFont = getSectionFont('achievements');
+  const cfg = resolveSectionConfig(getSection('achievements'), { paddingClass: 'py-24' });
   const [achievements, setAchievements] = useState<PublicAchievement[]>(FALLBACK_ACHIEVEMENTS);
 
   useEffect(() => {
@@ -110,26 +114,31 @@ export const AchievementsSection: React.FC = () => {
       id="achievements"
       style={{
         fontFamily: achFont.fontFamily ? `'${achFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-24 bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-[#F8FAFC] border-t border-[#E2E8F0] relative overflow-hidden`}
     >
       <div className="absolute -top-16 right-12 w-80 h-80 rounded-full bg-gradient-to-br from-amber-400/10 via-orange-400/5 to-transparent blur-3xl pointer-events-none" />
 
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8 relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 text-left">
-          <div className="max-w-2xl">
+          <div className={`max-w-2xl ${cfg.alignmentClass}`}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-mono font-bold uppercase tracking-wider mb-3">
               <Trophy size={12} className="text-amber-600" />
-              <span>Honors &amp; Distinctions</span>
+              <span>{cfg.badge || 'Honors & Distinctions'}</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-              Recognized{' '}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text text-transparent">
-                milestones &amp; excellence
-              </span>
+              {cfg.heading || (
+                <>
+                  Recognized{' '}
+                  <span className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text text-transparent">
+                    milestones &amp; excellence
+                  </span>
+                </>
+              )}
             </h2>
             <p className="mt-3 text-base sm:text-lg text-[#475569] leading-relaxed">
-              Verified academic standings, hackathon performances, and technical awards backed by reproducible engineering output.
+              {cfg.subtitle || 'Verified academic standings, hackathon performances, and technical awards backed by reproducible engineering output.'}
             </p>
           </div>
         </div>

@@ -4,6 +4,8 @@ import { useProfile } from '../hooks/useProfile';
 import { useResumes } from '../hooks/useResumes';
 import { useCustomLinks } from '../context/CustomLinksContext';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { HeroVisualCenterpiece } from './HeroVisualCenterpiece';
 import { triggerResumeDownload } from '../utils/resumeDownload';
 
@@ -21,9 +23,14 @@ export const HeroSection: React.FC<HeroProps> = ({
   const { defaultResume } = useResumes();
   const { getLinksForLocation, trackClick } = useCustomLinks();
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
+  const heroCfg = resolveSectionConfig(getSection('hero'), { paddingClass: 'pb-20' });
 
   const heroHeadingFont = getSectionFont('hero_heading');
   const heroDescFont = getSectionFont('hero_desc');
+  const resolvedFont =
+    heroCfg.sectionStyle.fontFamily ||
+    (heroHeadingFont.fontFamily ? `'${heroHeadingFont.fontFamily}', system-ui, sans-serif` : undefined);
   const heroLinks = getLinksForLocation('hero');
 
   const [isDownloadingResume, setIsDownloadingResume] = useState(false);
@@ -47,7 +54,8 @@ export const HeroSection: React.FC<HeroProps> = ({
   return (
     <section
       id="hero"
-      className="relative min-h-[92vh] pt-32 sm:pt-36 pb-20 flex items-center bg-white overflow-hidden"
+      style={heroCfg.sectionStyle}
+      className={`relative min-h-[92vh] pt-32 sm:pt-36 ${heroCfg.paddingClass} flex items-center bg-white overflow-hidden`}
     >
       {/* 1. Luminous Ambient Background Lighting (White canvas with rich colored light rays) */}
       <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-gradient-to-br from-[#315EFB]/8 via-[#A855F7]/8 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -76,7 +84,7 @@ export const HeroSection: React.FC<HeroProps> = ({
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
               <span className="font-semibold text-emerald-800">
-                {profile.availabilityStatus || 'Available for Projects & Internships'}
+                {heroCfg.content.availability || profile.availabilityStatus || 'Available for Projects & Internships'}
               </span>
               <span className="text-[#94A3B8]">·</span>
               <span className="text-[#3B82F6] font-bold">Class of {profile.graduationYear || '2029'}</span>
@@ -85,26 +93,33 @@ export const HeroSection: React.FC<HeroProps> = ({
             {/* Main Editorial Headline */}
             <h1
               style={{
-                fontFamily: heroHeadingFont.fontFamily ? `'${heroHeadingFont.fontFamily}', system-ui, sans-serif` : undefined,
+                fontFamily: resolvedFont,
                 fontWeight: heroHeadingFont.fontWeight || 800,
                 letterSpacing: heroHeadingFont.letterSpacing || '-0.035em',
+                color: (heroCfg.settings.headingColorOverride as string) || '#0F172A',
               }}
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0F172A] tracking-tight leading-[1.08] mb-5"
             >
-              Building digital experiences that{' '}
-              <span className="bg-gradient-to-r from-[#315EFB] via-[#7C3AED] to-[#06B6D4] bg-clip-text text-transparent">
-                feel different.
-              </span>
+              {heroCfg.heading ? (
+                heroCfg.heading
+              ) : (
+                <>
+                  Building digital experiences that{' '}
+                  <span className="bg-gradient-to-r from-[#315EFB] via-[#7C3AED] to-[#06B6D4] bg-clip-text text-transparent">
+                    feel different.
+                  </span>
+                </>
+              )}
             </h1>
 
             {/* Subtitle / Real Identity */}
             <div className="text-xl sm:text-2xl font-semibold text-[#334155] mb-4 flex flex-wrap items-center gap-2">
               <span>Hi, I&apos;m</span>
               <span className="text-[#0F172A] font-bold px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-[#EEF2FF] to-[#F5F3FF] border border-[#C7D2FE]">
-                {profile.name || 'Naga Seshu Kumar'}
+                {heroCfg.content.nameBadge || profile.name || 'Naga Seshu Kumar'}
               </span>
               <span className="text-base text-[#64748B] font-normal">
-                — Full Stack &amp; Applied AI Developer
+                — {heroCfg.subtitle || 'Full Stack & Applied AI Developer'}
               </span>
             </div>
 
@@ -115,7 +130,8 @@ export const HeroSection: React.FC<HeroProps> = ({
               }}
               className="text-base sm:text-lg text-[#64748B] leading-relaxed mb-8 max-w-xl font-normal"
             >
-              {profile.shortIntro ||
+              {heroCfg.content.summary ||
+                profile.shortIntro ||
                 'Computer Science & Machine Learning undergraduate with a passion for architecting resilient web applications, distributed APIs, and performant interactive interfaces.'}
             </p>
 
@@ -125,7 +141,7 @@ export const HeroSection: React.FC<HeroProps> = ({
                 onClick={onExploreProjects}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#315EFB] to-[#4F46E5] hover:from-[#254ED9] hover:to-[#4338CA] text-white font-semibold text-sm transition-all duration-200 shadow-md shadow-[#315EFB]/25 hover:shadow-lg hover:shadow-[#315EFB]/35 hover:-translate-y-0.5 cursor-pointer"
               >
-                <span>Explore Projects</span>
+                <span>{heroCfg.content.primaryBtnText || 'Explore Projects'}</span>
                 <ArrowRight size={16} />
               </button>
 
@@ -135,7 +151,7 @@ export const HeroSection: React.FC<HeroProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-semibold text-sm transition-all duration-200 cursor-pointer shadow-xs hover:border-[#94A3B8] hover:-translate-y-0.5 disabled:opacity-60"
               >
                 <Download size={15} className="text-[#315EFB]" />
-                <span>{isDownloadingResume ? 'Preparing PDF...' : 'Download Resume'}</span>
+                <span>{isDownloadingResume ? 'Preparing PDF...' : (heroCfg.content.secondaryBtnText || 'Download Resume')}</span>
               </button>
 
               <button
@@ -229,13 +245,23 @@ export const HeroSection: React.FC<HeroProps> = ({
 
           </div>
 
-          {/* Right Column: 3D Visual Centerpiece with Interactive Composition (5 cols) */}
+          {/* Right Column: Custom Uploaded Media or 3D Visual Centerpiece (5 cols) */}
           <div className="lg:col-span-5 flex justify-center items-center">
-            <HeroVisualCenterpiece
-              cgpa={profile.cgpa || '9.2'}
-              graduationYear={profile.graduationYear || '2029'}
-              name={profile.name || 'Naga Seshu Kumar'}
-            />
+            {heroCfg.mediaUrl ? (
+              <div className="w-full max-w-md rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-xl bg-white p-3">
+                <img
+                  src={heroCfg.mediaUrl}
+                  alt={heroCfg.content.mediaAlt || heroCfg.content.nameBadge || 'Hero visual'}
+                  className="w-full h-auto max-h-[420px] object-cover rounded-2xl"
+                />
+              </div>
+            ) : (
+              <HeroVisualCenterpiece
+                cgpa={profile.cgpa || '9.2'}
+                graduationYear={profile.graduationYear || '2029'}
+                name={heroCfg.content.nameBadge || profile.name || 'Naga Seshu Kumar'}
+              />
+            )}
           </div>
 
         </div>

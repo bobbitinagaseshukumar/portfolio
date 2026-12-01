@@ -15,6 +15,8 @@ import { useResumes } from '../hooks/useResumes';
 import { type ResumeItem } from '../services/resumeService';
 import { analyticsTracker } from '../services/analyticsTracker';
 import { useAppearance } from '../context/AppearanceContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { resolveSectionConfig } from '../utils/sectionOverrides';
 import { triggerResumeDownload, resolveAssetUrl } from '../utils/resumeDownload';
 
 export const ResumeSection: React.FC = () => {
@@ -37,7 +39,9 @@ export const ResumeSection: React.FC = () => {
     }
   };
   const { getSectionFont } = useAppearance();
+  const { getSection } = useSiteConfig();
   const resumeFont = getSectionFont('resume');
+  const cfg = resolveSectionConfig(getSection('resume'), { paddingClass: 'py-28' });
 
   const activeResume: ResumeItem | null =
     (selectedId ? resumes.find((r) => r.id === selectedId) : null) ||
@@ -58,8 +62,9 @@ export const ResumeSection: React.FC = () => {
       id="resume"
       style={{
         fontFamily: resumeFont.fontFamily ? `'${resumeFont.fontFamily}', system-ui, sans-serif` : undefined,
+        ...cfg.sectionStyle,
       }}
-      className="py-28 bg-white border-t border-[#F1F5F9] relative overflow-hidden"
+      className={`${cfg.paddingClass} bg-white border-t border-[#F1F5F9] relative overflow-hidden`}
     >
       {/* Ambient Lighting Background */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] rounded-full bg-gradient-to-r from-blue-500/8 via-indigo-500/8 to-purple-500/8 blur-3xl pointer-events-none -z-10" />
@@ -71,20 +76,24 @@ export const ResumeSection: React.FC = () => {
           <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600" />
 
           {/* Header & Subtext */}
-          <div className="max-w-3xl mb-8">
+          <div className={`max-w-3xl mb-8 ${cfg.alignmentClass}`}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
               <FileText size={12} className="text-indigo-600" />
-              <span>09 / Verified Curriculum Vitae</span>
+              <span>{cfg.badge || '09 / Verified Curriculum Vitae'}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-              Ready to review my{' '}
-              <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                credentials and coursework?
-              </span>
+              {cfg.heading || (
+                <>
+                  Ready to review my{' '}
+                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    credentials and coursework?
+                  </span>
+                </>
+              )}
             </h2>
             <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mt-4 mb-4" />
             <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
-              Download my official resume detailing my undergraduate academic distinction (9.20 CGPA), full-stack software architecture, and technical competencies.
+              {cfg.subtitle || 'Download my official resume detailing my undergraduate academic distinction (9.20 CGPA), full-stack software architecture, and technical competencies.'}
             </p>
           </div>
 
