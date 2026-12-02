@@ -1,3 +1,5 @@
+import apiClient from '../api/client';
+
 /**
  * Centralized Dynamic Font Loader for Google Fonts & Custom Webfonts
  * Injects preconnect links and Google Fonts stylesheets with font-display: swap.
@@ -79,4 +81,20 @@ export function loadFontFamilies(families: (string | undefined | null)[]) {
   for (const f of families) {
     if (f) loadGoogleFont(f);
   }
+}
+
+/**
+ * Registers custom uploaded @font-face font URL (served from /api/v1/media/:id/file) in document head.
+ */
+export function registerCustomFontFace(family: string, fileUrl?: string | null) {
+  if (typeof document === 'undefined' || !family || !fileUrl) return;
+  const resolvedUrl = fileUrl.startsWith('/api/')
+    ? `${apiClient.getBaseURL().replace(/\/api\/?$/, '')}${fileUrl}`
+    : fileUrl;
+  const styleId = `cf-${family.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+  if (document.getElementById(styleId)) return;
+  const style = document.createElement('style');
+  style.id = styleId;
+  style.textContent = `@font-face { font-family: '${family.replace(/'/g, '')}'; src: url('${resolvedUrl}'); font-display: swap; }`;
+  document.head.appendChild(style);
 }

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   User,
@@ -43,6 +43,19 @@ import {
   Maximize2,
   FileSpreadsheet,
   Activity,
+  Crop,
+  Upload,
+  Film,
+  HardDrive,
+  Link2,
+  Terminal,
+  Phone,
+  Send,
+  KeyRound,
+  Settings,
+  ToggleRight,
+  Smartphone,
+  MousePointerClick,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -80,9 +93,10 @@ const CATEGORIES: NavCategory[] = [
     color: 'text-blue-600 bg-blue-50',
     items: [
       { id: 'dashboard', name: 'Dashboard Home', path: '/admin/dashboard', icon: LayoutDashboard },
-      { id: 'status', name: 'Website Health', path: '/admin/quality', icon: Activity, badge: 'Live', badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      { id: 'activity', name: 'Recent Activity', path: '/admin/activity-logs', icon: History },
-      { id: 'analytics', name: 'Traffic & Events', path: '/admin/analytics', icon: BarChart3 },
+      { id: 'quick-stats', name: 'Quick Stats', path: '/admin/dashboard?view=stats', icon: BarChart3 },
+      { id: 'recent-activity', name: 'Recent Activity', path: '/admin/activity-logs', icon: History },
+      { id: 'draft-published', name: 'Draft vs Published Status', path: '/admin/publishing', icon: Radio },
+      { id: 'system-health', name: 'System Health', path: '/admin/quality', icon: Activity, badge: 'Live', badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
     ],
   },
   {
@@ -92,9 +106,11 @@ const CATEGORIES: NavCategory[] = [
     color: 'text-indigo-600 bg-indigo-50',
     items: [
       { id: 'editor', name: 'Visual Website Editor', path: '/admin/dashboard/website-editor', icon: Wand2, badge: 'Studio', badgeColor: 'bg-indigo-600 text-white font-bold' },
-      { id: 'sections', name: 'Section Architecture', path: '/admin/sections', icon: Layers, badge: 'Live Reorder' },
+      { id: 'preview', name: 'Live Website Preview', path: '/admin/publishing?view=preview', icon: Eye },
+      { id: 'sections', name: 'Section Order & Layout', path: '/admin/sections', icon: Layers, badge: 'Reorder' },
+      { id: 'visibility', name: 'Homepage Visibility', path: '/admin/website-builder/visibility', icon: ToggleRight, badge: 'New', badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
       { id: 'navigation', name: 'Navigation Menu', path: '/admin/navigation', icon: Compass },
-      { id: 'preview', name: 'Live Website Preview', path: '/admin/publishing', icon: Eye },
+      { id: 'publishing-versions', name: 'Publishing & Versions', path: '/admin/publishing', icon: ShieldCheck },
     ],
   },
   {
@@ -103,73 +119,128 @@ const CATEGORIES: NavCategory[] = [
     icon: FolderGit2,
     color: 'text-emerald-600 bg-emerald-50',
     items: [
-      { id: 'profile', name: 'Profile & Bio', path: '/admin/profile', icon: User },
-      { id: 'links', name: 'Social & Coding Profiles', path: '/admin/content/social-links', icon: Share2, badge: 'Dynamic' },
-      { id: 'projects', name: 'Projects Showcase', path: '/admin/projects', icon: FolderGit2 },
-      { id: 'skills', name: 'Technical Skills Matrix', path: '/admin/skills', icon: Code },
-      { id: 'education', name: 'Education & Academics', path: '/admin/education', icon: GraduationCap },
-      { id: 'experience', name: 'Work & Journey', path: '/admin/experience', icon: Briefcase },
-      { id: 'achievements', name: 'Honors & Laurels', path: '/admin/achievements', icon: Trophy },
-      { id: 'certifications', name: 'Verified Credentials', path: '/admin/certifications', icon: Award },
-      { id: 'resumes', name: 'Curriculum Vitae', path: '/admin/resumes', icon: FileText },
-    ],
-  },
-  {
-    id: 'appearance',
-    title: 'Design & Appearance',
-    icon: Palette,
-    color: 'text-purple-600 bg-purple-50',
-    items: [
-      { id: 'appearance-center', name: 'Appearance Studio', path: '/admin/appearance', icon: SlidersHorizontal, badge: 'All-in-One' },
-      { id: 'themes', name: 'Theme Builder & Tokens', path: '/admin/appearance/themes', icon: Palette, badge: 'Tokens' },
-      { id: 'fonts', name: 'Typography & Fonts', path: '/admin/appearance/fonts', icon: Type, badge: 'AI Generator' },
-      { id: 'colors', name: 'Color Palette & Accents', path: '/admin/appearance/colors', icon: Sparkles },
-      { id: 'components', name: 'Component Styles', path: '/admin/appearance/components', icon: Maximize2 },
+      { id: 'profile', name: 'Profile & About', path: '/admin/profile', icon: User },
+      { id: 'skills', name: 'Skills', path: '/admin/skills', icon: Code },
+      { id: 'projects', name: 'Projects', path: '/admin/projects', icon: FolderGit2 },
+      { id: 'education', name: 'Education', path: '/admin/education', icon: GraduationCap },
+      { id: 'experience', name: 'Experience', path: '/admin/experience', icon: Briefcase },
+      { id: 'achievements', name: 'Achievements', path: '/admin/achievements', icon: Trophy },
+      { id: 'certifications', name: 'Certificates', path: '/admin/certifications', icon: Award },
+      { id: 'resumes', name: 'Resume', path: '/admin/resumes', icon: FileText },
+      { id: 'contact', name: 'Contact', path: '/admin/messages', icon: Inbox },
     ],
   },
   {
     id: 'media',
-    title: 'Media & Assets',
+    title: 'Media Management',
     icon: Image,
     color: 'text-amber-600 bg-amber-50',
     items: [
-      { id: 'files', name: 'Files & Storage', path: '/admin/files', icon: Files },
-      { id: 'media-library', name: 'Media Library', path: '/admin/media', icon: Image },
-      { id: 'documents', name: 'Documents & PDFs', path: '/admin/documents', icon: FileSpreadsheet },
+      { id: 'media-dashboard', name: 'Media Dashboard', path: '/admin/media/dashboard', icon: Files, badge: 'Center' },
+      { id: 'image-library', name: 'Image Library', path: '/admin/media/images', icon: Image },
+      { id: 'upload-images', name: 'Upload Images', path: '/admin/media/upload', icon: Upload },
+      { id: 'image-crop', name: 'Image Crop & Editor', path: '/admin/media/crop', icon: Crop },
+      { id: 'pdf-documents', name: 'PDF & Documents', path: '/admin/media/documents', icon: FileSpreadsheet },
+      { id: 'video-library', name: 'Video Library', path: '/admin/media/videos', icon: Film },
+      { id: 'upload-history', name: 'Upload History', path: '/admin/media/history', icon: History },
+      { id: 'storage-mgmt', name: 'Storage Management', path: '/admin/media/storage', icon: HardDrive },
     ],
   },
   {
-    id: 'communication',
-    title: 'Communication',
+    id: 'links',
+    title: 'Website Links',
+    icon: Link2,
+    color: 'text-sky-600 bg-sky-50',
+    items: [
+      { id: 'links-dashboard', name: 'All Links', path: '/admin/links', icon: Link2, badge: 'All' },
+      { id: 'links-social', name: 'Social Links', path: '/admin/links/social', icon: Share2 },
+      { id: 'links-coding', name: 'Coding Profiles', path: '/admin/links/coding', icon: Terminal },
+      { id: 'links-project', name: 'Project Links', path: '/admin/links/projects', icon: FolderGit2 },
+      { id: 'links-contact', name: 'Contact Links', path: '/admin/links/contact', icon: Phone },
+      { id: 'links-custom', name: 'Custom Links', path: '/admin/links/custom', icon: Globe },
+    ],
+  },
+  {
+    id: 'appearance',
+    title: 'Appearance',
+    icon: Palette,
+    color: 'text-purple-600 bg-purple-50',
+    items: [
+      { id: 'colors', name: 'Colors', path: '/admin/appearance/colors', icon: Sparkles, badge: 'Tokens' },
+      { id: 'themes', name: 'Themes', path: '/admin/appearance/themes', icon: Palette },
+      { id: 'fonts', name: 'Typography', path: '/admin/appearance/fonts', icon: Type },
+      { id: 'theme-presets', name: 'Theme Presets', path: '/admin/appearance/themes?tab=presets', icon: Layers },
+      { id: 'components', name: 'Component Styling', path: '/admin/appearance/components', icon: Maximize2 },
+      { id: 'layout-settings', name: 'Layout Settings', path: '/admin/appearance', icon: SlidersHorizontal },
+    ],
+  },
+  {
+    id: 'analytics',
+    title: 'Traffic & Events',
+    icon: BarChart3,
+    color: 'text-violet-600 bg-violet-50',
+    items: [
+      { id: 'analytics-dashboard', name: 'Analytics Dashboard', path: '/admin/analytics', icon: BarChart3 },
+      { id: 'traffic-overview', name: 'Traffic Overview', path: '/admin/analytics?tab=overview', icon: Activity },
+      { id: 'page-views', name: 'Page Views', path: '/admin/analytics?tab=pages', icon: Eye },
+      { id: 'visitors-devices', name: 'Visitors & Devices', path: '/admin/analytics?tab=devices', icon: Smartphone },
+      { id: 'custom-events', name: 'Custom Events', path: '/admin/analytics?tab=events', icon: MousePointerClick },
+      { id: 'live-activity', name: 'Live Activity', path: '/admin/analytics?tab=live', icon: Radio, badge: 'Fast', badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    ],
+  },
+  {
+    id: 'email',
+    title: 'Email Management',
     icon: Mail,
     color: 'text-cyan-600 bg-cyan-50',
     items: [
-      { id: 'messages', name: 'Contact Inquiries', path: '/admin/messages', icon: Inbox, badge: 'Inbox' },
-      { id: 'emails', name: 'Email Delivery Center', path: '/admin/emails', icon: Mail },
+      { id: 'contact-messages', name: 'Contact Messages', path: '/admin/messages', icon: Inbox, badge: 'Inbox' },
+      { id: 'email-logs', name: 'Email Logs', path: '/admin/emails?tab=logs', icon: History },
+      { id: 'email-templates', name: 'Email Templates', path: '/admin/emails?tab=templates', icon: Mail },
+      { id: 'smtp-delivery', name: 'SMTP / Delivery Status', path: '/admin/emails?tab=settings', icon: MonitorCheck },
+      { id: 'test-email', name: 'Test Email', path: '/admin/emails?tab=test', icon: Send },
     ],
   },
   {
-    id: 'optimization',
-    title: 'Website Optimization',
-    icon: MonitorCheck,
+    id: 'security',
+    title: 'Account & Security',
+    icon: Shield,
     color: 'text-rose-600 bg-rose-50',
     items: [
-      { id: 'quality', name: 'Quality & Web Vitals', path: '/admin/quality', icon: ShieldCheck },
-      { id: 'publishing-ctrl', name: 'Publishing & Drafts', path: '/admin/publishing', icon: Radio },
+      { id: 'admin-profile', name: 'Admin Profile', path: '/admin/profile', icon: User },
+      { id: 'security-audit', name: 'Login & Audit Logs', path: '/admin/activity-logs', icon: Shield },
+      { id: 'auth-access', name: 'Access & Accessibility', path: '/admin/website-settings?tab=accessibility', icon: KeyRound },
     ],
   },
   {
     id: 'system',
-    title: 'System Management',
-    icon: Sliders,
+    title: 'System Settings',
+    icon: Settings,
     color: 'text-slate-600 bg-slate-100',
     items: [
-      { id: 'settings', name: 'Website Settings & SEO', path: '/admin/website-settings', icon: Sliders },
-      { id: 'backups', name: 'Backups & Recovery', path: '/admin/backups', icon: Database },
-      { id: 'logs', name: 'Security Audit Logs', path: '/admin/activity-logs', icon: Shield },
+      { id: 'website-settings', name: 'Website Settings', path: '/admin/website-settings', icon: Sliders },
+      { id: 'seo-settings', name: 'SEO Settings', path: '/admin/website-settings?tab=seo', icon: Globe },
+      { id: 'backups', name: 'Backups & Restore', path: '/admin/backups', icon: Database },
+      { id: 'storage-status', name: 'Environment & Storage Status', path: '/admin/media/storage', icon: HardDrive },
+      { id: 'system-logs', name: 'System Logs', path: '/admin/activity-logs', icon: History },
     ],
   },
 ];
+
+const EXPANDED_STORAGE_KEY = 'admin_sidebar_expanded_v2';
+
+const DEFAULT_EXPANDED: Record<string, boolean> = {
+  overview: true,
+  builder: true,
+  content: true,
+  media: true,
+  links: true,
+  appearance: false,
+  analytics: true,
+  email: false,
+  security: false,
+  system: false,
+};
 
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   collapsed,
@@ -181,24 +252,54 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({
-    overview: true,
-    builder: true,
-    content: true,
-    appearance: true,
-    media: false,
-    communication: false,
-    optimization: false,
-    system: false,
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem(EXPANDED_STORAGE_KEY);
+      if (saved) {
+        return { ...DEFAULT_EXPANDED, ...JSON.parse(saved) };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_EXPANDED;
   });
 
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Auto-expand the category containing the currently active route
+  useEffect(() => {
+    const fullPath = `${location.pathname}${location.search}`;
+    const matchingCategory = CATEGORIES.find((cat) =>
+      cat.items.some(
+        (item) =>
+          item.path === fullPath ||
+          (item.path === location.pathname && !location.search) ||
+          location.pathname.startsWith(`${item.path}/`)
+      )
+    );
+    if (matchingCategory && expandedCategories[matchingCategory.id] === false) {
+      setExpandedCategories((prev) => {
+        const next = { ...prev, [matchingCategory.id]: true };
+        try {
+          localStorage.setItem(EXPANDED_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    }
+  }, [location.pathname, location.search]);
+
   const toggleCategory = (catId: string) => {
-    setExpandedCategories((prev) => ({
-      ...prev,
-      [catId]: !prev[catId],
-    }));
+    setExpandedCategories((prev) => {
+      const next = { ...prev, [catId]: !prev[catId] };
+      try {
+        localStorage.setItem(EXPANDED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   };
 
   const handleLogout = async () => {
@@ -313,26 +414,39 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       )}
 
       {/* 4. Categorized Navigation List */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+      <nav
+        aria-label="Admin Navigation"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-2.5"
+      >
         {filteredCategories.map((category) => {
           const isExpanded = expandedCategories[category.id] !== false || !!searchQuery.trim();
+          const currentFull = `${location.pathname}${location.search}`;
+          const hasActiveChild = category.items.some(
+            (i) => i.path === currentFull || (i.path === location.pathname && !location.search)
+          );
 
           return (
             <div key={category.id} className="space-y-1">
               {!collapsed ? (
                 <button
+                  type="button"
+                  aria-expanded={isExpanded}
                   onClick={() => toggleCategory(category.id)}
-                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    hasActiveChild
+                      ? 'text-[#0F172A] bg-[#F1F5F9]'
+                      : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                  }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className={`w-4 h-4 rounded flex items-center justify-center ${category.color}`}>
-                      <category.icon size={11} />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${category.color}`}>
+                      <category.icon size={12} />
                     </span>
-                    <span>{category.title}</span>
+                    <span className="truncate">{category.title}</span>
                   </div>
                   <ChevronDown
                     size={14}
-                    className={`transition-transform duration-200 ${isExpanded ? 'rotate-0' : '-rotate-90'}`}
+                    className={`shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-0' : '-rotate-90'}`}
                   />
                 </button>
               ) : (
@@ -343,38 +457,38 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 </div>
               )}
 
-              {/* Items */}
+              {/* Nested Subsections */}
               {(isExpanded || collapsed) && (
-                <div className="space-y-0.5">
+                <div className={collapsed ? 'space-y-0.5' : 'space-y-0.5 ml-3 pl-2.5 border-l border-[#E2E8F0]'}>
                   {category.items.map((item) => {
-                    const isActive = location.pathname === item.path;
+                    const isExactMatch = item.path.includes('?')
+                      ? currentFull === item.path
+                      : location.pathname === item.path && (!location.search || !category.items.some((s) => s.path === currentFull));
 
                     return (
-                      <NavLink
+                      <Link
                         key={item.id}
                         to={item.path}
                         title={collapsed ? item.name : undefined}
                         onClick={onCloseMobile}
-                        className={({ isActive: matchActive }) =>
-                          `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all group ${
-                            matchActive || isActive
-                              ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs'
-                              : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
-                          } ${collapsed ? 'justify-center px-2' : ''}`
-                        }
+                        className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all group ${
+                          isExactMatch
+                            ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs'
+                            : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] border border-transparent'
+                        } ${collapsed ? 'justify-center px-2' : ''}`}
                       >
                         <item.icon
-                          size={16}
+                          size={15}
                           className={`shrink-0 transition-transform group-hover:scale-110 ${
-                            isActive ? 'text-indigo-600' : 'text-[#64748B]'
+                            isExactMatch ? 'text-indigo-600' : 'text-[#64748B]'
                           }`}
                         />
                         {!collapsed && (
-                          <div className="flex-1 flex items-center justify-between min-w-0">
+                          <div className="flex-1 flex items-center justify-between min-w-0 gap-1.5">
                             <span className="truncate">{item.name}</span>
                             {item.badge && (
                               <span
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${
+                                className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold border shrink-0 ${
                                   item.badgeColor || 'bg-indigo-50 text-indigo-700 border-indigo-200'
                                 }`}
                               >
@@ -383,7 +497,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                             )}
                           </div>
                         )}
-                      </NavLink>
+                      </Link>
                     );
                   })}
                 </div>
@@ -391,7 +505,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             </div>
           );
         })}
-      </div>
+      </nav>
 
       {/* 5. Footer Profile & Live Link Strip */}
       <div className="p-3 border-t border-[#E2E8F0] space-y-2 bg-[#F8FAFC] shrink-0">
@@ -431,9 +545,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
+      {/* Desktop Fixed Sidebar inside h-dvh App Shell */}
       <aside
-        className={`hidden lg:block h-screen sticky top-0 transition-all duration-300 z-30 ${
+        id="admin-desktop-sidebar"
+        className={`hidden lg:flex flex-col h-full shrink-0 overflow-hidden transition-all duration-300 z-30 ${
           collapsed ? 'w-20' : 'w-72'
         }`}
       >
@@ -442,12 +557,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
       {/* Mobile Backdrop & Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Admin Navigation Drawer">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs animate-in fade-in"
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <div className="relative w-80 max-w-[85vw] h-full shadow-2xl animate-in slide-in-from-left duration-200">
+          <div className="relative w-80 max-w-[85vw] h-full shadow-2xl overflow-hidden z-10">
             {sidebarContent}
           </div>
         </div>

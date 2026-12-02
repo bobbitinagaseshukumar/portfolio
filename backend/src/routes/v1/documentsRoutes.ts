@@ -21,6 +21,7 @@ router.post('/admin/documents/restore-defaults', requireAuth, documentsControlle
 
 router.get('/admin/documents/:id', requireAuth, documentsController.getDocumentByIdAdmin);
 router.put('/admin/documents/:id', requireAuth, documentsController.updateDocument);
+router.patch('/admin/documents/:id', requireAuth, documentsController.updateDocument);
 router.delete('/admin/documents/:id', requireAuth, documentsController.deleteDocument);
 router.get('/admin/documents/:id/dependencies', requireAuth, documentsController.checkDocumentDependencies);
 

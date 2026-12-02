@@ -23,6 +23,7 @@ import {
   Sparkles,
   Monitor,
   Smartphone,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   educationService,
@@ -37,6 +38,9 @@ import { UniversalUploadField } from '../components/UniversalUploadField';
 import { ErrorState } from '../components/ErrorState';
 import { useToast } from '../components/Toast';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { EducationSemestersPanel } from '../components/EducationSemestersPanel';
+import { InteractiveCropModal } from '../components/InteractiveCropModal';
+import { PdfViewerModal } from '../components/PdfViewerModal';
 
 type FilterTab = 'all' | 'published' | 'draft' | 'archived';
 
@@ -67,7 +71,14 @@ export const AdminEducationPage: React.FC = () => {
   // Document sub-form within modal
   const [newDocTitle, setNewDocTitle] = useState<string>('');
   const [newDocPrivate, setNewDocPrivate] = useState<boolean>(true);
+  const [newDocSemesterId, setNewDocSemesterId] = useState<string>('');
+  const [newDocExamType, setNewDocExamType] = useState<string>('Regular');
+  const [newDocAcademicYear, setNewDocAcademicYear] = useState<string>('');
   const [uploadingDoc, setUploadingDoc] = useState<boolean>(false);
+  const [pdfPreviewDoc, setPdfPreviewDoc] = useState<{ id: string; title: string; fileUrl: string; isPrivate?: boolean } | null>(null);
+  const [marksheetCropUrl, setMarksheetCropUrl] = useState<string | null>(null);
+  const [mediaTitleInput, setMediaTitleInput] = useState<string>('');
+  const [mediaUrlInput, setMediaUrlInput] = useState<string>('');
 
   // Subject tag input within modal
   const [newSubjectInput, setNewSubjectInput] = useState<string>('');
@@ -284,35 +295,58 @@ export const AdminEducationPage: React.FC = () => {
   };
 
 
-  // Document Upload
+  // Document Upload (Supports Image crop OR PDF upload -> persists immediately when record exists)
   const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !editingRecord) return;
+    e.target.value = '';
 
     setUploadingDoc(true);
     const reader = new FileReader();
     reader.onload = async () => {
       try {
         const base64Data = reader.result as string;
-        const uploadRes = await educationService.uploadFile(base64Data, file.name, file.type, 'document');
-        const newDoc: EducationDocument = {
-          id: `doc-${Date.now()}`,
-          educationId: editingRecord.id || 'pending',
+        if (file.type.startsWith('image/')) {
+          setMarksheetCropUrl(base64Data);
+          setUploadingDoc(false);
+          return;
+        }
+        const uploadRes = await educationService.uploadFile(base64Data, file.name, file.type, 'marksheet');
+        const payload: Partial<EducationDocument> = {
           title: newDocTitle.trim() || file.name,
           fileUrl: uploadRes.url,
           fileType: file.name.split('.').pop() || 'pdf',
           fileSize: uploadRes.fileSize,
+          semesterId: newDocSemesterId || null,
+          examType: newDocExamType,
+          academicYear: newDocAcademicYear,
           isPrivate: newDocPrivate,
+          isVisible: true,
           mimeType: uploadRes.mimeType,
-          createdAt: new Date().toISOString(),
         };
+        let savedDoc: EducationDocument;
+        if (editingRecord.id) {
+          savedDoc = await educationService.createDocument(editingRecord.id, payload);
+        } else {
+          savedDoc = {
+            id: `doc-${Date.now()}`,
+            educationId: 'pending',
+            title: payload.title || file.name,
+            fileUrl: payload.fileUrl || uploadRes.url,
+            fileType: payload.fileType || 'pdf',
+            fileSize: payload.fileSize || 0,
+            isPrivate: newDocPrivate,
+            mimeType: uploadRes.mimeType,
+            createdAt: new Date().toISOString(),
+          };
+        }
 
         setEditingRecord({
           ...editingRecord,
-          documents: [...editingRecord.documents, newDoc],
+          documents: [...editingRecord.documents, savedDoc],
         });
         setNewDocTitle('');
-        showToast('Document uploaded and added to academic record.', 'success');
+        showToast('Marksheet / document uploaded and saved cleanly.', 'success');
       } catch (err: any) {
         showToast(err.message || 'Document upload failed.', 'error');
       } finally {
@@ -861,6 +895,12 @@ export const AdminEducationPage: React.FC = () => {
                       />
                     </div>
                   </div>
+
+                  <EducationSemestersPanel
+                    record={editingRecord}
+                    onChange={setEditingRecord}
+                    showToast={showToast}
+                  />
                 </div>
               )}
 
@@ -1074,14 +1114,14 @@ export const AdminEducationPage: React.FC = () => {
                 </div>
               )}
 
-              {/* SECTION 7: DOCUMENTS & MEDIA */}
+              {/* SECTION 7: DOCUMENTS, MARKSHEETS & EDUCATION GALLERY */}
               {modalTab === 'documents' && (
                 <div className="space-y-5 animate-in fade-in duration-150">
-                  {/* Upload Form */}
+                  {/* Upload Marksheet / Result Form */}
                   <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
                     <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-2">
                       <FileText size={14} />
-                      <span>Upload Official Academic Document / Transcript</span>
+                      <span>Upload Official Marksheet / Academic Transcript (PDF or Croppable Image)</span>
                     </h4>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1097,26 +1137,64 @@ export const AdminEducationPage: React.FC = () => {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[11px] font-mono text-[#64748B]">Privacy Setting</label>
-                        <div className="flex items-center gap-2 pt-2">
-                          <input
-                            type="checkbox"
-                            checked={newDocPrivate}
-                            onChange={(e) => setNewDocPrivate(e.target.checked)}
-                            className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
-                          />
-                          <span className="text-xs font-mono text-[#334155] flex items-center gap-1.5">
-                            <Lock size={12} className="text-amber-600" />
-                            <span>Private (Hidden from public visitors)</span>
-                          </span>
-                        </div>
+                        <label className="text-[11px] font-mono text-[#64748B]">Assign Semester (Optional)</label>
+                        <select
+                          value={newDocSemesterId}
+                          onChange={(e) => setNewDocSemesterId(e.target.value)}
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
+                        >
+                          <option value="">General / All Semesters</option>
+                          {(editingRecord.semesters || []).map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.title} ({s.examType})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-mono text-[#64748B]">Exam Type</label>
+                        <select
+                          value={newDocExamType}
+                          onChange={(e) => setNewDocExamType(e.target.value)}
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
+                        >
+                          <option value="Regular">Regular</option>
+                          <option value="Supplementary">Supplementary</option>
+                          <option value="Improvement">Improvement</option>
+                          <option value="Consolidated">Consolidated Memo</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-mono text-[#64748B]">Academic Year</label>
+                        <input
+                          type="text"
+                          value={newDocAcademicYear}
+                          onChange={(e) => setNewDocAcademicYear(e.target.value)}
+                          placeholder="e.g. 2025-2026"
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A]"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2 flex items-center gap-2 pt-1">
+                        <input
+                          type="checkbox"
+                          checked={newDocPrivate}
+                          onChange={(e) => setNewDocPrivate(e.target.checked)}
+                          className="w-4 h-4 rounded border-[#CBD5E1] text-emerald-500"
+                        />
+                        <span className="text-xs font-mono text-[#334155] flex items-center gap-1.5">
+                          <Lock size={12} className="text-amber-600" />
+                          <span>Private by Default (Hidden from public visitors unless toggled public)</span>
+                        </span>
                       </div>
 
                       <div className="sm:col-span-2 pt-1">
                         <input
                           ref={docFileInputRef}
                           type="file"
-                          accept=".pdf,.png,.jpg,.jpeg"
+                          accept=".pdf,.png,.jpg,.jpeg,.webp"
                           onChange={handleDocUpload}
                           className="hidden"
                         />
@@ -1127,56 +1205,180 @@ export const AdminEducationPage: React.FC = () => {
                           className="w-full py-2 px-3 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-mono font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                         >
                           <Upload size={13} />
-                          <span>{uploadingDoc ? 'Uploading Document...' : 'Select File (PDF, PNG, JPG)'}</span>
+                          <span>{uploadingDoc ? 'Uploading Document...' : 'Select PDF or Image Marksheet (Images Open Crop Editor)'}</span>
                         </button>
                       </div>
                     </div>
                   </div>
 
-                  {/* Existing Documents List */}
+                  {/* Existing Documents & Marksheets List */}
                   <div className="space-y-2">
                     <h5 className="text-xs font-mono font-semibold text-[#64748B]">
-                      Uploaded Documents ({editingRecord.documents.length})
+                      Uploaded Marksheets &amp; Documents ({editingRecord.documents.length})
                     </h5>
                     {editingRecord.documents.length === 0 ? (
-                      <p className="text-xs font-mono text-[#64748B] italic">No documents uploaded.</p>
+                      <p className="text-xs font-mono text-[#64748B] italic">No marksheets uploaded.</p>
                     ) : (
                       editingRecord.documents.map((doc) => (
                         <div
                           key={doc.id}
-                          className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between"
+                          className="p-3 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between gap-2"
                         >
-                          <div className="flex items-center gap-2.5">
-                            <FileText size={16} className="text-emerald-600" />
-                            <div>
-                              <div className="text-xs font-mono font-bold text-[#0F172A] flex items-center gap-2">
-                                <span>{doc.title}</span>
-                                {doc.isPrivate && (
-                                  <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 text-[10px] flex items-center gap-1">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <FileText size={16} className="text-emerald-600 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-xs font-mono font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
+                                <span className="truncate">{doc.title}</span>
+                                {doc.examType && (
+                                  <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px]">
+                                    {doc.examType}
+                                  </span>
+                                )}
+                                {doc.isPrivate ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 text-[10px] flex items-center gap-1">
                                     <Lock size={10} />
                                     <span>Private</span>
+                                  </span>
+                                ) : (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] flex items-center gap-1">
+                                    <Globe size={10} />
+                                    <span>Public</span>
                                   </span>
                                 )}
                               </div>
                               <span className="text-[10px] font-mono text-[#64748B] uppercase">
                                 {doc.fileType} • {Math.round(doc.fileSize / 1024)} KB
+                                {doc.versions && doc.versions.length > 1 ? ` • ${doc.versions.length} versions` : ''}
                               </span>
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setEditingRecord({
-                                ...editingRecord,
-                                documents: editingRecord.documents.filter((d) => d.id !== doc.id),
-                              })
-                            }
-                            className="p-1 rounded text-[#64748B] hover:text-rose-600"
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPdfPreviewDoc({
+                                  id: doc.id,
+                                  title: doc.title,
+                                  fileUrl: doc.fileUrl,
+                                  isPrivate: doc.isPrivate,
+                                })
+                              }
+                              className="p-1.5 rounded text-indigo-600 hover:bg-indigo-50"
+                              title="Preview Document"
+                            >
+                              <Eye size={13} />
+                            </button>
+                            {editingRecord.id && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const nextPriv = !doc.isPrivate;
+                                  await educationService.updateDocument(editingRecord.id, doc.id, { isPrivate: nextPriv });
+                                  setEditingRecord({
+                                    ...editingRecord,
+                                    documents: editingRecord.documents.map((d) =>
+                                      d.id === doc.id ? { ...d, isPrivate: nextPriv } : d
+                                    ),
+                                  });
+                                }}
+                                className="p-1.5 rounded text-[#64748B] hover:text-amber-600"
+                                title="Toggle Public / Private"
+                              >
+                                {doc.isPrivate ? <Lock size={13} /> : <Globe size={13} />}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (editingRecord.id && !doc.id.startsWith('doc-')) {
+                                  await educationService.deleteDocument(editingRecord.id, doc.id);
+                                }
+                                setEditingRecord({
+                                  ...editingRecord,
+                                  documents: editingRecord.documents.filter((d) => d.id !== doc.id),
+                                });
+                              }}
+                              className="p-1.5 rounded text-[#64748B] hover:text-rose-600"
+                              title="Delete Document"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
                         </div>
                       ))
+                    )}
+                  </div>
+
+                  {/* Campus & Event Gallery Media */}
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-2">
+                      <ImageIcon size={14} />
+                      <span>Education Media Gallery (Campus / Certificates / Events)</span>
+                    </h4>
+                    <input
+                      type="text"
+                      placeholder="Image title (e.g. Convocation Ceremony)"
+                      value={mediaTitleInput}
+                      onChange={(e) => setMediaTitleInput(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono"
+                    />
+                    <UniversalUploadField
+                      label="Upload & Crop Gallery Image"
+                      type="image"
+                      aspectRatio="4:3"
+                      allowPresets={['4:3', '16:9', '1:1', 'free']}
+                      sectionContext="Education"
+                      value={mediaUrlInput}
+                      onChange={(url) => setMediaUrlInput(url)}
+                    />
+                    <button
+                      type="button"
+                      disabled={!editingRecord.id || !mediaUrlInput}
+                      onClick={async () => {
+                        if (!editingRecord.id || !mediaUrlInput) return;
+                        const item = await educationService.addEducationMedia(editingRecord.id, {
+                          title: mediaTitleInput || 'Academic Highlight',
+                          imageUrl: mediaUrlInput,
+                          isVisible: true,
+                        });
+                        setEditingRecord({
+                          ...editingRecord,
+                          media: [...(editingRecord.media || []), item],
+                        });
+                        setMediaTitleInput('');
+                        setMediaUrlInput('');
+                        showToast('Gallery image saved.', 'success');
+                      }}
+                      className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Save to Education Gallery
+                    </button>
+
+                    {(editingRecord.media || []).length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                        {(editingRecord.media || []).map((m) => (
+                          <div key={m.id} className="relative rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F8FAFC]">
+                            <img src={m.imageUrl} alt={m.title || 'Education'} className="w-full h-24 object-cover" />
+                            <div className="p-2 flex items-center justify-between text-[10px] font-mono">
+                              <span className="truncate">{m.title || 'Gallery'}</span>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!editingRecord.id) return;
+                                  await educationService.deleteEducationMedia(editingRecord.id, m.id);
+                                  setEditingRecord({
+                                    ...editingRecord,
+                                    media: (editingRecord.media || []).filter((x) => x.id !== m.id),
+                                  });
+                                }}
+                                className="text-rose-600 hover:underline"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1239,6 +1441,53 @@ export const AdminEducationPage: React.FC = () => {
                         }
                         className="w-4 h-4 rounded border-[#CBD5E1] text-amber-500"
                       />
+                    </div>
+                  </div>
+
+                  {/* Independent Granular Education Display Controls */}
+                  <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                    <div className="text-xs font-mono font-bold text-[#0F172A] uppercase tracking-wider">
+                      Public Display Controls (Homepage &amp; Education Section)
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        { key: 'showInstitution', label: 'Show Institution & Logo' },
+                        { key: 'showCgpa', label: 'Show CGPA / Score Badge' },
+                        { key: 'showSemesterMarks', label: 'Show Semester Marks' },
+                        { key: 'showSubjectMarks', label: 'Show Subject Breakdown' },
+                        { key: 'showMarksheets', label: 'Allow Public Marksheet Downloads' },
+                        { key: 'showCertificates', label: 'Show Academic Achievements' },
+                        { key: 'showImages', label: 'Show Campus / Event Images' },
+                        { key: 'showTimeline', label: 'Show Timeline Dates' },
+                      ].map((item) => {
+                        const ds = editingRecord.displaySettings || {
+                          showSection: true,
+                          showInstitution: true,
+                          showCgpa: true,
+                          showSemesterMarks: true,
+                          showSubjectMarks: true,
+                          showMarksheets: false,
+                          showCertificates: true,
+                          showImages: true,
+                          showTimeline: true,
+                        };
+                        return (
+                          <label key={item.key} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#334155] cursor-pointer">
+                            <span>{item.label}</span>
+                            <input
+                              type="checkbox"
+                              checked={Boolean((ds as any)[item.key])}
+                              onChange={(e) =>
+                                setEditingRecord({
+                                  ...editingRecord,
+                                  displaySettings: { ...ds, [item.key]: e.target.checked } as any,
+                                })
+                              }
+                              className="w-4 h-4 rounded text-emerald-600"
+                            />
+                          </label>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -1437,6 +1686,67 @@ export const AdminEducationPage: React.FC = () => {
         onConfirm={handleRestoreDefaults}
         onCancel={() => setRestoreModalOpen(false)}
       />
+
+      {marksheetCropUrl && editingRecord && (
+        <InteractiveCropModal
+          isOpen={true}
+          onClose={() => setMarksheetCropUrl(null)}
+          imageUrl={marksheetCropUrl}
+          initialPreset="a4-portrait"
+          allowPresets={['free', 'a4-portrait', 'a4-landscape', '4:3', 'original']}
+          title="Crop Marksheet Scan"
+          sectionContext="Education"
+          onCropComplete={async (res) => {
+            const payload: Partial<EducationDocument> = {
+              title: newDocTitle.trim() || `Marksheet (${newDocExamType})`,
+              fileUrl: res.dataUrl,
+              originalImageUrl: marksheetCropUrl,
+              fileType: res.format,
+              fileSize: res.sizeBytes,
+              semesterId: newDocSemesterId || null,
+              examType: newDocExamType,
+              academicYear: newDocAcademicYear,
+              isPrivate: newDocPrivate,
+              isVisible: true,
+              mimeType: res.mimeType,
+            };
+            let savedDoc: EducationDocument;
+            if (editingRecord.id) {
+              savedDoc = await educationService.createDocument(editingRecord.id, payload);
+            } else {
+              savedDoc = {
+                id: `doc-${Date.now()}`,
+                educationId: 'pending',
+                title: payload.title || 'Marksheet',
+                fileUrl: res.dataUrl,
+                fileType: res.format,
+                fileSize: res.sizeBytes,
+                isPrivate: newDocPrivate,
+                mimeType: res.mimeType,
+                createdAt: new Date().toISOString(),
+              };
+            }
+            setEditingRecord({
+              ...editingRecord,
+              documents: [...editingRecord.documents, savedDoc],
+            });
+            setNewDocTitle('');
+            setMarksheetCropUrl(null);
+            showToast('Cropped marksheet image uploaded cleanly.', 'success');
+          }}
+        />
+      )}
+
+      {pdfPreviewDoc && (
+        <PdfViewerModal
+          isOpen={true}
+          onClose={() => setPdfPreviewDoc(null)}
+          documentId={pdfPreviewDoc.id}
+          title={pdfPreviewDoc.title}
+          fileUrl={pdfPreviewDoc.fileUrl}
+          isPrivate={pdfPreviewDoc.isPrivate}
+        />
+      )}
     </div>
   );
 };

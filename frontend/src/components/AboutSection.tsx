@@ -8,7 +8,7 @@ import { resolveSectionConfig } from '../utils/sectionOverrides';
 export const AboutSection: React.FC = () => {
   const { profile } = useProfile();
   const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSection, isElementVisible } = useSiteConfig();
   const aboutFont = getSectionFont('about');
   const cfg = resolveSectionConfig(getSection('about'), { paddingClass: 'py-28' });
 
@@ -33,10 +33,13 @@ export const AboutSection: React.FC = () => {
         
         {/* Section Header with Accent Pill */}
         <div className={`max-w-3xl mb-16 ${cfg.alignmentClass}`}>
+          {isElementVisible('about', 'badge') && (
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Compass size={12} className="text-rose-600" />
             <span>{cfg.badge || '01 / Perspective & Journey'}</span>
           </div>
+          )}
+          {isElementVisible('about', 'heading') && (
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
             {cfg.heading || (
               <>
@@ -47,6 +50,7 @@ export const AboutSection: React.FC = () => {
               </>
             )}
           </h2>
+          )}
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-rose-500 to-indigo-500 mt-5 mb-4" />
         </div>
 
@@ -54,6 +58,7 @@ export const AboutSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start mb-16">
           
           {/* Main Story Narrative (7 cols) */}
+          {isElementVisible('about', 'biography') && (
           <div className="lg:col-span-7 space-y-6 text-[#475569] text-base sm:text-lg leading-relaxed">
             <p className="font-medium text-[#1E293B] text-lg sm:text-xl leading-relaxed">
               I am <strong className="text-[#0F172A] font-bold">{profile.name}</strong>, a computer science student specializing in Artificial Intelligence &amp; Machine Learning at{' '}
@@ -124,8 +129,10 @@ export const AboutSection: React.FC = () => {
               </span>
             </div>
           </div>
+          )}
 
           {/* Core Philosophy Card (5 cols) */}
+          {isElementVisible('about', 'philosophy') && (
           <div className="lg:col-span-5 bg-gradient-to-br from-white to-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-7 sm:p-8 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-bl-full pointer-events-none" />
             
@@ -163,9 +170,11 @@ export const AboutSection: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* 4 Asymmetric Highlight Cards (Clean White + Colorful Micro-Accents) */}
+        {isElementVisible('about', 'stats') && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           
           <div className="p-6 rounded-2xl bg-white border border-[#E2E8F0] hover:border-blue-400 hover:shadow-md transition-all duration-300 group">
@@ -223,6 +232,7 @@ export const AboutSection: React.FC = () => {
           </div>
 
         </div>
+        )}
 
       </div>
     </section>

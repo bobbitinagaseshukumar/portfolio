@@ -19,9 +19,12 @@ export async function initDatabaseSchemas(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
-      INSERT INTO public.admin_profiles (id, email, full_name, role, is_active)
-      VALUES ('00000000-0000-0000-0000-000000000001', 'nagaseshukumarbobbiti@gmail.com', 'Naga Seshu Kumar', 'super_admin', true)
-      ON CONFLICT (email) DO UPDATE SET is_active = true;
+      ALTER TABLE IF EXISTS public.admin_profiles
+        ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'super_admin';
+
+      UPDATE public.admin_profiles
+      SET is_active = true
+      WHERE LOWER(email) = 'nagaseshukumarbobbiti@gmail.com';
 
       CREATE TABLE IF NOT EXISTS public.admin_otps (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -183,9 +186,13 @@ export async function initDatabaseSchemas(): Promise<void> {
 
     // Ensure normalized visual website editor persistence tables
     const { ensureWebsiteEditorSchema } = await import('./websiteEditorSchema.js');
+    const { ensureMediaAndAppearanceSchema } = await import('./mediaAppearanceSchema.js');
+    const { ensureAdvancedModulesSchema } = await import('./advancedModulesSchema.js');
     const pool = getPgPool();
     if (pool) {
       await ensureWebsiteEditorSchema(pool);
+      await ensureMediaAndAppearanceSchema(pool);
+      await ensureAdvancedModulesSchema(pool);
     }
   } catch (err: any) {
     console.warn('[Schema Warning] Schema auto-init encountered an issue:', err?.message);

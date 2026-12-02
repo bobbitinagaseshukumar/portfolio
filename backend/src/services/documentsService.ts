@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
 import { queryPg } from '../database/client';
+import { env } from '../config/env';
+import { persistentObjectStorage } from '../storage';
 import { AppError, NotFoundError, ValidationError } from '../utils/errors';
 
 export interface FileVersionItem {
@@ -428,7 +430,24 @@ export const documentsService = {
     }
 
     const docType = safeMeta?.type || (ext.match(/(png|jpg|jpeg|webp|gif|svg)/i) ? 'image' : ext === 'pdf' ? 'pdf' : 'document');
-    const destinationPath = `uploads/${Date.now()}-${cleanName}`;
+    let persistedUrl = fileData;
+    let destinationPath = `uploads/${Date.now()}-${cleanName}`;
+    let finalBytes = approxBytes;
+
+    // Persist actual binary in Neon Object Store so we never store base64 payloads inside document URLs
+    if (env.NODE_ENV !== 'test' || process.env.RUN_PG_TESTS) {
+      const stored = await persistentObjectStorage.putObject({
+        fileName: cleanName,
+        originalFileName: fileName,
+        fileData,
+        mimeType: effectiveMime,
+        category: category || (docType === 'image' ? 'Custom Images' : 'Other Documents'),
+        sectionContext: section || null,
+      });
+      persistedUrl = stored.publicUrl;
+      destinationPath = stored.storageKey;
+      finalBytes = stored.fileSize;
+    }
 
     let documentId: string | undefined;
     if (!skipRecordCreation) {
@@ -436,13 +455,13 @@ export const documentsService = {
       const doc = await this.createDocument({
         title: cleanName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
         category_name: category || 'General Documents',
-        file_url: fileData,
-        original_file_url: fileData,
+        file_url: persistedUrl,
+        original_file_url: persistedUrl,
         file_path: destinationPath,
         file_name: cleanName,
         file_type: docType,
         file_extension: ext,
-        file_size_bytes: approxBytes,
+        file_size_bytes: finalBytes,
         mime_type: effectiveMime,
         related_section: section || undefined,
         visibility: 'public',
@@ -452,12 +471,12 @@ export const documentsService = {
     }
 
     return {
-      fileUrl: fileData,
+      fileUrl: persistedUrl,
       filePath: destinationPath,
       fileName: cleanName,
       fileType: docType,
       fileExtension: ext,
-      fileSizeBytes: approxBytes,
+      fileSizeBytes: finalBytes,
       mimeType: effectiveMime,
       documentId,
     };
@@ -496,10 +515,29 @@ export const documentsService = {
     };
 
     const updatedVersions = [newVersion, ...currentVersions];
-    const newSizeBytes = Math.round((croppedDataUrl.length * 3) / 4);
+    let finalCroppedUrl = croppedDataUrl;
+    let newSizeBytes = Math.round((croppedDataUrl.length * 3) / 4);
+
+    if (croppedDataUrl.startsWith('data:image/') && (env.NODE_ENV !== 'test' || process.env.RUN_PG_TESTS)) {
+      const origMatch = (originalUrl || '').match(/\/media\/([0-9a-f-]+)\/file/i);
+      const storedCrop = await persistentObjectStorage.putObject({
+        fileName: `cropped-${doc.file_name}`,
+        originalFileName: doc.file_name,
+        fileData: croppedDataUrl,
+        mimeType: croppedDataUrl.match(/^data:([^;]+);/)?.[1] || 'image/webp',
+        category: doc.category_name || 'Custom Images',
+        sectionContext: doc.related_section || null,
+        width: dimensions?.width || null,
+        height: dimensions?.height || null,
+        originalAssetId: origMatch ? origMatch[1] : null,
+        cropMetadata: { preset: cropPreset || 'custom', croppedAt: now },
+      });
+      finalCroppedUrl = storedCrop.publicUrl;
+      newSizeBytes = storedCrop.fileSize;
+    }
 
     return await this.updateDocument(id, {
-      file_url: croppedDataUrl,
+      file_url: finalCroppedUrl,
       original_file_url: originalUrl,
       file_size_bytes: newSizeBytes,
       dimensions: dimensions || doc.dimensions,

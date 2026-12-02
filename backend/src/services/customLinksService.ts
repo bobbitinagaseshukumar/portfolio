@@ -70,6 +70,9 @@ export interface SocialLinkRecord {
   lastVerifiedAt?: string | null;
   verificationError?: string | null;
   clickCount: number;
+  isDraft?: boolean;
+  isFeatured?: boolean;
+  publishedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -179,7 +182,7 @@ export const customLinksService = {
   async getPublicLinks(location?: string): Promise<SocialLinkRecord[]> {
     if (process.env.NODE_ENV === 'test') {
       return localLinksFallback.filter(
-        (l) => l.isVisible && l.status === 'active' && (!location || location === 'all' || l.displayLocations.includes(location.toLowerCase()))
+        (l) => l.isVisible && l.status === 'active' && !l.isDraft && (!location || location === 'all' || l.displayLocations.includes(location.toLowerCase()))
       );
     }
 
@@ -189,9 +192,10 @@ export const customLinksService = {
              display_locations, display_order, is_visible, appearance_mode,
              appearance_custom, open_in_new_tab, tooltip_text, badge_text,
              status, verification_status, last_verified_at, verification_error,
-             click_count, created_at, updated_at
+             click_count, COALESCE(is_draft, false) as is_draft, COALESCE(is_featured, false) as is_featured,
+             published_at, created_at, updated_at
       FROM public.profile_social_links
-      WHERE is_visible = true AND status = 'active'
+      WHERE is_visible = true AND status = 'active' AND COALESCE(is_draft, false) = false
     `;
     const params: any[] = [];
 
@@ -220,7 +224,8 @@ export const customLinksService = {
              display_locations, display_order, is_visible, appearance_mode,
              appearance_custom, open_in_new_tab, tooltip_text, badge_text,
              status, verification_status, last_verified_at, verification_error,
-             click_count, created_at, updated_at
+             click_count, COALESCE(is_draft, false) as is_draft, COALESCE(is_featured, false) as is_featured,
+             published_at, created_at, updated_at
       FROM public.profile_social_links
       WHERE 1=1
     `;
@@ -262,6 +267,8 @@ export const customLinksService = {
     openInNewTab?: boolean;
     tooltipText?: string;
     badgeText?: string;
+    isDraft?: boolean;
+    isFeatured?: boolean;
   }): Promise<SocialLinkRecord> {
     if (!data.platform || !data.url) {
       throw new ValidationError('Platform name and URL are required.');
@@ -272,6 +279,7 @@ export const customLinksService = {
     const locations = data.displayLocations && data.displayLocations.length > 0
       ? data.displayLocations
       : ['footer', 'contact'];
+    const isDraftVal = Boolean(data.isDraft);
 
     const res =
       process.env.NODE_ENV === 'test'
@@ -281,10 +289,10 @@ export const customLinksService = {
               profile_id, platform, title, url, icon_key, category_slug, description,
               custom_icon_url, custom_svg, display_locations, display_order,
               is_visible, appearance_mode, appearance_custom, open_in_new_tab,
-              tooltip_text, badge_text, status, verification_status
+              tooltip_text, badge_text, status, verification_status, is_draft, is_featured, published_at
             ) VALUES (
               COALESCE($1, (SELECT id FROM public.profiles LIMIT 1), '00000000-0000-0000-0000-000000000001'::uuid),
-              $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 'active', 'verified'
+              $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 'active', 'verified', $18, $19, $20
             )
             RETURNING *`,
             [
@@ -293,7 +301,7 @@ export const customLinksService = {
               data.title?.trim() || data.platform.trim(),
               data.url.trim(),
               data.iconKey?.toLowerCase() || 'link',
-              data.categorySlug || 'developer-profiles',
+              data.categorySlug || 'social-profiles',
               data.description || null,
               data.customIconUrl || null,
               data.customSvg || null,
@@ -305,6 +313,9 @@ export const customLinksService = {
               data.openInNewTab ?? true,
               data.tooltipText || null,
               data.badgeText || null,
+              isDraftVal,
+              Boolean(data.isFeatured),
+              isDraftVal ? null : new Date().toISOString(),
             ]
           );
 
@@ -331,6 +342,8 @@ export const customLinksService = {
         status: 'active',
         verificationStatus: 'verified',
         clickCount: 0,
+        isDraft: isDraftVal,
+        isFeatured: Boolean(data.isFeatured),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -368,8 +381,11 @@ export const customLinksService = {
                  tooltip_text = COALESCE($15, tooltip_text),
                  badge_text = COALESCE($16, badge_text),
                  status = COALESCE($17, status),
+                 is_draft = COALESCE($18, is_draft),
+                 is_featured = COALESCE($19, is_featured),
+                 published_at = CASE WHEN COALESCE($18, is_draft) = false THEN NOW() ELSE published_at END,
                  updated_at = NOW()
-             WHERE id = $18
+             WHERE id = $20
              RETURNING *`,
             [
               data.platform || null,
@@ -389,6 +405,8 @@ export const customLinksService = {
               data.tooltipText || null,
               data.badgeText || null,
               data.status || null,
+              data.isDraft ?? null,
+              data.isFeatured ?? null,
               id,
             ]
           );
@@ -497,6 +515,17 @@ export const customLinksService = {
     return res && res.rows.length > 0 ? Number(res.rows[0].click_count) : 0;
   },
 
+  async publishAllLinks(): Promise<number> {
+    if (process.env.NODE_ENV === 'test') {
+      localLinksFallback = localLinksFallback.map((l) => ({ ...l, isDraft: false, publishedAt: new Date().toISOString() }));
+      return localLinksFallback.length;
+    }
+    const res = await queryPg(
+      `UPDATE public.profile_social_links SET is_draft = false, published_at = NOW(), updated_at = NOW() WHERE COALESCE(is_draft, false) = true RETURNING id`
+    );
+    return res ? res.rows.length : 0;
+  },
+
   validateUrl(url: string): void {
     const trimmed = url.trim();
     if (trimmed.startsWith('javascript:') || trimmed.startsWith('data:') || trimmed.startsWith('vbscript:')) {
@@ -534,6 +563,9 @@ export const customLinksService = {
       lastVerifiedAt: r.last_verified_at ? new Date(r.last_verified_at).toISOString() : null,
       verificationError: r.verification_error,
       clickCount: Number(r.click_count) || 0,
+      isDraft: Boolean(r.is_draft),
+      isFeatured: Boolean(r.is_featured),
+      publishedAt: r.published_at ? new Date(r.published_at).toISOString() : null,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };

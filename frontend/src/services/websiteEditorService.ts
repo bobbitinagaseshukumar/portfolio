@@ -200,6 +200,64 @@ export const websiteEditorService = {
     }
     return url;
   },
+
+  async getHomepageVisibility(slug = 'home'): Promise<{
+    sections: Array<{
+      sectionKey: string;
+      label: string;
+      description: string;
+      draftSectionVisible: boolean;
+      publishedSectionVisible: boolean;
+      displayOrder: number;
+      elements: Array<{
+        elementKey: string;
+        label: string;
+        elementType: string;
+        defaultVisible: boolean;
+        draftVisible: boolean;
+        publishedVisible: boolean;
+        displayOrder: number;
+      }>;
+    }>;
+    hasUnpublishedChanges: boolean;
+  }> {
+    const res = await apiClient.get<any>(`/v1/admin/visibility/homepage?slug=${encodeURIComponent(slug)}&_t=${Date.now()}`);
+    if (!res?.success || !res?.data) {
+      throw new Error(res?.message || 'Failed to load homepage visibility settings');
+    }
+    return res.data;
+  },
+
+  async saveHomepageVisibilityDraft(payload: {
+    sections: Array<{
+      sectionKey: string;
+      draftSectionVisible?: boolean;
+      displayOrder?: number;
+      elementVisibility?: Record<string, boolean>;
+    }>;
+  }): Promise<any> {
+    const res = await apiClient.post<any>('/v1/admin/visibility/homepage/draft', payload);
+    if (!res?.success || !res?.data) {
+      throw new Error(res?.message || 'Failed to save homepage visibility draft');
+    }
+    return res.data;
+  },
+
+  async publishHomepageVisibility(changeSummary?: string): Promise<any> {
+    const res = await apiClient.post<any>('/v1/admin/visibility/homepage/publish', { changeSummary });
+    if (!res?.success || !res?.data) {
+      throw new Error(res?.message || 'Failed to publish homepage visibility');
+    }
+    return res.data;
+  },
+
+  async restoreDefaultHomepageVisibility(): Promise<any> {
+    const res = await apiClient.post<any>('/v1/admin/visibility/homepage/restore-defaults', {});
+    if (!res?.success || !res?.data) {
+      throw new Error(res?.message || 'Failed to restore default visibility');
+    }
+    return res.data;
+  },
 };
 
 export default websiteEditorService;

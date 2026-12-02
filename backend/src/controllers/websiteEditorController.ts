@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/response';
 import { websiteEditorService } from '../services/websiteEditorService';
+import { visibilityService } from '../services/visibilityService';
 import { AppError } from '../utils/errors';
 import { auditService } from '../auth/auditService';
 
@@ -190,6 +191,58 @@ export const websiteEditorController = {
       res.status(200).send(file.buffer);
     } catch (err: any) {
       sendError(res, err.message || 'Failed to stream media file', 'MEDIA_SERVE_ERROR', 500);
+    }
+  },
+
+  /**
+   * Admin endpoint: returns full Homepage Section & Element Visibility state.
+   */
+  getHomepageVisibility: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const slug = typeof req.query.slug === 'string' && req.query.slug.trim() ? req.query.slug.trim() : 'home';
+      const data = await visibilityService.getVisibilityState(slug);
+      sendSuccess(res, data, 'Homepage visibility state retrieved');
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to load visibility settings', 'VISIBILITY_LOAD_ERROR', 500);
+    }
+  },
+
+  /**
+   * Admin endpoint: saves Homepage Section & Element Visibility as draft.
+   */
+  saveHomepageVisibilityDraft: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const adminId = (req as any).user?.id || null;
+      const data = await visibilityService.saveDraftVisibility(req.body || {}, adminId);
+      sendSuccess(res, data, 'Homepage visibility draft saved');
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to save visibility draft', 'VISIBILITY_SAVE_ERROR', 500);
+    }
+  },
+
+  /**
+   * Admin endpoint: publishes Homepage Section & Element Visibility live.
+   */
+  publishHomepageVisibility: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const adminId = (req as any).user?.id || null;
+      const data = await visibilityService.publishVisibility(adminId, req.body?.changeSummary);
+      sendSuccess(res, data, 'Homepage visibility settings published live');
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to publish visibility settings', 'VISIBILITY_PUBLISH_ERROR', 500);
+    }
+  },
+
+  /**
+   * Admin endpoint: resets Homepage Section & Element Visibility to defaults in draft.
+   */
+  restoreHomepageVisibilityDefaults: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const adminId = (req as any).user?.id || null;
+      const data = await visibilityService.restoreDefaults(adminId);
+      sendSuccess(res, data, 'Default homepage visibility restored to draft');
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to restore default visibility', 'VISIBILITY_RESTORE_ERROR', 500);
     }
   },
 };

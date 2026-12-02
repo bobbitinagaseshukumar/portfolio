@@ -20,7 +20,7 @@ export const ContactSection: React.FC = () => {
   const { links, getLinksForLocation, trackClick } = useCustomLinks();
   const { profile } = useProfile();
   const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSection, isElementVisible } = useSiteConfig();
   const contactFont = getSectionFont('contact');
   const cfg = resolveSectionConfig(getSection('contact'), { paddingClass: 'py-28' });
   const contactLinks = getLinksForLocation('contact');
@@ -178,6 +178,7 @@ export const ContactSection: React.FC = () => {
 
             {/* Direct Information Pills */}
             <div className="space-y-3.5">
+              {isElementVisible('contact', 'directEmail') && (
               <div className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs flex items-center gap-4 hover:border-emerald-300 transition-colors">
                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <Mail size={22} />
@@ -204,6 +205,7 @@ export const ContactSection: React.FC = () => {
                   </div>
                 </div>
               </div>
+              )}
 
               <div className="p-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs flex items-center gap-4 hover:border-teal-300 transition-colors">
                 <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
@@ -235,7 +237,7 @@ export const ContactSection: React.FC = () => {
             </div>
 
             {/* Dynamic Social Links (falls back cleanly to all public profile links) */}
-            {(contactLinks.length > 0 ? contactLinks : links).length > 0 && (
+            {(contactLinks.length > 0 ? contactLinks : links).length > 0 && isElementVisible('contact', 'socialLinks') && (
               <div className="pt-2">
                 <span className="block text-xs font-mono uppercase tracking-wider text-[#94A3B8] font-bold mb-3">
                   Social &amp; Engineering Profiles:
@@ -260,6 +262,7 @@ export const ContactSection: React.FC = () => {
           </div>
 
           {/* Right Column: Sleek Interactive Form (7 cols) */}
+          {isElementVisible('contact', 'contactForm') && (
           <div className="lg:col-span-7">
             <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#CBD5E1] shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
@@ -395,6 +398,7 @@ export const ContactSection: React.FC = () => {
 
             </div>
           </div>
+          )}
 
         </div>
 

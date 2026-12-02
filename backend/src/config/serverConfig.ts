@@ -5,8 +5,8 @@ export const serverConfig = {
   nodeEnv: env.NODE_ENV,
   apiVersion: 'v1',
   apiPrefix: '/api/v1',
-  bodyLimit: '50kb',
-  urlEncodedLimit: '50kb',
+  bodyLimit: '25mb',
+  urlEncodedLimit: '25mb',
   rateLimits: {
     general: {
       windowMs: 15 * 60 * 1000, // 15 minutes

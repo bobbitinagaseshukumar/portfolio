@@ -59,12 +59,23 @@ class ApiClient {
     endpoint: string,
     options: RequestInit & { timeout?: number } = {}
   ): Promise<T> {
-    const { timeout = this.defaultTimeout, ...customOptions } = options;
+    const { timeout = this.defaultTimeout, signal: externalSignal, ...customOptions } = options;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
+    let timedOut = false;
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeout);
 
     const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-    // Support either full URL or relative to baseURL
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseURL}${cleanEndpoint}`;
 
     const token =
@@ -87,6 +98,7 @@ class ApiClient {
       });
 
       clearTimeout(timeoutId);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
 
       if (!response.ok) {
         let errorMessage = `HTTP ${response.status} ${response.statusText}`;
@@ -104,7 +116,11 @@ class ApiClient {
       return (await response.json()) as T;
     } catch (err: any) {
       clearTimeout(timeoutId);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
       if (err.name === 'AbortError') {
+        if (!timedOut) {
+          throw new ApiError('Request aborted', 499);
+        }
         throw new ApiError(
           `Request timeout: The server took longer than ${Math.round(timeout / 1000)}s to respond. Please check your connection and try again.`,
           408

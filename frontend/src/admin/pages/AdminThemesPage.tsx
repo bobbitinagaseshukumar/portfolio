@@ -14,9 +14,11 @@ import {
 import { appearanceService } from '../../services/appearanceService';
 import type { SiteTheme } from '../../services/appearanceService';
 import { useAppearance } from '../../context/AppearanceContext';
+import { useSiteConfig } from '../../context/SiteConfigContext';
 
 export const AdminThemesPage: React.FC = () => {
   const { activeTheme, refreshAppearance, setPreviewTheme, clearPreview } = useAppearance();
+  const { refreshPublishedSite } = useSiteConfig();
 
   const [themes, setThemes] = useState<SiteTheme[]>([]);
   const [, setIsLoading] = useState<boolean>(true);
@@ -53,12 +55,25 @@ export const AdminThemesPage: React.FC = () => {
     setStatusMessage(null);
     try {
       const updated = await appearanceService.publishTheme(theme.id);
-      await refreshAppearance();
-      await loadThemes();
+      await Promise.all([refreshAppearance(), refreshPublishedSite(), loadThemes()]);
       clearPreview();
       setStatusMessage({ type: 'success', text: `Theme "${updated.name}" is now live across your portfolio!` });
     } catch (err: any) {
       setStatusMessage({ type: 'error', text: err.message || 'Failed to publish theme.' });
+    }
+  };
+
+  const handleApplyDraftTheme = async (theme: SiteTheme) => {
+    setStatusMessage(null);
+    try {
+      await appearanceService.applyThemeDraft(theme.id);
+      setPreviewTheme(theme);
+      setStatusMessage({
+        type: 'success',
+        text: `Applied "${theme.name}" to Draft colors cleanly (live site stays unchanged until Publish).`,
+      });
+    } catch (err: any) {
+      setStatusMessage({ type: 'error', text: err.message || 'Failed to apply theme draft.' });
     }
   };
 
@@ -401,16 +416,10 @@ export const AdminThemesPage: React.FC = () => {
                     )}
 
                     <button
-                      onClick={() => {
-                        setPreviewTheme(theme);
-                        setStatusMessage({
-                          type: 'success',
-                          text: `Previewing theme "${theme.name}" in session. Click Clear Preview to restore.`,
-                        });
-                      }}
-                      className="py-2 border border-[#E8E8E8] hover:bg-[#F7F8FA] text-[#111111] rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5"
+                      onClick={() => handleApplyDraftTheme(theme)}
+                      className="py-2 border border-[#E8E8E8] hover:bg-[#F7F8FA] text-[#111111] rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Eye className="w-3.5 h-3.5" /> Preview
+                      <Eye className="w-3.5 h-3.5" /> Apply Draft / Preview
                     </button>
                   </div>
 

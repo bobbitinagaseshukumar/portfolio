@@ -58,9 +58,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [dynamicNav, setDynamicNav] = useState<any[]>(DEFAULT_NAV_LINKS);
   const [resumeToast, setResumeToast] = useState<string | null>(null);
-  const { getSectionFont } = useAppearance();
+  const { getSectionFont, assignments } = useAppearance();
   const { getSection, isDraftPreview } = useSiteConfig();
   const navFont = getSectionFont('navbar');
+  const brandAssign = assignments?.brand_name;
+  const navAssign = assignments?.navigation;
   const cfg = resolveSectionConfig(getSection('header'), { paddingClass: 'py-3' });
 
   useEffect(() => {
@@ -179,7 +181,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
   return (
     <nav
       style={{
-        fontFamily: navFont.fontFamily ? `'${navFont.fontFamily}', system-ui, sans-serif` : 'var(--font-section-navbar)',
+        fontFamily: navAssign?.fontFamily
+          ? `'${navAssign.fontFamily}', system-ui, sans-serif`
+          : navFont.fontFamily
+          ? `'${navFont.fontFamily}', system-ui, sans-serif`
+          : 'var(--font-nav, var(--font-section-navbar))',
       }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
@@ -198,7 +204,19 @@ export const Navbar: React.FC<NavbarProps> = () => {
             {cfg.content.brandMonogram || 'NS'}
           </div>
           <div className="flex flex-col text-left">
-            <span className="font-extrabold text-sm sm:text-base text-[#0F172A] tracking-tight group-hover:text-[#315EFB] transition-colors">
+            <span
+              data-brand-name="true"
+              style={{
+                fontFamily: brandAssign?.fontFamily
+                  ? `'${brandAssign.fontFamily}', system-ui, sans-serif`
+                  : 'var(--font-brand-name)',
+                fontWeight: brandAssign?.fontWeight || 800,
+                letterSpacing: brandAssign?.letterSpacing || '-0.02em',
+                textTransform: brandAssign?.textTransform || 'none',
+                color: brandAssign?.textColor || 'var(--color-heading, #0F172A)',
+              }}
+              className="font-extrabold text-sm sm:text-base tracking-tight group-hover:text-[var(--color-primary,#315EFB)] transition-colors"
+            >
               {cfg.content.brandName || 'Naga Seshu Kumar'}
             </span>
             <span className="text-[11px] text-[#64748B] font-medium leading-none">
@@ -251,7 +269,12 @@ export const Navbar: React.FC<NavbarProps> = () => {
           <a
             href="/contact"
             onClick={(e) => handleLinkClick(e, 'contact')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#315EFB] to-[#4F46E5] hover:from-[#254ED9] hover:to-[#4338CA] transition-all cursor-pointer shadow-sm shadow-[#315EFB]/25 hover:-translate-y-0.5"
+            style={{
+              backgroundColor: 'var(--color-btn-bg, #315EFB)',
+              color: 'var(--color-btn-text, #FFFFFF)',
+              fontFamily: 'var(--font-button)',
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-90 transition-all cursor-pointer shadow-sm hover:-translate-y-0.5"
           >
             <Mail size={13} />
             <span>{cfg.content.ctaLabel || 'Contact'}</span>

@@ -63,7 +63,7 @@ const DEFAULT_STYLE: CategoryStyle = {
 export const SkillsSection: React.FC = () => {
   const { groupedSkills, isLoading } = useSkills();
   const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSection, isElementVisible } = useSiteConfig();
   const skillsFont = getSectionFont('skills');
   const cfg = resolveSectionConfig(getSection('skills'), { paddingClass: 'py-24' });
 
@@ -88,10 +88,13 @@ export const SkillsSection: React.FC = () => {
         
         {/* Section Header */}
         <div className={`max-w-3xl mb-16 ${cfg.alignmentClass}`}>
+          {isElementVisible('skills', 'badge') && (
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Cpu size={12} className="text-blue-600" />
             <span>{cfg.badge || '03 / Technical Matrix'}</span>
           </div>
+          )}
+          {isElementVisible('skills', 'heading') && (
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
             {cfg.heading || (
               <>
@@ -102,10 +105,13 @@ export const SkillsSection: React.FC = () => {
               </>
             )}
           </h2>
+          )}
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 mt-5 mb-4" />
+          {isElementVisible('skills', 'subtitle') && (
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
             {cfg.subtitle || 'Technologies I leverage to architect full-stack applications, scalable backend microservices, and applied AI systems.'}
           </p>
+          )}
         </div>
 
         {/* Categories Grid */}

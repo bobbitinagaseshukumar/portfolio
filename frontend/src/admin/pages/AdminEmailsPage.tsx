@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Mail,
   Send,
@@ -114,7 +115,20 @@ const CATEGORIES = [
 ];
 
 export const AdminEmailsPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'templates' | 'subscribers' | 'inquiries' | 'logs' | 'settings'>('templates');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const resolvedTab =
+    tabParam === 'logs' || tabParam === 'subscribers' || tabParam === 'inquiries' || tabParam === 'settings'
+      ? tabParam
+      : 'templates';
+  const [activeTab, setActiveTab] = useState<'templates' | 'subscribers' | 'inquiries' | 'logs' | 'settings'>(resolvedTab);
+  useEffect(() => {
+    if (tabParam === 'logs' || tabParam === 'subscribers' || tabParam === 'inquiries' || tabParam === 'settings' || tabParam === 'templates') {
+      setActiveTab(tabParam);
+    } else if (tabParam === 'test') {
+      setActiveTab('templates');
+    }
+  }, [tabParam]);
   const [loading, setLoading] = useState(true);
 
   // KPIs

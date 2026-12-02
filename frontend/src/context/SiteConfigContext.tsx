@@ -39,6 +39,7 @@ interface SiteConfigContextValue {
   isDraftPreview: boolean;
   selectedPreviewSectionKey: string | null;
   getSection: (sectionKey: string) => EditorSectionItem | undefined;
+  isElementVisible: (sectionKey: string, elementKey: string) => boolean;
   selectSectionFromPreview: (sectionKey: string) => void;
   refreshPublishedSite: () => Promise<void>;
 }
@@ -51,6 +52,7 @@ const SiteConfigContext = createContext<SiteConfigContextValue>({
   isDraftPreview: false,
   selectedPreviewSectionKey: null,
   getSection: () => undefined,
+  isElementVisible: () => true,
   selectSectionFromPreview: () => {},
   refreshPublishedSite: async () => {},
 });
@@ -196,6 +198,19 @@ export const SiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [sections]
   );
 
+  const isElementVisible = useCallback(
+    (sectionKey: string, elementKey: string): boolean => {
+      const sec = sections.find((s) => s.sectionKey === sectionKey);
+      if (!sec) return true;
+      if (sec.isVisible === false) return false;
+      const map = sec.settings?.elementVisibility;
+      if (!map || typeof map !== 'object') return true;
+      if (elementKey in map) return Boolean(map[elementKey]);
+      return true;
+    },
+    [sections]
+  );
+
   return (
     <SiteConfigContext.Provider
       value={{
@@ -206,6 +221,7 @@ export const SiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         isDraftPreview,
         selectedPreviewSectionKey,
         getSection,
+        isElementVisible,
         selectSectionFromPreview,
         refreshPublishedSite,
       }}

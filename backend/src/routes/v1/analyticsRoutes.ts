@@ -11,6 +11,8 @@ router.post('/analytics/errors', analyticsController.collectErrors);
 
 // Protected Admin Analytics & Monitoring Endpoints
 router.get('/admin/analytics/overview', requireAuth, analyticsController.getOverview);
+router.get('/admin/analytics/events', requireAuth, analyticsController.getEvents);
+router.get('/admin/analytics/live', requireAuth, analyticsController.getLiveActivity);
 router.get('/admin/analytics/projects', requireAuth, analyticsController.getProjectInsights);
 router.get('/admin/analytics/documents', requireAuth, analyticsController.getDocumentInsights);
 router.get('/admin/analytics/performance', requireAuth, analyticsController.getPerformanceReport);

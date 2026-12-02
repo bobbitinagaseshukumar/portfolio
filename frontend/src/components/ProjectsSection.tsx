@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ExternalLink, ArrowRight, FolderKanban, Star, Layers, Code2 } from 'lucide-react';
 import { GithubIcon } from './GithubIcon';
 import TechIcon from './TechIcon';
@@ -43,13 +43,18 @@ const CARD_ACCENTS = [
 ];
 
 export const ProjectsSection: React.FC = () => {
+  const { pathname } = useLocation();
+  const isDedicatedProjectsPage = pathname.toLowerCase().startsWith('/projects');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const { projects, categories, isLoading } = useProjects({
     category: activeCategory !== 'all' ? activeCategory : undefined,
+    placement: isDedicatedProjectsPage ? 'projects' : 'homepage',
   });
-  const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSectionFont, assignments } = useAppearance();
+  const { getSection, isElementVisible } = useSiteConfig();
   const projFont = getSectionFont('projects');
+  const secHeadingAssign = assignments?.section_heading;
+  const projTitleAssign = assignments?.project_title;
   const cfg = resolveSectionConfig(getSection('projects'), { paddingClass: 'py-28' });
 
   const featuredProject = projects.find((p) => p.is_featured) || projects[0];
@@ -72,11 +77,24 @@ export const ProjectsSection: React.FC = () => {
         
         {/* Section Header */}
         <div className={`max-w-3xl mb-12 ${cfg.alignmentClass}`}>
+          {isElementVisible('projects', 'badge') && (
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <Layers size={12} className="text-indigo-600" />
             <span>{cfg.badge || '05 / Selected Engineering Work'}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+          )}
+          {isElementVisible('projects', 'heading') && (
+          <h2
+            style={{
+              fontFamily: secHeadingAssign?.fontFamily
+                ? `'${secHeadingAssign.fontFamily}', system-ui, sans-serif`
+                : projTitleAssign?.fontFamily
+                ? `'${projTitleAssign.fontFamily}', system-ui, sans-serif`
+                : 'var(--font-section-heading)',
+              color: secHeadingAssign?.textColor || 'var(--color-heading, #0F172A)',
+            }}
+            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight"
+          >
             {cfg.heading || (
               <>
                 Engineered with precision.{' '}
@@ -86,14 +104,17 @@ export const ProjectsSection: React.FC = () => {
               </>
             )}
           </h2>
+          )}
           <div className="w-16 h-1 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mt-5 mb-4" />
+          {isElementVisible('projects', 'subtitle') && (
           <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
             {cfg.subtitle || 'Full-stack systems, architectural explorations, and modern applications with production rigor.'}
           </p>
+          )}
         </div>
 
         {/* Category Filter Pills */}
-        {categories.length > 0 && (
+        {categories.length > 0 && isElementVisible('projects', 'categoryFilters') && (
           <div className="flex flex-wrap items-center gap-2.5 mb-14">
             <button
               onClick={() => setActiveCategory('all')}

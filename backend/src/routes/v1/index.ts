@@ -24,6 +24,7 @@ import appearanceRoutes from './appearanceRoutes';
 import navigationRoutes from './navigationRoutes';
 import sectionsRoutes from './sectionsRoutes';
 import websiteEditorRoutes from './websiteEditorRoutes';
+import mediaCenterRoutes from './mediaCenterRoutes';
 
 const router = Router();
 
@@ -48,6 +49,7 @@ router.use('/', settingsRoutes);
 router.use('/', navigationRoutes);
 router.use('/', sectionsRoutes);
 router.use('/', websiteEditorRoutes);
+router.use('/', mediaCenterRoutes);
 router.use('/', analyticsRoutes);
 router.use('/', qualityRoutes);
 router.use('/', backupRoutes);

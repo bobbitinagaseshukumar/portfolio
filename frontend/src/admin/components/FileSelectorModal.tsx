@@ -14,6 +14,9 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { documentsService, type DocumentItem } from '../../services/documentsService';
+import { mediaCenterService } from '../../services/mediaCenterService';
+import { websiteEditorService } from '../../services/websiteEditorService';
+import { InteractiveCropModal, suggestPresetForSection, type CropResult } from './InteractiveCropModal';
 
 interface FileSelectorModalProps {
   isOpen: boolean;
@@ -38,17 +41,49 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
 
-  // Quick Inline Upload State
+  // Quick Inline Upload + Mandatory Crop State
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [cropSource, setCropSource] = useState<{ fileName: string; fileData: string; mimeType: string } | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setIsLoading(true);
-    documentsService
-      .getAllDocumentsAdmin()
-      .then((data) => {
-        setDocuments(data.documents);
+    Promise.allSettled([
+      documentsService.getAllDocumentsAdmin(),
+      mediaCenterService.listAssets({ limit: 80 }),
+    ])
+      .then(([docRes, mediaRes]) => {
+        const docs: DocumentItem[] = docRes.status === 'fulfilled' ? docRes.value.documents : [];
+        const mediaItems = mediaRes.status === 'fulfilled' ? mediaRes.value.items : [];
+        const existingUrls = new Set(docs.map((d) => d.file_url));
+        const mappedMedia: DocumentItem[] = mediaItems
+          .filter((m) => !existingUrls.has(m.publicUrl))
+          .map((m) => ({
+            id: m.id,
+            title: m.fileName,
+            description: m.altText || '',
+            category_name: m.category || 'Custom Images',
+            file_url: m.publicUrl,
+            original_file_url: m.publicUrl,
+            file_path: m.storageKey,
+            file_name: m.fileName,
+            file_type: m.fileType,
+            file_extension: m.fileExtension,
+            file_size_bytes: m.fileSize,
+            mime_type: m.mimeType,
+            visibility: 'public',
+            status: 'published',
+            is_featured: false,
+            display_order: 0,
+            download_count: 0,
+            dimensions: m.width && m.height ? { width: m.width, height: m.height } : undefined,
+            tags: [],
+            uploaded_at: m.createdAt,
+            created_at: m.createdAt,
+            updated_at: m.updatedAt,
+          }));
+        setDocuments([...mappedMedia, ...docs]);
       })
       .catch(console.error)
       .finally(() => setIsLoading(false));
@@ -81,13 +116,23 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
     if (!file) return;
 
     try {
-      setIsUploading(true);
       setUploadError(null);
+      const isImg = file.type.startsWith('image/') || Boolean(file.name.match(/\.(png|jpg|jpeg|webp|gif)$/i));
 
       const reader = new FileReader();
       reader.onload = async () => {
+        const fileData = reader.result as string;
+        if (isImg) {
+          setCropSource({
+            fileName: file.name,
+            fileData,
+            mimeType: file.type || 'image/png',
+          });
+          return;
+        }
+
         try {
-          const fileData = reader.result as string;
+          setIsUploading(true);
           const uploaded = await documentsService.uploadFile({
             fileName: file.name,
             fileData,
@@ -95,7 +140,6 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
             skipRecordCreation: true,
           });
 
-          // Create document record
           const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
           const isAcademic = (contextSection || '').toLowerCase().includes('education');
           const newDoc = await documentsService.createDocument({
@@ -123,6 +167,60 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
       reader.readAsDataURL(file);
     } catch (err: any) {
       setUploadError(err.message || 'File read failed');
+      setIsUploading(false);
+    }
+  };
+
+  const handleCroppedImageSave = async (cropResult: CropResult) => {
+    if (!cropSource) return;
+    setCropSource(null);
+    setIsUploading(true);
+    setUploadError(null);
+    try {
+      const baseName = cropSource.fileName.replace(/\.[^/.]+$/, '');
+      const saved = await mediaCenterService.uploadCroppedImage({
+        fileName: `${baseName}.${cropResult.format}`,
+        originalFileName: cropSource.fileName,
+        originalFileData: cropSource.fileData,
+        originalMimeType: cropSource.mimeType,
+        croppedDataUrl: cropResult.dataUrl,
+        mimeType: cropResult.mimeType,
+        width: cropResult.width,
+        height: cropResult.height,
+        category: contextSection ? `${contextSection} Images` : 'Custom Images',
+        sectionContext: contextSection || null,
+        cropMetadata: cropResult.cropMetadata,
+      });
+
+      const docItem: DocumentItem = {
+        id: saved.asset.id,
+        title: saved.asset.fileName,
+        description: '',
+        category_name: saved.asset.category,
+        file_url: saved.asset.publicUrl,
+        original_file_url: saved.originalPublicUrl || saved.asset.publicUrl,
+        file_path: saved.asset.storageKey,
+        file_name: saved.asset.fileName,
+        file_type: 'image',
+        file_extension: cropResult.format,
+        file_size_bytes: saved.asset.fileSize,
+        mime_type: saved.asset.mimeType,
+        visibility: 'public',
+        status: 'published',
+        is_featured: false,
+        display_order: 0,
+        download_count: 0,
+        dimensions: { width: cropResult.width, height: cropResult.height },
+        tags: [],
+        uploaded_at: saved.asset.createdAt,
+        created_at: saved.asset.createdAt,
+        updated_at: saved.asset.updatedAt,
+      };
+      setDocuments((prev) => [docItem, ...prev]);
+      setSelectedDoc(docItem);
+    } catch (err: any) {
+      setUploadError(err.message || 'Failed to save cropped image.');
+    } finally {
       setIsUploading(false);
     }
   };
@@ -244,7 +342,7 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
                       <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0 overflow-hidden">
                         {doc.file_type === 'image' ? (
                           <img
-                            src={doc.file_url}
+                            src={websiteEditorService.resolveMediaUrl(doc.file_url)}
                             alt=""
                             className="w-full h-full object-cover"
                           />
@@ -328,6 +426,17 @@ export const FileSelectorModal: React.FC<FileSelectorModalProps> = ({
           </div>
         </div>
       </div>
+
+      {cropSource && (
+        <InteractiveCropModal
+          isOpen={Boolean(cropSource)}
+          onClose={() => setCropSource(null)}
+          imageUrl={cropSource.fileData}
+          initialPreset={suggestPresetForSection(contextSection)}
+          sectionContext={contextSection}
+          onCropComplete={handleCroppedImageSave}
+        />
+      )}
     </div>
   );
 };

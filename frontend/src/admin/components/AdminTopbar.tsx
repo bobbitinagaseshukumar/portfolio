@@ -67,7 +67,7 @@ export const AdminTopbar: React.FC<AdminTopbarProps> = ({
   const isHealthy = Boolean(health && !healthError);
 
   return (
-    <header className="h-16 px-4 md:px-6 bg-white/95 border-b border-[#E2E8F0] backdrop-blur-md flex items-center justify-between gap-4 sticky top-0 z-20 text-left">
+    <header className="h-16 px-4 md:px-6 bg-white/95 border-b border-[#E2E8F0] backdrop-blur-md flex items-center justify-between gap-4 shrink-0 z-20 text-left">
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onToggleMobileSidebar}

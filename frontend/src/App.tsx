@@ -50,6 +50,9 @@ import { AdminNavigationPage } from './admin/pages/AdminNavigationPage';
 import { AdminSectionsPage } from './admin/pages/AdminSectionsPage';
 import { VisualWebsiteEditorPage } from './admin/pages/VisualWebsiteEditorPage';
 import { AdminAppearanceStudioPage } from './admin/pages/AdminAppearanceStudioPage';
+import { AdminMediaCenterPage } from './admin/pages/AdminMediaCenterPage';
+import { AdminColorsPage } from './admin/pages/AdminColorsPage';
+import { AdminHomepageVisibilityPage } from './admin/pages/AdminHomepageVisibilityPage';
 import { AppearanceProvider } from './context/AppearanceContext';
 import { CustomLinksProvider } from './context/CustomLinksContext';
 import { SiteConfigProvider, useSiteConfig } from './context/SiteConfigContext';
@@ -189,9 +192,9 @@ function PortfolioMainInternal({
   return (
     <div
       style={{
-        backgroundColor: design.canvasBackground || '#FFFFFF',
-        color: design.bodyTextColor || '#111111',
-        fontFamily: design.fontBody ? `'${design.fontBody}', Inter, system-ui, sans-serif` : undefined,
+        backgroundColor: 'var(--color-background, #FFFFFF)',
+        color: 'var(--color-body, #111111)',
+        fontFamily: 'var(--font-body, Inter, system-ui, sans-serif)',
       }}
       className={`relative min-h-screen ${isDraftPreview ? 'overflow-x-clip' : ''}`}
     >
@@ -347,22 +350,32 @@ export function App() {
                 <Route path="website-settings" element={<AdminWebsiteSettingsPage />} />
                 <Route path="navigation" element={<AdminNavigationPage />} />
                 <Route path="sections" element={<AdminSectionsPage />} />
+                <Route path="website-builder/visibility" element={<AdminHomepageVisibilityPage />} />
 
                 {/* Appearance & Themes */}
                 <Route path="appearance" element={<AdminAppearanceStudioPage />} />
                 <Route path="dashboard/appearance" element={<AdminAppearanceStudioPage />} />
-                <Route path="appearance/colors" element={<AdminAppearanceStudioPage />} />
+                <Route path="appearance/colors" element={<AdminColorsPage />} />
+                <Route path="dashboard/appearance/colors" element={<AdminColorsPage />} />
                 <Route path="appearance/components" element={<AdminAppearanceStudioPage />} />
                 <Route path="appearance/fonts" element={<AdminFontsPage />} />
                 <Route path="dashboard/appearance/fonts" element={<AdminFontsPage />} />
                 <Route path="appearance/themes" element={<AdminThemesPage />} />
                 <Route path="dashboard/appearance/themes" element={<AdminThemesPage />} />
 
+                {/* Separate Website Links Manager */}
+                <Route path="links" element={<AdminSocialLinksPage initialCategory="all" />} />
+                <Route path="links/social" element={<AdminSocialLinksPage initialCategory="social-profiles" />} />
+                <Route path="links/coding" element={<AdminSocialLinksPage initialCategory="coding-profiles" />} />
+                <Route path="links/projects" element={<AdminSocialLinksPage initialCategory="project-links" />} />
+                <Route path="links/contact" element={<AdminSocialLinksPage initialCategory="contact-links" />} />
+                <Route path="links/custom" element={<AdminSocialLinksPage initialCategory="custom-links" />} />
+
                 {/* Portfolio Content Management */}
                 <Route path="profile" element={<AdminProfilePage />} />
-                <Route path="content/social-links" element={<AdminSocialLinksPage />} />
-                <Route path="dashboard/content/social-links" element={<AdminSocialLinksPage />} />
-                <Route path="social-links" element={<AdminSocialLinksPage />} />
+                <Route path="content/social-links" element={<AdminSocialLinksPage initialCategory="all" />} />
+                <Route path="dashboard/content/social-links" element={<AdminSocialLinksPage initialCategory="all" />} />
+                <Route path="social-links" element={<AdminSocialLinksPage initialCategory="all" />} />
                 <Route path="education" element={<AdminEducationPage />} />
                 <Route path="skills" element={<AdminSkillsPage />} />
                 <Route path="projects" element={<AdminProjectsPage />} />
@@ -371,9 +384,20 @@ export function App() {
             <Route path="certifications" element={<AdminCertificationsPage />} />
             <Route path="resumes" element={<AdminResumesPage />} />
             <Route path="resume" element={<AdminResumesPage />} />
+
+            {/* Dedicated Media Management Center */}
+            <Route path="media" element={<AdminMediaCenterPage initialTab="dashboard" />} />
+            <Route path="media/dashboard" element={<AdminMediaCenterPage initialTab="dashboard" />} />
+            <Route path="media/images" element={<AdminMediaCenterPage initialTab="images" />} />
+            <Route path="media/upload" element={<AdminMediaCenterPage initialTab="upload" />} />
+            <Route path="media/crop" element={<AdminMediaCenterPage initialTab="crop" />} />
+            <Route path="media/documents" element={<AdminMediaCenterPage initialTab="documents" />} />
+            <Route path="media/videos" element={<AdminMediaCenterPage initialTab="videos" />} />
+            <Route path="media/history" element={<AdminMediaCenterPage initialTab="history" />} />
+            <Route path="media/storage" element={<AdminMediaCenterPage initialTab="storage" />} />
             <Route path="files" element={<AdminFilesPage />} />
-            <Route path="documents" element={<AdminFilesPage />} />
-            <Route path="media" element={<AdminFilesPage />} />
+            <Route path="documents" element={<AdminMediaCenterPage initialTab="documents" />} />
+            <Route path="dashboard/media" element={<AdminMediaCenterPage initialTab="dashboard" />} />
 
             {/* Communications */}
             <Route path="messages" element={<AdminMessagesPage />} />

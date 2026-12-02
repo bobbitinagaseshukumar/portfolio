@@ -9,9 +9,11 @@ import { useProfile } from '../hooks/useProfile';
 
 export const Footer: React.FC = () => {
   const { getLinksForLocation, trackClick } = useCustomLinks();
-  const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSectionFont, assignments } = useAppearance();
+  const { getSection, isElementVisible } = useSiteConfig();
   const footerFont = getSectionFont('footer');
+  const footerAssign = assignments?.footer;
+  const brandAssign = assignments?.brand_name;
   const cfg = resolveSectionConfig(getSection('footer'), { paddingClass: 'pt-20 pb-12' });
   const footerLinks = getLinksForLocation('footer');
 
@@ -57,9 +59,15 @@ export const Footer: React.FC = () => {
     <footer
       id="outro"
       style={{
-        fontFamily: footerFont.fontFamily ? `'${footerFont.fontFamily}', system-ui, sans-serif` : undefined,
+        fontFamily: footerAssign?.fontFamily
+          ? `'${footerAssign.fontFamily}', system-ui, sans-serif`
+          : footerFont.fontFamily
+          ? `'${footerFont.fontFamily}', system-ui, sans-serif`
+          : 'var(--font-footer)',
+        backgroundColor: 'var(--color-background, #FFFFFF)',
+        color: footerAssign?.textColor || 'var(--color-body, #334155)',
       }}
-      className="pt-20 pb-12 bg-white border-t border-[#E2E8F0] relative overflow-hidden"
+      className="pt-20 pb-12 border-t border-[#E2E8F0] relative overflow-hidden"
     >
       {/* Radiant Glow */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-48 bg-gradient-to-t from-indigo-500/5 via-blue-500/3 to-transparent blur-3xl pointer-events-none -z-10" />
@@ -67,6 +75,7 @@ export const Footer: React.FC = () => {
       <div className="max-w-[1240px] mx-auto px-6 sm:px-8 space-y-14">
         
         {/* Top: Newsletter Double Opt-In Strip */}
+        {isElementVisible('footer', 'newsletterBox') && (
         <div id="newsletter" className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-[#F8FAFC] via-white to-[#EFF6FF] border border-[#CBD5E1] flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600" />
 
@@ -116,6 +125,7 @@ export const Footer: React.FC = () => {
             )}
           </div>
         </div>
+        )}
 
         {/* Main Footer Content Columns */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start pt-6 border-t border-[#F1F5F9]">
@@ -127,7 +137,15 @@ export const Footer: React.FC = () => {
                 NS
               </div>
               <div>
-                <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight block">
+                <span
+                  style={{
+                    fontFamily: brandAssign?.fontFamily
+                      ? `'${brandAssign.fontFamily}', system-ui, sans-serif`
+                      : 'var(--font-brand-name)',
+                    color: brandAssign?.textColor || 'var(--color-heading, #0F172A)',
+                  }}
+                  className="font-extrabold text-base sm:text-lg tracking-tight block"
+                >
                   Naga Seshu Kumar
                 </span>
                 <span className="text-xs text-[#64748B] font-medium block">

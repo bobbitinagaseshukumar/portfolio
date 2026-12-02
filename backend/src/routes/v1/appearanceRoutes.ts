@@ -10,6 +10,7 @@ const router = Router();
 // ==========================================
 router.get('/fonts', appearanceController.getFonts);
 router.get('/typography', appearanceController.getTypography);
+router.get('/colors', appearanceController.getColors);
 router.get('/themes/active', appearanceController.getActiveTheme);
 router.get('/themes', appearanceController.getThemes);
 
@@ -28,10 +29,18 @@ router.post(
   }),
   appearanceController.addFont
 );
+router.post('/fonts/upload', requireAuth, appearanceController.uploadCustomFont);
 router.delete('/fonts/:id', requireAuth, appearanceController.deleteFont);
+
+// Color Management (Draft & Publish)
+router.patch('/colors', requireAuth, appearanceController.updateColors);
+router.put('/colors', requireAuth, appearanceController.updateColors);
 
 // Typography & Presets
 router.put('/typography', requireAuth, appearanceController.updateTypography);
+router.patch('/typography', requireAuth, appearanceController.updateTypography);
+router.get('/fonts/settings', appearanceController.getTypography);
+router.patch('/fonts/settings', requireAuth, appearanceController.updateTypography);
 router.post(
   '/typography/ai-generate',
   requireAuth,
@@ -57,6 +66,8 @@ router.post(
   appearanceController.createTheme
 );
 router.put('/themes/:id', requireAuth, appearanceController.updateTheme);
+router.patch('/themes/:id', requireAuth, appearanceController.updateTheme);
+router.post('/themes/:id/apply', requireAuth, appearanceController.applyThemeDraft);
 router.post('/themes/:id/duplicate', requireAuth, appearanceController.duplicateTheme);
 router.post('/themes/:id/publish', requireAuth, appearanceController.publishTheme);
 router.get('/themes/:id/history', requireAuth, appearanceController.getThemeHistory);

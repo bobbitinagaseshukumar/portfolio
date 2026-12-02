@@ -47,8 +47,27 @@ export interface TypographySettings {
   bodyLineHeight: number;
   headingLetterSpacing: string;
   sectionOverrides: Record<string, SectionTypographyConfig>;
+  assignments?: Record<string, FontAssignmentConfig>;
+  draftAssignments?: Record<string, FontAssignmentConfig>;
   isPublished: boolean;
   version: number;
+  updatedAt: string;
+}
+
+export interface FontAssignmentConfig {
+  fontFamily: string;
+  fontWeight: number;
+  fontSize: string;
+  lineHeight: string;
+  letterSpacing: string;
+  textTransform: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
+  textColor: string;
+}
+
+export interface ColorSettingsPayload {
+  published: Record<string, string>;
+  draft: Record<string, string>;
+  isPublished: boolean;
   updatedAt: string;
 }
 
@@ -106,13 +125,44 @@ export const appearanceService = {
   },
 
   // Typography
-  async getTypography(): Promise<TypographySettings> {
-    const res = await apiClient.get<any>('/v1/appearance/typography');
+  async getTypography(mode: 'published' | 'draft' = 'published'): Promise<TypographySettings> {
+    const res = await apiClient.get<any>(`/v1/appearance/typography?mode=${mode}`);
     return res.data;
   },
 
   async updateTypography(settings: Partial<TypographySettings>, publish = true): Promise<TypographySettings> {
-    const res = await apiClient.put<any>(`/v1/appearance/typography?publish=${publish}`, settings);
+    const res = await apiClient.patch<any>(`/v1/appearance/typography?publish=${publish}`, {
+      ...settings,
+      publish,
+    });
+    return res.data;
+  },
+
+  async uploadCustomFont(payload: {
+    family: string;
+    category?: string;
+    fileName: string;
+    fileData: string;
+    mimeType: string;
+    weights?: number[];
+  }): Promise<FontItem> {
+    const res = await apiClient.post<any>('/v1/appearance/fonts/upload', payload);
+    return res.data;
+  },
+
+  // Colors
+  async getColors(): Promise<ColorSettingsPayload> {
+    const res = await apiClient.get<any>('/v1/appearance/colors');
+    return res.data;
+  },
+
+  async updateColors(colors: Record<string, string>, publish = false): Promise<ColorSettingsPayload> {
+    const res = await apiClient.patch<any>('/v1/appearance/colors', { colors, publish });
+    return res.data;
+  },
+
+  async applyThemeDraft(id: string): Promise<SiteTheme> {
+    const res = await apiClient.post<any>(`/v1/appearance/themes/${id}/apply`);
     return res.data;
   },
 

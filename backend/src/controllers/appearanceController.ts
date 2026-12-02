@@ -36,9 +36,10 @@ export const appearanceController = {
   },
 
   // Typography Settings
-  getTypography: async (_req: Request, res: Response): Promise<void> => {
+  getTypography: async (req: Request, res: Response): Promise<void> => {
     try {
-      const typography = await appearanceService.getTypographySettings();
+      const mode = req.query.mode === 'draft' ? 'draft' : 'published';
+      const typography = await appearanceService.getTypographySettings(mode);
       sendSuccess(res, typography, 'Typography settings retrieved');
     } catch (err: any) {
       sendError(res, err.message, 'GET_TYPOGRAPHY_FAILED', 500);
@@ -47,16 +48,69 @@ export const appearanceController = {
 
   updateTypography: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { publish = true } = req.query;
+      const publishParam = req.body?.publish !== undefined ? req.body.publish : req.query.publish;
+      const shouldPublish = publishParam === undefined ? true : (publishParam === true || publishParam === 'true');
       const adminEmail = (req as any).user?.email || 'admin@portfolio.local';
       const updated = await appearanceService.updateTypographySettings(
         req.body,
-        publish === 'true' || publish === true,
+        shouldPublish,
         adminEmail
       );
-      sendSuccess(res, updated, 'Typography settings saved successfully');
+      sendSuccess(
+        res,
+        updated,
+        shouldPublish ? 'Typography settings published live' : 'Typography draft saved cleanly'
+      );
     } catch (err: any) {
       sendError(res, err.message, 'UPDATE_TYPOGRAPHY_FAILED', 400);
+    }
+  },
+
+  uploadCustomFont: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const adminId = (req as any).user?.id || null;
+      const font = await appearanceService.uploadCustomFont({
+        ...req.body,
+        adminId,
+      });
+      sendSuccess(res, font, 'Custom font uploaded and registered in library', 201);
+    } catch (err: any) {
+      sendError(res, err.message || 'Custom font upload failed', 'UPLOAD_FONT_FAILED', 400);
+    }
+  },
+
+  // Color Settings
+  getColors: async (_req: Request, res: Response): Promise<void> => {
+    try {
+      const colors = await appearanceService.getColorSettings();
+      sendSuccess(res, colors, 'Website color settings retrieved');
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to load website color settings', 'GET_COLORS_FAILED', 500);
+    }
+  },
+
+  updateColors: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const adminEmail = (req as any).user?.email || 'admin@portfolio.local';
+      const colorsPayload = req.body?.colors || req.body || {};
+      const shouldPublish = Boolean(req.body?.publish === true || req.query?.publish === 'true');
+      const updated = await appearanceService.updateColorSettings(colorsPayload, shouldPublish, adminEmail);
+      sendSuccess(
+        res,
+        updated,
+        shouldPublish ? 'Website colors published live' : 'Website color draft saved'
+      );
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to save color settings', 'UPDATE_COLORS_FAILED', 400);
+    }
+  },
+
+  applyThemeDraft: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const theme = await appearanceService.applyThemeDraft(req.params.id);
+      sendSuccess(res, theme, `Applied "${theme.name}" to draft colors cleanly (live site unchanged)`);
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to apply theme draft', 'APPLY_THEME_FAILED', 400);
     }
   },
 

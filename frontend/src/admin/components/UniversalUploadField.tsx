@@ -15,6 +15,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { documentsService, type DocumentItem } from '../../services/documentsService';
+import { mediaCenterService } from '../../services/mediaCenterService';
 import { InteractiveCropModal, type AspectRatioPreset, type CropResult } from './InteractiveCropModal';
 import { FileSelectorModal } from './FileSelectorModal';
 import { PdfViewerModal } from './PdfViewerModal';
@@ -78,6 +79,12 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
   // Modals state
   const [cropModalOpen, setCropModalOpen] = useState<boolean>(false);
   const [cropSourceUrl, setCropSourceUrl] = useState<string>('');
+  const [pendingOriginalImage, setPendingOriginalImage] = useState<{
+    fileName: string;
+    fileData: string;
+    mimeType: string;
+    fileSize: number;
+  } | null>(null);
   const [mediaLibraryOpen, setMediaLibraryOpen] = useState<boolean>(false);
   const [pdfViewerOpen, setPdfViewerOpen] = useState<boolean>(false);
 
@@ -125,16 +132,36 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
       return;
     }
 
+    const isImageFile =
+      file.type.startsWith('image/') ||
+      Boolean(file.name.match(/\.(png|jpg|jpeg|webp|gif)$/i));
+
     setIsUploading(true);
     setUploadProgress(25);
 
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        setUploadProgress(65);
         const fileData = reader.result as string;
 
-        // Upload to backend service
+        // Mandatory workflow for newly uploaded images: open Crop Studio BEFORE saving/applying
+        if (isImageFile && allowCrop && type !== 'resume') {
+          setPendingOriginalImage({
+            fileName: file.name,
+            fileData,
+            mimeType: file.type || 'image/png',
+            fileSize: file.size,
+          });
+          setFileName(file.name);
+          setCropSourceUrl(fileData);
+          setCropModalOpen(true);
+          setIsUploading(false);
+          setUploadProgress(null);
+          return;
+        }
+
+        setUploadProgress(65);
+        // Upload PDF/document/video cleanly to persistent storage
         const res = await documentsService.uploadFile({
           fileName: file.name,
           fileData,
@@ -150,29 +177,14 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
           setDocumentId(res.documentId);
         }
 
-        const uploadedIsPdf =
-          res.fileType === 'pdf' ||
-          file.type === 'application/pdf' ||
-          file.name.toLowerCase().endsWith('.pdf');
-        const uploadedIsImage =
-          res.fileType === 'image' ||
-          file.type.startsWith('image/') ||
-          Boolean(file.name.match(/\.(png|jpg|jpeg|webp|gif)$/i));
-
-        // If it's an image and crop is allowed, open crop modal immediately
-        if (uploadedIsImage && allowCrop && !uploadedIsPdf) {
-          setCropSourceUrl(res.fileUrl);
-          setCropModalOpen(true);
-        } else {
-          onChange(res.fileUrl, {
-            fileUrl: res.fileUrl,
-            originalUrl: res.fileUrl,
-            fileName: file.name,
-            fileSizeBytes: file.size,
-            mimeType: file.type,
-            documentId: res.documentId,
-          });
-        }
+        onChange(res.fileUrl, {
+          fileUrl: res.fileUrl,
+          originalUrl: res.fileUrl,
+          fileName: file.name,
+          fileSizeBytes: res.fileSizeBytes || file.size,
+          mimeType: file.type || res.mimeType,
+          documentId: res.documentId,
+        });
       } catch (err: any) {
         setUploadError(err.message || 'File upload failed. Please try again.');
       } finally {
@@ -209,30 +221,53 @@ export const UniversalUploadField: React.FC<UniversalUploadFieldProps> = ({
     }
   };
 
-  // Crop completion callback
-  const handleCropComplete = (cropResult: CropResult) => {
-    setDimensions({ width: cropResult.width, height: cropResult.height });
-    setFileSize(cropResult.sizeBytes);
-    if (documentId) {
-      documentsService
-        .cropImage(documentId, {
-          croppedDataUrl: cropResult.dataUrl,
-          dimensions: { width: cropResult.width, height: cropResult.height },
-          cropPreset: cropResult.aspectRatio,
-        })
-        .catch(() => {});
+  // Crop completion callback: persists original + cropped asset separately in Neon Object Store
+  const handleCropComplete = async (cropResult: CropResult) => {
+    setCropModalOpen(false);
+    setIsUploading(true);
+    setUploadProgress(55);
+    setUploadError(null);
+
+    try {
+      const targetName = (pendingOriginalImage?.fileName || fileName || 'image').replace(/\.[^/.]+$/, '');
+      const saved = await mediaCenterService.uploadCroppedImage({
+        fileName: `${targetName}.${cropResult.format}`,
+        originalFileName: pendingOriginalImage?.fileName || fileName || `${targetName}.png`,
+        originalFileData: pendingOriginalImage?.fileData,
+        originalMimeType: pendingOriginalImage?.mimeType,
+        croppedDataUrl: cropResult.dataUrl,
+        mimeType: cropResult.mimeType,
+        width: cropResult.width,
+        height: cropResult.height,
+        category: sectionContext ? `${sectionContext} Images` : 'Custom Images',
+        sectionContext: sectionContext || null,
+        cropMetadata: cropResult.cropMetadata,
+      });
+
+      setUploadProgress(100);
+      setDimensions({ width: cropResult.width, height: cropResult.height });
+      setFileSize(saved.asset.fileSize);
+      setFileName(saved.asset.fileName);
+      setPendingOriginalImage(null);
+      setCropSourceUrl(saved.originalPublicUrl || saved.asset.publicUrl);
+
+      onChange(saved.asset.publicUrl, {
+        fileUrl: saved.asset.publicUrl,
+        originalUrl: saved.originalPublicUrl || saved.asset.publicUrl,
+        fileName: saved.asset.fileName,
+        fileSizeBytes: saved.asset.fileSize,
+        mimeType: saved.asset.mimeType,
+        width: cropResult.width,
+        height: cropResult.height,
+        aspectRatio: cropResult.aspectRatio,
+        documentId: saved.asset.id,
+      });
+    } catch (err: any) {
+      setUploadError(err?.message || 'Failed to persist cropped image.');
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(null);
     }
-    onChange(cropResult.dataUrl, {
-      fileUrl: cropResult.dataUrl,
-      originalUrl: cropSourceUrl || value,
-      fileName: fileName || 'cropped_image.jpg',
-      fileSizeBytes: cropResult.sizeBytes,
-      mimeType: 'image/jpeg',
-      width: cropResult.width,
-      height: cropResult.height,
-      aspectRatio: cropResult.aspectRatio,
-      documentId: documentId || undefined,
-    });
   };
 
   // Select from media library callback

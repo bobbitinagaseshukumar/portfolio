@@ -110,17 +110,56 @@ export const analyticsController = {
    */
   getOverview: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { timeRange, startDate, endDate } = req.query;
+      const { timeRange, startDate, endDate, device, source } = req.query;
 
       const data = await analyticsService.getOverview({
         timeRange: timeRange as string,
         startDate: startDate as string,
         endDate: endDate as string,
+        device: device as string,
+        source: source as string,
       });
 
       sendSuccess(res, data, 'Analytics overview retrieved successfully', 200);
     } catch (err: any) {
       sendError(res, err.message, 'ANALYTICS_OVERVIEW_ERROR', 500);
+    }
+  },
+
+  /**
+   * GET /api/v1/admin/analytics/events
+   * Protected: Returns paginated & filtered analytics events list.
+   */
+  getEvents: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { timeRange, startDate, endDate, device, source, eventType, search, page, limit } = req.query;
+      const data = await analyticsService.getEventsPaginated({
+        timeRange: timeRange as string,
+        startDate: startDate as string,
+        endDate: endDate as string,
+        device: device as string,
+        source: source as string,
+        eventType: eventType as string,
+        search: search as string,
+        page: page ? Number(page) : 1,
+        limit: limit ? Number(limit) : 25,
+      });
+      sendSuccess(res, data, 'Analytics events retrieved successfully', 200);
+    } catch (err: any) {
+      sendError(res, err.message, 'ANALYTICS_EVENTS_ERROR', 500);
+    }
+  },
+
+  /**
+   * GET /api/v1/admin/analytics/live
+   * Protected: Returns 15-minute live visitor & session activity snapshot.
+   */
+  getLiveActivity: async (_req: Request, res: Response): Promise<void> => {
+    try {
+      const data = await analyticsService.getLiveActivity();
+      sendSuccess(res, data, 'Live analytics activity retrieved successfully', 200);
+    } catch (err: any) {
+      sendError(res, err.message, 'ANALYTICS_LIVE_ERROR', 500);
     }
   },
 

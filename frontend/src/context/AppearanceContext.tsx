@@ -3,13 +3,16 @@ import { appearanceService } from '../services/appearanceService';
 import type {
   SiteTheme,
   TypographySettings,
+  FontAssignmentConfig,
   SectionTypographyConfig,
 } from '../services/appearanceService';
-import { loadFontFamilies } from '../utils/fontLoader';
+import { loadFontFamilies, registerCustomFontFace } from '../utils/fontLoader';
 
 interface AppearanceContextValue {
   activeTheme: SiteTheme | null;
   typography: TypographySettings | null;
+  colorTokens: Record<string, string>;
+  assignments: Record<string, FontAssignmentConfig>;
   previewTheme: SiteTheme | null;
   previewTypography: Partial<TypographySettings> | null;
   isLoading: boolean;
@@ -110,6 +113,7 @@ const DEFAULT_TYPOGRAPHY: TypographySettings = {
 export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeTheme, setActiveTheme] = useState<SiteTheme | null>(null);
   const [typography, setTypography] = useState<TypographySettings | null>(null);
+  const [colorTokens, setColorTokens] = useState<Record<string, string>>({});
   const [previewTheme, setPreviewTheme] = useState<SiteTheme | null>(null);
   const [previewTypography, setPreviewTypography] = useState<Partial<TypographySettings> | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -117,9 +121,11 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   // Load published configuration from backend
   const refreshAppearance = useCallback(async () => {
     try {
-      const [themeRes, typoRes] = await Promise.allSettled([
+      const [themeRes, typoRes, colorsRes, fontsListRes] = await Promise.allSettled([
         appearanceService.getActiveTheme(),
-        appearanceService.getTypography(),
+        appearanceService.getTypography('published'),
+        appearanceService.getColors(),
+        appearanceService.getFonts(),
       ]);
 
       if (themeRes.status === 'fulfilled' && themeRes.value) {
@@ -132,6 +138,18 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setTypography(typoRes.value);
       } else {
         setTypography(DEFAULT_TYPOGRAPHY);
+      }
+
+      if (colorsRes.status === 'fulfilled' && colorsRes.value?.published) {
+        setColorTokens(colorsRes.value.published);
+      }
+
+      if (fontsListRes.status === 'fulfilled' && Array.isArray(fontsListRes.value)) {
+        fontsListRes.value.forEach((f) => {
+          if (f.source === 'custom' && f.fileUrl) {
+            registerCustomFontFace(f.family, f.fileUrl);
+          }
+        });
       }
     } catch {
       setActiveTheme(DEFAULT_THEME);
@@ -168,40 +186,102 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (typeof document === 'undefined') return;
 
     const root = document.documentElement;
-    const colors = effectiveTheme.colors || {};
+    const themeColors = effectiveTheme.colors || {};
+    const mergedColors = previewTheme ? themeColors : { ...themeColors, ...colorTokens };
     const layout = effectiveTheme.layout || {};
     const typo = effectiveTypography;
+    const assignMap = typo.assignments || {};
 
-    // 1. Color design tokens
-    if (colors.main_bg) root.style.setProperty('--color-bg-primary', colors.main_bg);
-    if (colors.secondary_bg) root.style.setProperty('--color-bg-secondary', colors.secondary_bg);
-    if (colors.hover_bg) root.style.setProperty('--color-bg-hover', colors.hover_bg);
-    if (colors.primary_text) root.style.setProperty('--color-text-primary', colors.primary_text);
-    if (colors.secondary_text) root.style.setProperty('--color-text-secondary', colors.secondary_text);
-    if (colors.muted_text) root.style.setProperty('--color-text-muted', colors.muted_text);
-    if (colors.border) root.style.setProperty('--color-border', colors.border);
-    if (colors.border_subtle) root.style.setProperty('--color-border-subtle', colors.border_subtle);
-    if (colors.accent) root.style.setProperty('--color-accent', colors.accent);
-    if (colors.accent_hover) root.style.setProperty('--color-accent-hover', colors.accent_hover);
-    if (colors.accent_light) root.style.setProperty('--color-accent-light', colors.accent_light);
+    // 1. Canonical Color Design Tokens (used across components & themes)
+    const primary = mergedColors.primary || mergedColors.accent || '#315EFB';
+    const secondary = mergedColors.secondary || '#4F46E5';
+    const accent = mergedColors.accent || '#06B6D4';
+    const heading = mergedColors.heading || mergedColors.primary_text || '#0F172A';
+    const body = mergedColors.body || mergedColors.secondary_text || '#334155';
+    const muted = mergedColors.muted || mergedColors.muted_text || '#64748B';
+    const background = mergedColors.background || mergedColors.main_bg || '#FFFFFF';
+    const sectionBg = mergedColors.section_background || mergedColors.secondary_bg || '#F8FAFC';
+    const cardBg = mergedColors.card_background || mergedColors.card_bg || '#FFFFFF';
+    const border = mergedColors.border || '#E2E8F0';
+    const btnBg = mergedColors.button_bg || mergedColors.primary_button_bg || primary;
+    const btnText = mergedColors.button_text || mergedColors.primary_button_text || '#FFFFFF';
+    const linkColor = mergedColors.link || mergedColors.link_color || primary;
+    const hoverColor = mergedColors.hover || mergedColors.accent_hover || '#2249D4';
+    const selectionColor = mergedColors.selection || mergedColors.accent_light || '#EBF0FF';
+    const gradStart = mergedColors.gradient_start || primary;
+    const gradEnd = mergedColors.gradient_end || secondary;
+
+    root.style.setProperty('--color-primary', primary);
+    root.style.setProperty('--color-secondary', secondary);
+    root.style.setProperty('--color-accent', accent);
+    root.style.setProperty('--color-heading', heading);
+    root.style.setProperty('--color-body', body);
+    root.style.setProperty('--color-muted', muted);
+    root.style.setProperty('--color-background', background);
+    root.style.setProperty('--color-section-background', sectionBg);
+    root.style.setProperty('--color-card', cardBg);
+    root.style.setProperty('--color-border', border);
+    root.style.setProperty('--color-btn-bg', btnBg);
+    root.style.setProperty('--color-btn-text', btnText);
+    root.style.setProperty('--color-link', linkColor);
+    root.style.setProperty('--color-hover', hoverColor);
+    root.style.setProperty('--color-selection', selectionColor);
+    root.style.setProperty('--color-gradient-start', gradStart);
+    root.style.setProperty('--color-gradient-end', gradEnd);
+
+    // Backwards-compatible CSS token aliases
+    root.style.setProperty('--color-bg-primary', background);
+    root.style.setProperty('--color-bg-secondary', sectionBg);
+    root.style.setProperty('--color-bg-hover', mergedColors.hover_bg || '#F1F3F6');
+    root.style.setProperty('--color-text-primary', heading);
+    root.style.setProperty('--color-text-secondary', body);
+    root.style.setProperty('--color-text-muted', muted);
+    root.style.setProperty('--color-border-subtle', mergedColors.border_subtle || '#EEEEEE');
+    root.style.setProperty('--color-accent-hover', hoverColor);
+    root.style.setProperty('--color-accent-light', selectionColor);
 
     // 2. Layout design tokens
     if (layout.card_radius) root.style.setProperty('--radius-card', layout.card_radius);
     if (layout.button_radius) root.style.setProperty('--radius-button', layout.button_radius);
     if (layout.section_spacing) root.style.setProperty('--spacing-section', layout.section_spacing);
 
-    // 3. Centralized typography tokens
+    // 3. Centralized typography tokens + 9 independent assignments
     const globalFont = typo.globalFontFamily || 'Inter';
-    const headingFont = typo.fontFamilyHeading || globalFont;
-    const bodyFont = typo.fontFamilyBody || globalFont;
+    const headingFont = assignMap.main_heading?.fontFamily || typo.fontFamilyHeading || globalFont;
+    const bodyFont = assignMap.body?.fontFamily || typo.fontFamilyBody || globalFont;
     const monoFont = typo.fontFamilyMono || 'JetBrains Mono';
-    const buttonFont = typo.buttonFontFamily || globalFont;
+    const buttonFont = assignMap.button?.fontFamily || typo.buttonFontFamily || globalFont;
+    const brandNameFont = assignMap.brand_name?.fontFamily || headingFont;
+    const heroHeadlineFont = assignMap.hero_headline?.fontFamily || headingFont;
+    const navAssignFont = assignMap.navigation?.fontFamily || globalFont;
+    const sectionHeadingFont = assignMap.section_heading?.fontFamily || headingFont;
+    const projectTitleFont = assignMap.project_title?.fontFamily || headingFont;
+    const footerAssignFont = assignMap.footer?.fontFamily || bodyFont;
 
     root.style.setProperty('--font-global', `'${globalFont}', system-ui, sans-serif`);
     root.style.setProperty('--font-heading', `'${headingFont}', '${globalFont}', system-ui, sans-serif`);
     root.style.setProperty('--font-body', `'${bodyFont}', '${globalFont}', system-ui, sans-serif`);
     root.style.setProperty('--font-mono', `'${monoFont}', monospace`);
     root.style.setProperty('--font-button', `'${buttonFont}', '${globalFont}', system-ui, sans-serif`);
+    root.style.setProperty('--font-brand-name', `'${brandNameFont}', system-ui, sans-serif`);
+    root.style.setProperty('--font-hero-headline', `'${heroHeadlineFont}', system-ui, sans-serif`);
+    root.style.setProperty('--font-section-heading', `'${sectionHeadingFont}', system-ui, sans-serif`);
+    root.style.setProperty('--font-project-title', `'${projectTitleFont}', system-ui, sans-serif`);
+    root.style.setProperty('--font-nav', `'${navAssignFont}', system-ui, sans-serif`);
+    root.style.setProperty('--font-footer', `'${footerAssignFont}', system-ui, sans-serif`);
+
+    if (assignMap.brand_name?.fontWeight) {
+      root.style.setProperty('--weight-brand-name', String(assignMap.brand_name.fontWeight));
+    }
+    if (assignMap.brand_name?.letterSpacing) {
+      root.style.setProperty('--tracking-brand-name', assignMap.brand_name.letterSpacing);
+    }
+    if (assignMap.brand_name?.textTransform) {
+      root.style.setProperty('--transform-brand-name', assignMap.brand_name.textTransform);
+    }
+    if (assignMap.brand_name?.textColor) {
+      root.style.setProperty('--color-brand-name', assignMap.brand_name.textColor);
+    }
 
     root.style.setProperty('--type-global-weight', String(typo.globalFontWeight || 400));
     root.style.setProperty('--type-heading-weight', String(typo.headingFontWeight || 700));
@@ -245,10 +325,16 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       bodyFont,
       monoFont,
       buttonFont,
+      brandNameFont,
+      heroHeadlineFont,
+      navAssignFont,
+      sectionHeadingFont,
+      projectTitleFont,
+      footerAssignFont,
       ...Object.values(overrides).map((o) => o?.fontFamily),
     ];
     loadFontFamilies(fontsToLoad);
-  }, [effectiveTheme, effectiveTypography]);
+  }, [effectiveTheme, effectiveTypography, colorTokens, previewTheme]);
 
   const clearPreview = useCallback(() => {
     setPreviewTheme(null);
@@ -286,6 +372,8 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     () => ({
       activeTheme,
       typography,
+      colorTokens,
+      assignments: effectiveTypography?.assignments || {},
       previewTheme,
       previewTypography,
       isLoading,
@@ -300,6 +388,7 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [
       activeTheme,
       typography,
+      colorTokens,
       previewTheme,
       previewTypography,
       isLoading,

@@ -17,4 +17,10 @@ router.get('/admin/editor/versions', requireAuth, websiteEditorController.getPub
 router.post('/admin/editor/rollback/:versionId', requireAuth, websiteEditorController.rollbackVersion);
 router.post('/admin/media/upload', requireAuth, websiteEditorController.uploadMediaAsset);
 
+// Homepage Section & Element Visibility Controls
+router.get('/admin/visibility/homepage', requireAuth, websiteEditorController.getHomepageVisibility);
+router.post('/admin/visibility/homepage/draft', requireAuth, websiteEditorController.saveHomepageVisibilityDraft);
+router.post('/admin/visibility/homepage/publish', requireAuth, websiteEditorController.publishHomepageVisibility);
+router.post('/admin/visibility/homepage/restore-defaults', requireAuth, websiteEditorController.restoreHomepageVisibilityDefaults);
+
 export default router;

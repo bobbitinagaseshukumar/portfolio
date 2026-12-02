@@ -118,16 +118,72 @@ export const analyticsService = {
   async getOverview(
     timeRange: string = '7d',
     startDate?: string,
-    endDate?: string
-  ): Promise<AnalyticsOverviewData> {
+    endDate?: string,
+    filters?: { device?: string; source?: string; signal?: AbortSignal }
+  ): Promise<AnalyticsOverviewData & { customEvents?: Array<{ eventType: string; count: number; uniqueVisitors: number }>; lastUpdated?: string }> {
     const params = new URLSearchParams({ timeRange });
     if (startDate) params.append('startDate', startDate);
     if (endDate) params.append('endDate', endDate);
+    if (filters?.device && filters.device !== 'all') params.append('device', filters.device);
+    if (filters?.source && filters.source !== 'all') params.append('source', filters.source);
 
     const res = await apiClient.get<ApiResponse<AnalyticsOverviewData>>(
-      `/v1/admin/analytics/overview?${params.toString()}`
+      `/v1/admin/analytics/overview?${params.toString()}`,
+      filters?.signal ? { signal: filters.signal } : undefined
     );
     if (!res.data) throw new Error(res.error || 'Failed to load analytics overview');
+    return res.data as any;
+  },
+
+  async getEventsPaginated(filters: {
+    timeRange?: string;
+    startDate?: string;
+    endDate?: string;
+    device?: string;
+    source?: string;
+    eventType?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    signal?: AbortSignal;
+  }): Promise<{
+    items: any[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    const params = new URLSearchParams();
+    if (filters.timeRange) params.append('timeRange', filters.timeRange);
+    if (filters.startDate) params.append('startDate', filters.startDate);
+    if (filters.endDate) params.append('endDate', filters.endDate);
+    if (filters.device && filters.device !== 'all') params.append('device', filters.device);
+    if (filters.source && filters.source !== 'all') params.append('source', filters.source);
+    if (filters.eventType && filters.eventType !== 'all') params.append('eventType', filters.eventType);
+    if (filters.search) params.append('search', filters.search);
+    if (filters.page) params.append('page', String(filters.page));
+    if (filters.limit) params.append('limit', String(filters.limit));
+
+    const res = await apiClient.get<ApiResponse<any>>(
+      `/v1/admin/analytics/events?${params.toString()}`,
+      filters.signal ? { signal: filters.signal } : undefined
+    );
+    if (!res.data) throw new Error(res.error || 'Failed to load events');
+    return res.data;
+  },
+
+  async getLiveActivity(signal?: AbortSignal): Promise<{
+    activeVisitors15m: number;
+    activeSessions15m: number;
+    eventsLast15m: number;
+    recentEvents: any[];
+    lastUpdated: string;
+  }> {
+    const res = await apiClient.get<ApiResponse<any>>(
+      '/v1/admin/analytics/live',
+      signal ? { signal } : undefined
+    );
+    if (!res.data) throw new Error(res.error || 'Failed to load live activity');
     return res.data;
   },
 

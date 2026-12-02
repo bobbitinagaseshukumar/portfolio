@@ -25,7 +25,7 @@ export const getPgPool = (): Pool | null => {
       ssl: { rejectUnauthorized: false },
       max: 10,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
+      connectionTimeoutMillis: 12000,
     });
 
     pgPool.on('error', (err) => {
@@ -37,7 +37,7 @@ export const getPgPool = (): Pool | null => {
 };
 
 /**
- * Executes a parameterized SQL query with automatic error handling.
+ * Executes a parameterized SQL query with automatic retry on transient serverless wake errors.
  */
 export const queryPg = async <T extends QueryResultRow = any>(
   text: string,
@@ -48,6 +48,17 @@ export const queryPg = async <T extends QueryResultRow = any>(
   try {
     return await pool.query<T>(text, params);
   } catch (err: any) {
+    const code = err?.code || '';
+    const transient = ['EAI_AGAIN', 'ETIMEDOUT', 'ECONNRESET'].includes(code) || (err?.message || '').includes('EAI_AGAIN');
+    if (transient && env.NODE_ENV !== 'test') {
+      await new Promise((r) => setTimeout(r, 300));
+      try {
+        return await pool.query<T>(text, params);
+      } catch (retryErr: any) {
+        console.warn(`[queryPg Error] Query retry failed: "${text.slice(0, 80)}...":`, retryErr.message);
+        return null;
+      }
+    }
     console.warn(`[queryPg Error] Query failed: "${text.slice(0, 80)}...":`, err.message);
     return null;
   }

@@ -36,17 +36,17 @@ interface VisualEditorInspectorProps {
 const SECTION_ADMIN_ROUTE: Record<string, { label: string; to: string }> = {
   hero: { label: 'Open Profile & Bio Manager', to: '/admin/profile' },
   about: { label: 'Open Profile Bio Editor', to: '/admin/profile' },
-  'quick-profile': { label: 'Open Social & Coding Links', to: '/admin/social-links' },
+  'quick-profile': { label: 'Open Website Links Manager', to: '/admin/links/coding' },
   skills: { label: 'Open Technical Skills Catalog', to: '/admin/skills' },
   projects: { label: 'Manage Projects Catalog', to: '/admin/projects' },
   education: { label: 'Manage Education Timeline', to: '/admin/education' },
   experience: { label: 'Manage Experience Records', to: '/admin/experience' },
   achievements: { label: 'Manage Honors & Achievements', to: '/admin/achievements' },
-  certifications: { label: 'Manage Certifications', to: '/admin/certifications' },
-  resume: { label: 'Manage Resume Versions', to: '/admin/resumes' },
-  contact: { label: 'Manage Messages & Settings', to: '/admin/messages' },
-  header: { label: 'Manage Navigation Menu', to: '/admin/navigation' },
-  footer: { label: 'Manage Site Settings', to: '/admin/website-settings' },
+  certifications: { label: 'Manage Certifications & PDFs', to: '/admin/media/documents' },
+  resume: { label: 'Open Resume & PDF Manager', to: '/admin/resumes' },
+  contact: { label: 'Open Contact Links & Messages', to: '/admin/links/contact' },
+  header: { label: 'Manage Navigation & Brand Font', to: '/admin/appearance/fonts' },
+  footer: { label: 'Manage Website Links & Colors', to: '/admin/appearance/colors' },
 };
 
 const CURATED_FONTS = [
@@ -376,11 +376,11 @@ export const VisualEditorInspector: React.FC<VisualEditorInspectorProps> = ({
                     <div>
                       <UniversalUploadField
                         label="Hero Showcase Artwork (Optional)"
-                        helperText="Leave empty to use interactive 3D Centerpiece"
+                        helperText="Uploads open mandatory Crop Studio (suggested 16:9) or pick from Image Library."
                         value={websiteEditorService.resolveMediaUrl(content.mediaUrl)}
                         onChange={handleHeroOrSectionImageChange}
                         type="image"
-                        aspectRatio="4:3"
+                        aspectRatio="16:9"
                         sectionContext="Hero"
                       />
                       {mediaUploadingNote && (
@@ -392,6 +392,17 @@ export const VisualEditorInspector: React.FC<VisualEditorInspectorProps> = ({
 
                 {key === 'about' && (
                   <>
+                    <div>
+                      <UniversalUploadField
+                        label="About Section Portrait / Photo"
+                        helperText="Choose from Image Library or upload & crop (suggested 4:5 Portrait)"
+                        value={websiteEditorService.resolveMediaUrl(content.mediaUrl)}
+                        onChange={handleHeroOrSectionImageChange}
+                        type="image"
+                        aspectRatio="4:5"
+                        sectionContext="About"
+                      />
+                    </div>
                     <div>
                       <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#64748B] mb-1">
                         Institution / University Name
@@ -415,6 +426,33 @@ export const VisualEditorInspector: React.FC<VisualEditorInspectorProps> = ({
                       />
                     </div>
                   </>
+                )}
+
+                {key === 'resume' && (
+                  <div>
+                    <UniversalUploadField
+                      label="Resume PDF Document"
+                      helperText="Select from PDF & Documents library or upload new PDF"
+                      value={websiteEditorService.resolveMediaUrl(content.mediaUrl)}
+                      onChange={handleHeroOrSectionImageChange}
+                      type="resume"
+                      sectionContext="Resume"
+                    />
+                  </div>
+                )}
+
+                {key === 'certifications' && (
+                  <div>
+                    <UniversalUploadField
+                      label="Featured Credential Image / PDF"
+                      helperText="Upload certificate image (opens crop editor) or PDF document"
+                      value={websiteEditorService.resolveMediaUrl(content.mediaUrl)}
+                      onChange={handleHeroOrSectionImageChange}
+                      type="certificate"
+                      aspectRatio="4:3"
+                      sectionContext="Certificate"
+                    />
+                  </div>
                 )}
 
                 {key === 'contact' && (
@@ -829,6 +867,16 @@ export const VisualEditorInspector: React.FC<VisualEditorInspectorProps> = ({
                   </label>
                 );
               })}
+            </div>
+
+            <div className="pt-2 border-t border-[#E2E8F0]">
+              <Link
+                to="/admin/website-builder/visibility"
+                className="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-between transition-colors"
+              >
+                <span>Granular Homepage Element Visibility</span>
+                <ExternalLink size={13} />
+              </Link>
             </div>
           </div>
         )}

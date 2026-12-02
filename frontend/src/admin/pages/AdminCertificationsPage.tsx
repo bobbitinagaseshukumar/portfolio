@@ -20,11 +20,17 @@ import {
   Star,
   ExternalLink,
   ShieldCheck,
+  Crop,
+  FileText,
+  History,
+  Download,
 } from 'lucide-react';
 import { certificationsService } from '../../services/certificationsService';
 import type { CertificationRecord } from '../../services/certificationsService';
 import TechIcon from '../../components/TechIcon';
 import { UniversalUploadField } from '../components/UniversalUploadField';
+import { InteractiveCropModal, type CropResult } from '../components/InteractiveCropModal';
+import { PdfViewerModal } from '../components/PdfViewerModal';
 
 const CERTIFICATION_CATEGORIES = [
   'Programming',
@@ -62,6 +68,8 @@ export const AdminCertificationsPage: React.FC = () => {
   // Form input helper states
   const [skillInput, setSkillInput] = useState<string>('');
   const [projectInput, setProjectInput] = useState<string>('');
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [pdfPreviewTarget, setPdfPreviewTarget] = useState<{ title: string; url: string; id: string } | null>(null);
 
   const loadData = async () => {
     try {
@@ -185,6 +193,17 @@ export const AdminCertificationsPage: React.FC = () => {
       related_experience: [],
       is_featured: false,
       is_visible: true,
+      show_on_homepage: true,
+      show_in_section: true,
+      display_settings: {
+        showOnHomepage: true,
+        showInSection: true,
+        showImage: true,
+        showPdf: true,
+        showVerification: true,
+        showDate: true,
+        showIssuer: true,
+      },
       is_draft: false,
       is_archived: false,
       status: 'published',
@@ -866,22 +885,38 @@ export const AdminCertificationsPage: React.FC = () => {
               {/* 3. Media & Description */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
-                  3. Certificate File & Narrative
+                  3. Certificate File &amp; Narrative
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
+                  <div className="space-y-2">
                     <UniversalUploadField
                       label="Certificate Image"
-                      helperText="Certificate preview image (supports A4 crop presets)"
+                      helperText="Certificate preview image (supports 1:1, 4:3, A4, Free crop)"
                       type="image"
-                      aspectRatio="a4-landscape"
-                      allowPresets={['a4-landscape', 'a4-portrait', '4:3', '16:9', 'free']}
+                      aspectRatio="4:3"
+                      allowPresets={['free', '1:1', '4:3', 'a4-landscape', 'original']}
                       sectionContext="Certifications"
                       value={editingCert.certificate_image_url || ''}
-                      onChange={(url) => setEditingCert({ ...editingCert, certificate_image_url: url })}
+                      onChange={(url) =>
+                        setEditingCert({
+                          ...editingCert,
+                          certificate_image_url: url,
+                          original_image_url: editingCert.original_image_url || url,
+                        })
+                      }
                     />
+                    {(editingCert.certificate_image_url || editingCert.original_image_url) && (
+                      <button
+                        type="button"
+                        onClick={() => setCropModalOpen(true)}
+                        className="w-full py-1.5 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Crop className="w-3.5 h-3.5" />
+                        <span>Re-edit Crop / Rotate from Original</span>
+                      </button>
+                    )}
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <UniversalUploadField
                       label="Certificate PDF / Document"
                       helperText="Official PDF credential document"
@@ -890,6 +925,52 @@ export const AdminCertificationsPage: React.FC = () => {
                       value={editingCert.certificate_pdf_url || ''}
                       onChange={(url) => setEditingCert({ ...editingCert, certificate_pdf_url: url })}
                     />
+                    {editingCert.certificate_pdf_url && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPdfPreviewTarget({
+                              id: editingCert.id || 'preview',
+                              title: editingCert.title || 'Certificate PDF',
+                              url: editingCert.certificate_pdf_url || '',
+                            })
+                          }
+                          className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Preview PDF</span>
+                        </button>
+                        <a
+                          href={editingCert.certificate_pdf_url}
+                          download
+                          target="_blank"
+                          rel="noreferrer"
+                          className="py-1.5 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] text-xs font-semibold inline-flex items-center gap-1"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    )}
+                    {editingCert.pdf_versions && editingCert.pdf_versions.length > 0 && (
+                      <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                        <div className="text-[10px] font-mono font-bold text-[#64748B] flex items-center gap-1 uppercase">
+                          <History className="w-3 h-3" /> PDF Version History ({editingCert.pdf_versions.length})
+                        </div>
+                        {editingCert.pdf_versions.slice(0, 3).map((ver) => (
+                          <div key={ver.version} className="flex items-center justify-between text-[11px] font-mono text-[#334155]">
+                            <span>v{ver.version} • {new Date(ver.uploadedAt).toLocaleDateString()}</span>
+                            <button
+                              type="button"
+                              onClick={() => setEditingCert({ ...editingCert, certificate_pdf_url: ver.url })}
+                              className="text-indigo-600 hover:underline font-semibold"
+                            >
+                              Use
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -902,6 +983,54 @@ export const AdminCertificationsPage: React.FC = () => {
                     placeholder="Key concepts, syllabus coverage, or practical exam tasks..."
                     className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                   />
+                </div>
+              </div>
+
+              {/* 5. Display & Visibility Controls */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
+                  5. Public Display &amp; Visibility Controls
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    { key: 'showOnHomepage', label: 'Show on Homepage Showcase', topKey: 'show_on_homepage' as const },
+                    { key: 'showInSection', label: 'Show in Certificates Page', topKey: 'show_in_section' as const },
+                    { key: 'showImage', label: 'Show Certificate Image' },
+                    { key: 'showPdf', label: 'Show PDF Download / Preview' },
+                    { key: 'showVerification', label: 'Show Verification Link & ID' },
+                    { key: 'showDate', label: 'Show Issue Date' },
+                    { key: 'showIssuer', label: 'Show Issuer Logo & Name' },
+                  ].map((item) => {
+                    const ds = editingCert.display_settings || {
+                      showOnHomepage: editingCert.show_on_homepage !== false,
+                      showInSection: editingCert.show_in_section !== false,
+                      showImage: true,
+                      showPdf: true,
+                      showVerification: true,
+                      showDate: true,
+                      showIssuer: true,
+                    };
+                    const checked = (ds as any)[item.key] !== false;
+                    return (
+                      <label key={item.key} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium text-[#334155] cursor-pointer">
+                        <span>{item.label}</span>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const val = e.target.checked;
+                            const nextDs = { ...ds, [item.key]: val };
+                            setEditingCert({
+                              ...editingCert,
+                              ...(item.topKey ? { [item.topKey]: val } : {}),
+                              display_settings: nextDs as any,
+                            });
+                          }}
+                          className="w-4 h-4 rounded text-emerald-600"
+                        />
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -997,6 +1126,36 @@ export const AdminCertificationsPage: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {editingCert && cropModalOpen && (editingCert.original_image_url || editingCert.certificate_image_url) && (
+        <InteractiveCropModal
+          isOpen={cropModalOpen}
+          onClose={() => setCropModalOpen(false)}
+          imageUrl={editingCert.original_image_url || editingCert.certificate_image_url || ''}
+          initialPreset="4:3"
+          allowPresets={['free', '1:1', '4:3', 'a4-landscape', 'original']}
+          title="Crop Certificate Image"
+          sectionContext="Certifications"
+          onCropComplete={(res: CropResult) => {
+            setEditingCert({
+              ...editingCert,
+              original_image_url: editingCert.original_image_url || editingCert.certificate_image_url,
+              certificate_image_url: res.dataUrl,
+            });
+            setCropModalOpen(false);
+          }}
+        />
+      )}
+
+      {pdfPreviewTarget && (
+        <PdfViewerModal
+          isOpen={true}
+          onClose={() => setPdfPreviewTarget(null)}
+          documentId={pdfPreviewTarget.id}
+          title={pdfPreviewTarget.title}
+          fileUrl={pdfPreviewTarget.url}
+        />
       )}
     </div>
   );

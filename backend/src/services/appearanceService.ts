@@ -1,6 +1,8 @@
 import { queryPg } from '../database/client';
 import { ValidationError, NotFoundError } from '../utils/errors';
 import { auditService } from '../auth/auditService';
+import { DEFAULT_COLOR_TOKENS, DEFAULT_FONT_ASSIGNMENTS } from '../database/mediaAppearanceSchema';
+import { persistentObjectStorage } from '../storage';
 
 export interface FontItem {
   id: string;
@@ -38,6 +40,8 @@ export interface TypographySettings {
   bodyLineHeight: number;
   headingLetterSpacing: string;
   sectionOverrides: Record<string, any>;
+  assignments?: Record<string, any>;
+  draftAssignments?: Record<string, any>;
   isPublished: boolean;
   version: number;
   updatedAt: string;
@@ -185,7 +189,7 @@ export const appearanceService = {
   // ==========================================
   // 2. TYPOGRAPHY SETTINGS & SECTION OVERRIDES
   // ==========================================
-  async getTypographySettings(): Promise<TypographySettings> {
+  async getTypographySettings(mode: 'published' | 'draft' = 'published'): Promise<TypographySettings> {
     const res = await queryPg(`
       SELECT id, global_font_family, global_font_weight, global_font_size_px,
              global_line_height, global_letter_spacing,
@@ -194,13 +198,14 @@ export const appearanceService = {
              button_font_family, button_font_weight,
              base_font_size_px, type_scale_ratio, heading_line_height,
              body_line_height, heading_letter_spacing, section_overrides,
+             assignments, draft_config, published_config,
              is_published, version, updated_at
       FROM public.site_typography_settings
+      ORDER BY updated_at DESC
       LIMIT 1
     `);
 
     if (!res || res.rows.length === 0) {
-      // Default fallback
       return {
         id: 'default',
         globalFontFamily: 'Inter',
@@ -208,7 +213,7 @@ export const appearanceService = {
         globalFontSizePx: 16,
         globalLineHeight: 1.6,
         globalLetterSpacing: 'normal',
-        fontFamilyHeading: 'Inter',
+        fontFamilyHeading: 'Plus Jakarta Sans',
         fontFamilyBody: 'Inter',
         fontFamilyMono: 'JetBrains Mono',
         headingFontWeight: 700,
@@ -222,6 +227,8 @@ export const appearanceService = {
         bodyLineHeight: 1.6,
         headingLetterSpacing: '-0.02em',
         sectionOverrides: {},
+        assignments: DEFAULT_FONT_ASSIGNMENTS,
+        draftAssignments: DEFAULT_FONT_ASSIGNMENTS,
         isPublished: true,
         version: 1,
         updatedAt: new Date().toISOString(),
@@ -229,27 +236,37 @@ export const appearanceService = {
     }
 
     const r = res.rows[0];
+    const publishedAssignments = { ...DEFAULT_FONT_ASSIGNMENTS, ...(r.assignments || {}) };
+    const draftSource = r.draft_config || {};
+    const draftAssignments = {
+      ...publishedAssignments,
+      ...(draftSource.assignments || {}),
+    };
+    const activeData = mode === 'draft' && r.draft_config ? { ...r, ...r.draft_config } : r;
+
     return {
       id: r.id,
-      globalFontFamily: r.global_font_family || 'Inter',
-      globalFontWeight: Number(r.global_font_weight) || 400,
-      globalFontSizePx: Number(r.global_font_size_px) || 16,
-      globalLineHeight: Number(r.global_line_height) || 1.6,
-      globalLetterSpacing: r.global_letter_spacing || 'normal',
-      fontFamilyHeading: r.font_family_heading || r.global_font_family || 'Inter',
-      fontFamilyBody: r.font_family_body || r.global_font_family || 'Inter',
-      fontFamilyMono: r.font_family_mono || 'JetBrains Mono',
-      headingFontWeight: Number(r.heading_font_weight) || 700,
-      subheadingFontWeight: Number(r.subheading_font_weight) || 600,
-      bodyFontWeight: Number(r.body_font_weight) || 400,
-      buttonFontFamily: r.button_font_family || r.global_font_family || 'Inter',
-      buttonFontWeight: Number(r.button_font_weight) || 600,
-      baseFontSizePx: Number(r.base_font_size_px) || 16,
-      typeScaleRatio: Number(r.type_scale_ratio) || 1.25,
-      headingLineHeight: Number(r.heading_line_height) || 1.25,
-      bodyLineHeight: Number(r.body_line_height) || 1.6,
-      headingLetterSpacing: r.heading_letter_spacing || '-0.02em',
-      sectionOverrides: r.section_overrides || {},
+      globalFontFamily: activeData.globalFontFamily || activeData.global_font_family || 'Inter',
+      globalFontWeight: Number(activeData.globalFontWeight || activeData.global_font_weight) || 400,
+      globalFontSizePx: Number(activeData.globalFontSizePx || activeData.global_font_size_px) || 16,
+      globalLineHeight: Number(activeData.globalLineHeight || activeData.global_line_height) || 1.6,
+      globalLetterSpacing: activeData.globalLetterSpacing || activeData.global_letter_spacing || 'normal',
+      fontFamilyHeading: activeData.fontFamilyHeading || activeData.font_family_heading || 'Plus Jakarta Sans',
+      fontFamilyBody: activeData.fontFamilyBody || activeData.font_family_body || 'Inter',
+      fontFamilyMono: activeData.fontFamilyMono || activeData.font_family_mono || 'JetBrains Mono',
+      headingFontWeight: Number(activeData.headingFontWeight || activeData.heading_font_weight) || 700,
+      subheadingFontWeight: Number(activeData.subheadingFontWeight || activeData.subheading_font_weight) || 600,
+      bodyFontWeight: Number(activeData.bodyFontWeight || activeData.body_font_weight) || 400,
+      buttonFontFamily: activeData.buttonFontFamily || activeData.button_font_family || 'Inter',
+      buttonFontWeight: Number(activeData.buttonFontWeight || activeData.button_font_weight) || 600,
+      baseFontSizePx: Number(activeData.baseFontSizePx || activeData.base_font_size_px) || 16,
+      typeScaleRatio: Number(activeData.typeScaleRatio || activeData.type_scale_ratio) || 1.25,
+      headingLineHeight: Number(activeData.headingLineHeight || activeData.heading_line_height) || 1.25,
+      bodyLineHeight: Number(activeData.bodyLineHeight || activeData.body_line_height) || 1.6,
+      headingLetterSpacing: activeData.headingLetterSpacing || activeData.heading_letter_spacing || '-0.02em',
+      sectionOverrides: activeData.sectionOverrides || activeData.section_overrides || {},
+      assignments: mode === 'draft' ? draftAssignments : publishedAssignments,
+      draftAssignments,
       isPublished: r.is_published ?? true,
       version: Number(r.version) || 1,
       updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : new Date().toISOString(),
@@ -261,7 +278,12 @@ export const appearanceService = {
     publish = true,
     adminEmail = 'System Admin'
   ): Promise<TypographySettings> {
-    const current = await this.getTypographySettings();
+    const current = await this.getTypographySettings(publish ? 'published' : 'draft');
+    const mergedAssignments = {
+      ...DEFAULT_FONT_ASSIGNMENTS,
+      ...(current.assignments || {}),
+      ...(settings.assignments || {}),
+    };
 
     const merged = {
       globalFontFamily: settings.globalFontFamily || current.globalFontFamily,
@@ -269,13 +291,22 @@ export const appearanceService = {
       globalFontSizePx: settings.globalFontSizePx ?? current.globalFontSizePx,
       globalLineHeight: settings.globalLineHeight ?? current.globalLineHeight,
       globalLetterSpacing: settings.globalLetterSpacing || current.globalLetterSpacing,
-      fontFamilyHeading: settings.fontFamilyHeading || current.fontFamilyHeading,
-      fontFamilyBody: settings.fontFamilyBody || current.fontFamilyBody,
+      fontFamilyHeading:
+        settings.fontFamilyHeading ||
+        mergedAssignments.main_heading?.fontFamily ||
+        current.fontFamilyHeading,
+      fontFamilyBody:
+        settings.fontFamilyBody ||
+        mergedAssignments.body?.fontFamily ||
+        current.fontFamilyBody,
       fontFamilyMono: settings.fontFamilyMono || current.fontFamilyMono,
       headingFontWeight: settings.headingFontWeight ?? current.headingFontWeight,
       subheadingFontWeight: settings.subheadingFontWeight ?? current.subheadingFontWeight,
       bodyFontWeight: settings.bodyFontWeight ?? current.bodyFontWeight,
-      buttonFontFamily: settings.buttonFontFamily || current.buttonFontFamily,
+      buttonFontFamily:
+        settings.buttonFontFamily ||
+        mergedAssignments.button?.fontFamily ||
+        current.buttonFontFamily,
       buttonFontWeight: settings.buttonFontWeight ?? current.buttonFontWeight,
       baseFontSizePx: settings.baseFontSizePx ?? current.baseFontSizePx,
       typeScaleRatio: settings.typeScaleRatio ?? current.typeScaleRatio,
@@ -283,11 +314,29 @@ export const appearanceService = {
       bodyLineHeight: settings.bodyLineHeight ?? current.bodyLineHeight,
       headingLetterSpacing: settings.headingLetterSpacing || current.headingLetterSpacing,
       sectionOverrides: settings.sectionOverrides !== undefined ? settings.sectionOverrides : current.sectionOverrides,
+      assignments: mergedAssignments,
       isPublished: publish,
       version: current.version + 1,
     };
 
-    const res = await queryPg(
+    if (!publish) {
+      // Save Draft ONLY without touching published public typography columns!
+      await queryPg(
+        `UPDATE public.site_typography_settings
+         SET draft_config = $1::jsonb,
+             is_published = false,
+             updated_at = NOW()`,
+        [JSON.stringify(merged)]
+      );
+      await auditService.log({
+        action: 'TYPOGRAPHY_DRAFT_UPDATED',
+        resourceType: 'appearance_typography',
+        details: { assignments: mergedAssignments, adminEmail },
+      });
+      return this.getTypographySettings('draft');
+    }
+
+    await queryPg(
       `UPDATE public.site_typography_settings
        SET global_font_family = $1,
            global_font_weight = $2,
@@ -308,10 +357,12 @@ export const appearanceService = {
            body_line_height = $17,
            heading_letter_spacing = $18,
            section_overrides = $19,
-           is_published = $20,
-           version = $21,
-           updated_at = NOW()
-       RETURNING *`,
+           assignments = $20::jsonb,
+           draft_config = $21::jsonb,
+           published_config = $21::jsonb,
+           is_published = true,
+           version = $22,
+           updated_at = NOW()`,
       [
         merged.globalFontFamily,
         merged.globalFontWeight,
@@ -332,23 +383,64 @@ export const appearanceService = {
         merged.bodyLineHeight,
         merged.headingLetterSpacing,
         JSON.stringify(merged.sectionOverrides),
-        merged.isPublished,
+        JSON.stringify(mergedAssignments),
+        JSON.stringify(merged),
         merged.version,
       ]
     );
 
+    // Keep Visual Website Editor design config in sync on Publish
+    await queryPg(
+      `UPDATE public.website_design_settings
+       SET draft_config = jsonb_set(jsonb_set(COALESCE(draft_config, '{}'::jsonb), '{fontHeading}', to_jsonb($1::text)), '{fontBody}', to_jsonb($2::text)),
+           published_config = jsonb_set(jsonb_set(COALESCE(published_config, '{}'::jsonb), '{fontHeading}', to_jsonb($1::text)), '{fontBody}', to_jsonb($2::text)),
+           published_at = NOW(),
+           updated_at = NOW()`,
+      [merged.fontFamilyHeading, merged.fontFamilyBody]
+    );
+
     await auditService.log({
-      action: publish ? 'TYPOGRAPHY_PUBLISHED' : 'TYPOGRAPHY_DRAFT_UPDATED',
+      action: 'TYPOGRAPHY_PUBLISHED',
       resourceType: 'appearance_typography',
       details: {
         globalFont: merged.globalFontFamily,
         version: merged.version,
-        published: publish,
+        published: true,
         adminEmail,
       },
     });
 
-    return this.getTypographySettings();
+    return this.getTypographySettings('published');
+  },
+
+  async uploadCustomFont(payload: {
+    family: string;
+    category?: string;
+    fileName: string;
+    fileData: string;
+    mimeType: string;
+    weights?: number[];
+    adminId?: string | null;
+  }): Promise<FontItem> {
+    if (!payload.family || !payload.fileData) {
+      throw new ValidationError('Font family name and font file payload are required.');
+    }
+    const stored = await persistentObjectStorage.putObject({
+      fileName: payload.fileName,
+      fileData: payload.fileData,
+      mimeType: payload.mimeType || 'font/woff2',
+      category: 'Fonts',
+      adminId: payload.adminId,
+    });
+    return this.addFont({
+      family: payload.family,
+      category: payload.category || 'custom',
+      weights: payload.weights || [400, 500, 600, 700],
+      source: 'custom',
+      fileUrl: stored.publicUrl,
+      fileFormat: stored.fileExtension,
+      license: 'Custom Uploaded Font',
+    });
   },
 
   // ==========================================
@@ -779,6 +871,32 @@ export const appearanceService = {
       details: { themeId: id, themeName: t.name, version: t.version, adminEmail },
     });
 
+    // Synchronize Website Color Settings & Visual Editor design config with newly published theme!
+    const tc = t.colors || {};
+    await this.updateColorSettings(
+      {
+        primary: tc.primary || tc.accent || DEFAULT_COLOR_TOKENS.primary,
+        secondary: tc.secondary || DEFAULT_COLOR_TOKENS.secondary,
+        accent: tc.accent || DEFAULT_COLOR_TOKENS.accent,
+        heading: tc.heading || tc.primary_text || DEFAULT_COLOR_TOKENS.heading,
+        body: tc.body || tc.secondary_text || DEFAULT_COLOR_TOKENS.body,
+        muted: tc.muted || tc.muted_text || DEFAULT_COLOR_TOKENS.muted,
+        background: tc.background || tc.main_bg || DEFAULT_COLOR_TOKENS.background,
+        section_background: tc.section_background || tc.secondary_bg || DEFAULT_COLOR_TOKENS.section_background,
+        card_background: tc.card_background || tc.card_bg || DEFAULT_COLOR_TOKENS.card_background,
+        border: tc.border || DEFAULT_COLOR_TOKENS.border,
+        button_bg: tc.button_bg || tc.primary_button_bg || tc.accent || DEFAULT_COLOR_TOKENS.button_bg,
+        button_text: tc.button_text || tc.primary_button_text || DEFAULT_COLOR_TOKENS.button_text,
+        link: tc.link || tc.link_color || tc.accent || DEFAULT_COLOR_TOKENS.link,
+        hover: tc.hover || tc.accent_hover || DEFAULT_COLOR_TOKENS.hover,
+        selection: tc.selection || tc.accent_light || DEFAULT_COLOR_TOKENS.selection,
+        gradient_start: tc.gradient_start || tc.primary || DEFAULT_COLOR_TOKENS.gradient_start,
+        gradient_end: tc.gradient_end || tc.secondary || DEFAULT_COLOR_TOKENS.gradient_end,
+      },
+      true,
+      adminEmail
+    );
+
     const r = res!.rows[0];
     return {
       id: r.id,
@@ -826,6 +944,198 @@ export const appearanceService = {
     });
 
     return this.publishTheme(record.theme_id, adminEmail);
+  },
+
+  // ==========================================
+  // 5. WEBSITE COLOR SETTINGS (DRAFT & PUBLISH)
+  // ==========================================
+  async getColorSettings(): Promise<{
+    published: Record<string, string>;
+    draft: Record<string, string>;
+    isPublished: boolean;
+    updatedAt: string;
+  }> {
+    const res = await queryPg(
+      `SELECT setting_value, draft_value, is_published, updated_at
+       FROM public.website_color_settings
+       WHERE setting_key = 'global_colors'
+       LIMIT 1`
+    );
+    if (!res || res.rows.length === 0) {
+      return {
+        published: { ...DEFAULT_COLOR_TOKENS },
+        draft: { ...DEFAULT_COLOR_TOKENS },
+        isPublished: true,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    const r = res.rows[0];
+    return {
+      published: { ...DEFAULT_COLOR_TOKENS, ...(r.setting_value || {}) },
+      draft: { ...DEFAULT_COLOR_TOKENS, ...(r.draft_value || r.setting_value || {}) },
+      isPublished: Boolean(r.is_published),
+      updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : new Date().toISOString(),
+    };
+  },
+
+  async updateColorSettings(
+    colors: Record<string, string>,
+    publish = false,
+    adminEmail = 'System Admin'
+  ): Promise<{
+    published: Record<string, string>;
+    draft: Record<string, string>;
+    isPublished: boolean;
+    updatedAt: string;
+  }> {
+    const current = await this.getColorSettings();
+    const nextColors = { ...DEFAULT_COLOR_TOKENS, ...current.draft, ...colors };
+
+    // Validate all non-empty hex colors if provided
+    for (const [k, val] of Object.entries(nextColors)) {
+      if (typeof val === 'string' && val.startsWith('#') && !/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(val.trim())) {
+        throw new ValidationError(`Invalid HEX color code for "${k}": ${val}`);
+      }
+    }
+
+    if (!publish) {
+      await queryPg(
+        `INSERT INTO public.website_color_settings (setting_key, setting_value, draft_value, is_published, updated_by, updated_at)
+         VALUES ('global_colors', $1::jsonb, $2::jsonb, false, $3, NOW())
+         ON CONFLICT (setting_key) DO UPDATE SET
+           draft_value = $2::jsonb,
+           is_published = false,
+           updated_by = $3,
+           updated_at = NOW()`,
+        [JSON.stringify(current.published), JSON.stringify(nextColors), adminEmail]
+      );
+      return this.getColorSettings();
+    }
+
+    await queryPg(
+      `INSERT INTO public.website_color_settings (setting_key, setting_value, draft_value, is_published, updated_by, updated_at)
+       VALUES ('global_colors', $1::jsonb, $1::jsonb, true, $2, NOW())
+       ON CONFLICT (setting_key) DO UPDATE SET
+         setting_value = $1::jsonb,
+         draft_value = $1::jsonb,
+         is_published = true,
+         updated_by = $2,
+         updated_at = NOW()`,
+      [JSON.stringify(nextColors), adminEmail]
+    );
+
+    // Sync active theme colors and visual editor design settings seamlessly
+    const mappedThemeColors = {
+      ...nextColors,
+      main_bg: nextColors.background,
+      secondary_bg: nextColors.section_background,
+      card_bg: nextColors.card_background,
+      primary_text: nextColors.heading,
+      secondary_text: nextColors.body,
+      muted_text: nextColors.muted,
+      accent: nextColors.primary,
+      accent_hover: nextColors.hover,
+      accent_light: nextColors.selection,
+      primary_button_bg: nextColors.button_bg,
+      primary_button_text: nextColors.button_text,
+      link_color: nextColors.link,
+    };
+
+    await queryPg(
+      `UPDATE public.site_themes
+       SET colors = COALESCE(colors, '{}'::jsonb) || $1::jsonb,
+           updated_at = NOW()
+       WHERE is_active = true`,
+      [JSON.stringify(mappedThemeColors)]
+    );
+
+    await queryPg(
+      `UPDATE public.website_design_settings
+       SET draft_config = COALESCE(draft_config, '{}'::jsonb) || jsonb_build_object(
+             'canvasBackground', $1::text,
+             'headingColor', $2::text,
+             'bodyTextColor', $3::text,
+             'primaryColor', $4::text,
+             'secondaryColor', $5::text,
+             'accentColor', $6::text
+           ),
+           published_config = COALESCE(published_config, '{}'::jsonb) || jsonb_build_object(
+             'canvasBackground', $1::text,
+             'headingColor', $2::text,
+             'bodyTextColor', $3::text,
+             'primaryColor', $4::text,
+             'secondaryColor', $5::text,
+             'accentColor', $6::text
+           ),
+           published_at = NOW(),
+           updated_at = NOW()`,
+      [
+        nextColors.background,
+        nextColors.heading,
+        nextColors.body,
+        nextColors.primary,
+        nextColors.secondary,
+        nextColors.accent,
+      ]
+    );
+
+    await auditService.log({
+      action: 'COLORS_PUBLISHED_LIVE',
+      resourceType: 'appearance_colors',
+      details: { primary: nextColors.primary, background: nextColors.background, adminEmail },
+    });
+
+    return this.getColorSettings();
+  },
+
+  async applyThemeDraft(id: string): Promise<SiteTheme> {
+    const existing = await queryPg('SELECT * FROM public.site_themes WHERE id = $1', [id]);
+    if (!existing || existing.rows.length === 0) {
+      throw new NotFoundError('Theme not found.');
+    }
+    const t = existing.rows[0];
+    const themeColors = t.colors || {};
+    await this.updateColorSettings(
+      {
+        primary: themeColors.primary || themeColors.accent || DEFAULT_COLOR_TOKENS.primary,
+        secondary: themeColors.secondary || DEFAULT_COLOR_TOKENS.secondary,
+        accent: themeColors.accent || DEFAULT_COLOR_TOKENS.accent,
+        heading: themeColors.heading || themeColors.primary_text || DEFAULT_COLOR_TOKENS.heading,
+        body: themeColors.body || themeColors.secondary_text || DEFAULT_COLOR_TOKENS.body,
+        muted: themeColors.muted || themeColors.muted_text || DEFAULT_COLOR_TOKENS.muted,
+        background: themeColors.background || themeColors.main_bg || DEFAULT_COLOR_TOKENS.background,
+        section_background: themeColors.section_background || themeColors.secondary_bg || DEFAULT_COLOR_TOKENS.section_background,
+        card_background: themeColors.card_background || themeColors.card_bg || DEFAULT_COLOR_TOKENS.card_background,
+        border: themeColors.border || DEFAULT_COLOR_TOKENS.border,
+        button_bg: themeColors.button_bg || themeColors.primary_button_bg || themeColors.accent || DEFAULT_COLOR_TOKENS.button_bg,
+        button_text: themeColors.button_text || themeColors.primary_button_text || DEFAULT_COLOR_TOKENS.button_text,
+        link: themeColors.link || themeColors.link_color || themeColors.accent || DEFAULT_COLOR_TOKENS.link,
+        hover: themeColors.hover || themeColors.accent_hover || DEFAULT_COLOR_TOKENS.hover,
+        selection: themeColors.selection || themeColors.accent_light || DEFAULT_COLOR_TOKENS.selection,
+        gradient_start: themeColors.gradient_start || themeColors.primary || DEFAULT_COLOR_TOKENS.gradient_start,
+        gradient_end: themeColors.gradient_end || themeColors.secondary || DEFAULT_COLOR_TOKENS.gradient_end,
+      },
+      false,
+      'theme-draft-apply'
+    );
+    return {
+      id: t.id,
+      name: t.name,
+      slug: t.slug,
+      description: t.description,
+      previewImageUrl: t.preview_image_url,
+      isActive: t.is_active,
+      isPreset: t.is_preset,
+      status: t.status,
+      version: t.version,
+      colors: t.colors || {},
+      layout: t.layout || {},
+      visualEffects: t.visual_effects || {},
+      typography: t.typography || {},
+      components: t.components || {},
+      createdAt: t.created_at,
+      updatedAt: t.updated_at,
+    };
   },
 
   async deleteTheme(id: string): Promise<void> {

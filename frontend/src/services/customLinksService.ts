@@ -24,6 +24,9 @@ export interface SocialLinkRecord {
   lastVerifiedAt?: string | null;
   verificationError?: string | null;
   clickCount: number;
+  isDraft?: boolean;
+  isFeatured?: boolean;
+  publishedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -77,6 +80,11 @@ export const customLinksService = {
 
   async reorderLinks(linkIds: string[]): Promise<void> {
     await apiClient.post<any>('/v1/social-links/reorder', { linkIds });
+  },
+
+  async publishLinks(): Promise<{ publishedCount: number }> {
+    const res = await apiClient.post<any>('/v1/social-links/publish');
+    return res.data;
   },
 
   async bulkVisibility(linkIds: string[], isVisible: boolean): Promise<void> {

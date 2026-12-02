@@ -39,7 +39,7 @@ export const ResumeSection: React.FC = () => {
     }
   };
   const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSection, isElementVisible } = useSiteConfig();
   const resumeFont = getSectionFont('resume');
   const cfg = resolveSectionConfig(getSection('resume'), { paddingClass: 'py-28' });
 
@@ -171,6 +171,7 @@ export const ResumeSection: React.FC = () => {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap sm:flex-nowrap gap-3 shrink-0 w-full sm:w-auto">
+                {isElementVisible('resume', 'downloadButton') && (
                 <button
                   type="button"
                   onClick={() => handleDownloadActive(activeResume)}
@@ -180,7 +181,9 @@ export const ResumeSection: React.FC = () => {
                   <Download size={16} />
                   <span>{isDownloading ? 'Preparing PDF...' : 'Download Resume (PDF)'}</span>
                 </button>
+                )}
 
+                {isElementVisible('resume', 'previewCard') && (
                 <button
                   onClick={() => {
                     analyticsTracker.trackDocumentPreview(
@@ -196,6 +199,7 @@ export const ResumeSection: React.FC = () => {
                   <Eye size={16} className="text-indigo-600" />
                   <span>Preview in Browser</span>
                 </button>
+                )}
               </div>
             </div>
           )}

@@ -56,49 +56,8 @@ export const QuickProfileSection: React.FC = () => {
   const { getSection } = useSiteConfig();
   const cfg = resolveSectionConfig(getSection('quick-profile'), { paddingClass: 'py-20' });
 
-  // If no links configured in DB yet, provide verified default platforms
-  const displayLinks = links.length > 0 ? links : [
-    {
-      id: 'default-github',
-      platform: 'GitHub',
-      title: 'GitHub Repositories',
-      url: 'https://github.com',
-      description: 'Explore my open-source code, microservices, and experiments.',
-      badgeText: 'Active',
-      openInNewTab: true,
-      categorySlug: 'coding',
-    },
-    {
-      id: 'default-leetcode',
-      platform: 'LeetCode',
-      title: 'LeetCode Problem Solving',
-      url: 'https://leetcode.com',
-      description: 'Competitive coding, algorithm efficiency, and data structures.',
-      badgeText: 'DSA',
-      openInNewTab: true,
-      categorySlug: 'coding',
-    },
-    {
-      id: 'default-linkedin',
-      platform: 'LinkedIn',
-      title: 'LinkedIn Network',
-      url: 'https://linkedin.com',
-      description: 'Professional engineering network and industry updates.',
-      badgeText: 'Connect',
-      openInNewTab: true,
-      categorySlug: 'social',
-    },
-    {
-      id: 'default-codechef',
-      platform: 'CodeChef',
-      title: 'CodeChef Contests',
-      url: 'https://codechef.com',
-      description: 'Algorithmic competitions and contest problem solving.',
-      badgeText: 'Contests',
-      openInNewTab: true,
-      categorySlug: 'coding',
-    },
-  ];
+  // Strictly read published visible links from Neon Website Links Manager
+  const displayLinks = links.filter((l) => l.isVisible && l.status === 'active');
 
   return (
     <section

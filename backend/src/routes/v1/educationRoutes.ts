@@ -43,6 +43,18 @@ router.delete('/education/:id/achievements/:achievementId', requireAuth, educati
 
 // Documents CRUD
 router.post('/education/:id/documents', requireAuth, educationController.createDocument);
+router.put('/education/:id/documents/:documentId', requireAuth, educationController.updateDocument);
 router.delete('/education/:id/documents/:documentId', requireAuth, educationController.deleteDocument);
+
+// Academic Semesters & Subject-Wise Marks CRUD
+router.post('/education/:id/semesters', requireAuth, educationController.createSemester);
+router.put('/education/:id/semesters/:semesterId', requireAuth, educationController.updateSemester);
+router.delete('/education/:id/semesters/:semesterId', requireAuth, educationController.deleteSemester);
+router.post('/education/:id/semesters/:semesterId/subjects', requireAuth, educationController.addSubject);
+router.delete('/education/:id/semesters/:semesterId/subjects/:subjectId', requireAuth, educationController.deleteSubject);
+
+// Education Media Gallery CRUD
+router.post('/education/:id/media', requireAuth, educationController.addEducationMedia);
+router.delete('/education/:id/media/:mediaId', requireAuth, educationController.deleteEducationMedia);
 
 export default router;

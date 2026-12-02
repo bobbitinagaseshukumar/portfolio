@@ -23,12 +23,19 @@ import {
   Monitor,
   AlertTriangle,
   Star,
+  Film,
+  FileText,
+  Link2,
+  Lightbulb,
+  Sliders,
 } from 'lucide-react';
 import { projectsService } from '../../services/projectsService';
 import type { ProjectRecord, ProjectCategory, ProjectImage } from '../../services/projectsService';
 import TechIcon from '../../components/TechIcon';
 import { UniversalUploadField } from '../components/UniversalUploadField';
 import { UniversalGalleryUploader } from '../components/UniversalGalleryUploader';
+import { ProjectIdeasPanel } from '../components/ProjectIdeasPanel';
+import { PdfViewerModal } from '../components/PdfViewerModal';
 
 export const AdminProjectsPage: React.FC = () => {
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
@@ -43,12 +50,20 @@ export const AdminProjectsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
   // Modals state
+  const [pageView, setPageView] = useState<'catalog' | 'ideas'>('catalog');
+  const [drawerTab, setDrawerTab] = useState<'overview' | 'images' | 'videos' | 'documents' | 'visibility'>('overview');
   const [editingProject, setEditingProject] = useState<Partial<ProjectRecord> | null>(null);
   const [previewProject, setPreviewProject] = useState<ProjectRecord | null>(null);
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState<boolean>(false);
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [pdfPreview, setPdfPreview] = useState<{ id: string; title: string; url: string } | null>(null);
+
+  // Nested media/links input helpers
+  const [videoForm, setVideoForm] = useState({ title: '', video_url: '', source_type: 'custom_url', duration_label: '', is_featured: false });
+  const [docForm, setDocForm] = useState({ title: '', file_url: '', is_private: false });
+  const [linkForm, setLinkForm] = useState({ label: '', url: '', icon_key: 'github' });
 
   // Form input helper states
   const [techInput, setTechInput] = useState<string>('');
@@ -197,19 +212,36 @@ export const AdminProjectsPage: React.FC = () => {
       future_improvements: '',
       is_featured: false,
       is_visible: true,
+      show_on_homepage: true,
+      show_on_projects_page: true,
       is_draft: false,
       is_archived: false,
       status: 'published',
+      display_settings: {
+        showThumbnail: true,
+        showGallery: true,
+        showVideos: true,
+        showDocuments: true,
+        showTechStack: true,
+        showStatusBadge: true,
+        showLinks: true,
+        showCaseStudy: true,
+      },
       technologies: ['TypeScript', 'React'],
       features: [],
       images: [],
+      videos: [],
+      documents: [],
+      links: [],
     });
+    setDrawerTab('overview');
     setTechInput('');
     setFeatureInput('');
   };
 
   const openEditModal = (proj: ProjectRecord) => {
     setEditingProject({ ...JSON.parse(JSON.stringify(proj)) });
+    setDrawerTab('overview');
     setTechInput('');
     setFeatureInput('');
   };
@@ -338,9 +370,31 @@ export const AdminProjectsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center bg-[#F1F5F9] p-1 rounded-xl border border-[#CBD5E1]">
+            <button
+              type="button"
+              onClick={() => setPageView('catalog')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
+                pageView === 'catalog' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
+              }`}
+            >
+              <FolderKanban className="w-3.5 h-3.5 text-emerald-600" />
+              Projects Catalog ({projects.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setPageView('ideas')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all ${
+                pageView === 'ideas' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
+              }`}
+            >
+              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+              Ideas &amp; Case Studies
+            </button>
+          </div>
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] hover:text-white border border-[#CBD5E1] text-sm font-medium transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] border border-[#CBD5E1] text-sm font-medium transition-colors flex items-center gap-2"
           >
             <Layers className="w-4 h-4 text-emerald-600" />
             Categories ({categories.length})
@@ -362,6 +416,28 @@ export const AdminProjectsPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {pageView === 'ideas' && (
+        <ProjectIdeasPanel
+          onSuccess={triggerSuccess}
+          onError={(m) => setError(m)}
+          onConvertToProject={(draft) => {
+            setPageView('catalog');
+            setEditingProject({
+              ...draft,
+              category_id: categories[0]?.id,
+              category: categories[0]?.name || 'Full-Stack Web',
+              is_visible: true,
+              show_on_homepage: true,
+              show_on_projects_page: true,
+            });
+            setDrawerTab('overview');
+          }}
+        />
+      )}
+
+      {pageView === 'catalog' && (
+        <>
 
       {/* Alert Messages */}
       {error && (
@@ -638,6 +714,8 @@ export const AdminProjectsPage: React.FC = () => {
           ))}
         </div>
       )}
+        </>
+      )}
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmationId && (
@@ -848,10 +926,11 @@ export const AdminProjectsPage: React.FC = () => {
                   {editingProject.id ? 'Edit Project' : 'Add New Portfolio Project'}
                 </h2>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Complete technical specification, media, and architectural highlights.
+                  Complete technical specification, multi-media gallery, videos, PDFs, links &amp; display settings.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setEditingProject(null)}
                 className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg bg-[#F1F5F9]"
               >
@@ -859,8 +938,40 @@ export const AdminProjectsPage: React.FC = () => {
               </button>
             </div>
 
+            {/* Drawer Tab Bar */}
+            <div className="flex items-center gap-1 px-5 pt-2.5 border-b border-[#E2E8F0] bg-[#F8FAFC] overflow-x-auto shrink-0">
+              {(
+                [
+                  { id: 'overview', label: 'Details & Case Study', icon: FolderKanban },
+                  { id: 'images', label: `Images & Crop (${(editingProject.images || []).length})`, icon: ImageIcon },
+                  { id: 'videos', label: `Videos (${(editingProject.videos || []).length})`, icon: Film },
+                  { id: 'documents', label: `Documents (${(editingProject.documents || []).length})`, icon: FileText },
+                  { id: 'visibility', label: 'Links & Visibility', icon: Sliders },
+                ] as const
+              ).map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setDrawerTab(t.id)}
+                    className={`px-3 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                      drawerTab === t.id
+                        ? 'border-emerald-600 text-emerald-700 bg-white rounded-t-lg'
+                        : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Drawer Form Body */}
             <form onSubmit={handleSaveProject} className="flex-1 overflow-y-auto p-6 space-y-6">
+              {drawerTab === 'overview' && (
+                <>
               {/* 1. Basic Info */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
@@ -1029,10 +1140,14 @@ export const AdminProjectsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 3. Media & URLs */}
-              <div className="space-y-4">
+                </>
+              )}
+
+              {drawerTab === 'overview' && null}
+              {drawerTab === 'images' && (
+              <div className="space-y-6">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
-                  3. Media & External Links
+                  Thumbnail, Banner &amp; Multi-Image Gallery (Mandatory Crop Enabled)
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -1060,8 +1175,440 @@ export const AdminProjectsPage: React.FC = () => {
                     />
                   </div>
                 </div>
+                <UniversalGalleryUploader
+                  label="Project Gallery & Screenshots"
+                  sectionContext="Project Gallery"
+                  aspectRatio="16:9"
+                  items={(editingProject.images || []).map((img, idx) => ({
+                    id: img.id || `img-${idx}`,
+                    url: img.image_url,
+                    caption: img.caption || '',
+                    altText: img.alt_text || '',
+                    isCover: Boolean(img.is_cover),
+                    order: img.display_order ?? idx,
+                  }))}
+                  onChange={async (items) => {
+                    const prevImages = editingProject.images || [];
+                    const prevIds = new Set(prevImages.map((p) => p.id));
+                    const nextIds = new Set(items.map((i) => i.id));
+                    if (editingProject.id) {
+                      for (const oldImg of prevImages) {
+                        if (!nextIds.has(oldImg.id) && oldImg.id && !oldImg.id.startsWith('img-')) {
+                          try {
+                            await projectsService.deleteProjectImage(editingProject.id, oldImg.id);
+                          } catch {}
+                        }
+                      }
+                      for (const item of items) {
+                        if (!prevIds.has(item.id) || item.id.startsWith('img-')) {
+                          try {
+                            const saved = await projectsService.uploadProjectImage(editingProject.id, {
+                              imageUrl: item.url,
+                              altText: item.altText || editingProject.title || 'Project image',
+                              caption: item.caption || '',
+                              isCover: Boolean(item.isCover),
+                            });
+                            item.id = saved.id;
+                          } catch {}
+                        }
+                      }
+                    }
+                    const updatedImages: ProjectImage[] = items.map((item, idx) => ({
+                      id: item.id,
+                      project_id: editingProject.id || '',
+                      image_url: item.url,
+                      alt_text: item.altText || editingProject.title || 'Project image',
+                      caption: item.caption || '',
+                      is_cover: Boolean(item.isCover),
+                      display_order: idx,
+                    }));
+                    const coverItem = items.find((i) => i.isCover);
+                    setEditingProject({
+                      ...editingProject,
+                      images: updatedImages,
+                      cover_image_url: coverItem ? coverItem.url : editingProject.cover_image_url,
+                    });
+                  }}
+                />
+              </div>
+              )}
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {drawerTab === 'videos' && (
+                <div className="space-y-6">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
+                    Project Demo Videos &amp; Walk-throughs
+                  </h3>
+                  <UniversalUploadField
+                    label="Primary Demo Video URL"
+                    helperText="Direct MP4/WebM streaming URL or YouTube/Vimeo/Loom link"
+                    type="video"
+                    sectionContext="Projects"
+                    value={editingProject.demo_video_url || ''}
+                    onChange={(url) => setEditingProject({ ...editingProject, demo_video_url: url })}
+                  />
+
+                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+                    <div className="text-xs font-bold text-[#0F172A]">Add Video to Multi-Video Showcase</div>
+                    {!editingProject.id && (
+                      <p className="text-[11px] text-amber-600 font-mono">
+                        Save the project once first to attach extra playlist videos directly to Neon PostgreSQL.
+                      </p>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Video title (e.g. Architecture Walkthrough)"
+                        value={videoForm.title}
+                        onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
+                        className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs"
+                      />
+                      <select
+                        value={videoForm.source_type}
+                        onChange={(e) => setVideoForm({ ...videoForm, source_type: e.target.value })}
+                        className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs"
+                      >
+                        <option value="custom_url">Direct MP4 / WebM / CDN URL</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="vimeo">Vimeo</option>
+                        <option value="loom">Loom</option>
+                      </select>
+                      <input
+                        type="url"
+                        placeholder="Video URL (https://...)"
+                        value={videoForm.video_url}
+                        onChange={(e) => setVideoForm({ ...videoForm, video_url: e.target.value })}
+                        className="sm:col-span-2 px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Duration label (e.g. 03:20)"
+                        value={videoForm.duration_label}
+                        onChange={(e) => setVideoForm({ ...videoForm, duration_label: e.target.value })}
+                        className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs"
+                      />
+                      <label className="flex items-center gap-2 text-xs text-[#334155]">
+                        <input
+                          type="checkbox"
+                          checked={videoForm.is_featured}
+                          onChange={(e) => setVideoForm({ ...videoForm, is_featured: e.target.checked })}
+                        />
+                        <span>Set as Featured Video</span>
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!editingProject.id || !videoForm.title.trim() || !videoForm.video_url.trim()}
+                      onClick={async () => {
+                        if (!editingProject.id) return;
+                        try {
+                          const created = await projectsService.addProjectVideo(editingProject.id, videoForm as any);
+                          setEditingProject({
+                            ...editingProject,
+                            videos: [...(editingProject.videos || []), created],
+                          });
+                          setVideoForm({ title: '', video_url: '', source_type: 'custom_url', duration_label: '', is_featured: false });
+                          triggerSuccess('Project video attached');
+                        } catch (err: any) {
+                          setError(err.message);
+                        }
+                      }}
+                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Add Video Entry
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {(editingProject.videos || []).map((v) => (
+                      <div key={v.id} className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                        <div className="min-w-0 pr-3">
+                          <div className="text-xs font-bold text-[#0F172A] flex items-center gap-2">
+                            <Film className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                            <span className="truncate">{v.title}</span>
+                            {v.is_featured && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-mono">
+                                Featured
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] font-mono text-[#64748B] truncate">{v.video_url}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!editingProject.id) return;
+                            await projectsService.deleteProjectVideo(editingProject.id, v.id);
+                            setEditingProject({
+                              ...editingProject,
+                              videos: (editingProject.videos || []).filter((item) => item.id !== v.id),
+                            });
+                          }}
+                          className="p-1.5 text-[#64748B] hover:text-rose-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {drawerTab === 'documents' && (
+                <div className="space-y-6">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
+                    Technical Specifications, Case Study PDFs &amp; Architecture Docs
+                  </h3>
+                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+                    {!editingProject.id && (
+                      <p className="text-[11px] text-amber-600 font-mono">
+                        Save the project once first to attach downloadable documents.
+                      </p>
+                    )}
+                    <input
+                      type="text"
+                      placeholder="Document title (e.g. System Architecture Whitepaper)"
+                      value={docForm.title}
+                      onChange={(e) => setDocForm({ ...docForm, title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs"
+                    />
+                    <UniversalUploadField
+                      label="PDF or Specification Document"
+                      type="document"
+                      sectionContext="Projects"
+                      value={docForm.file_url}
+                      onChange={(url) => setDocForm({ ...docForm, file_url: url })}
+                    />
+                    <label className="flex items-center gap-2 text-xs text-[#334155]">
+                      <input
+                        type="checkbox"
+                        checked={docForm.is_private}
+                        onChange={(e) => setDocForm({ ...docForm, is_private: e.target.checked })}
+                      />
+                      <span>Keep Private (Admin only, hidden from public project modal)</span>
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!editingProject.id || !docForm.title.trim() || !docForm.file_url.trim()}
+                      onClick={async () => {
+                        if (!editingProject.id) return;
+                        try {
+                          const created = await projectsService.addProjectDocument(editingProject.id, docForm);
+                          setEditingProject({
+                            ...editingProject,
+                            documents: [...(editingProject.documents || []), created],
+                          });
+                          setDocForm({ title: '', file_url: '', is_private: false });
+                          triggerSuccess('Document attached');
+                        } catch (err: any) {
+                          setError(err.message);
+                        }
+                      }}
+                      className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Attach Document
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {(editingProject.documents || []).map((d) => (
+                      <div key={d.id} className="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-[#0F172A] truncate">
+                              {d.title}{' '}
+                              {d.is_private && (
+                                <span className="text-[10px] font-mono text-amber-600 ml-1">(Private)</span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-mono text-[#64748B] truncate">{d.file_url}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setPdfPreview({ id: d.id, title: d.title, url: d.file_url })}
+                            className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg"
+                            title="Preview Document"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!editingProject.id) return;
+                              await projectsService.deleteProjectDocument(editingProject.id, d.id);
+                              setEditingProject({
+                                ...editingProject,
+                                documents: (editingProject.documents || []).filter((x) => x.id !== d.id),
+                              });
+                            }}
+                            className="p-1.5 text-[#64748B] hover:text-rose-600 rounded-lg"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {drawerTab === 'visibility' && (
+                <div className="space-y-6">
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
+                      Placement &amp; Separate Visibility Controls
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer">
+                        <span>Show on Homepage Section</span>
+                        <input
+                          type="checkbox"
+                          checked={editingProject.show_on_homepage !== false}
+                          onChange={(e) => setEditingProject({ ...editingProject, show_on_homepage: e.target.checked })}
+                          className="w-4 h-4 rounded text-emerald-600"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] cursor-pointer">
+                        <span>Show on Projects Page</span>
+                        <input
+                          type="checkbox"
+                          checked={editingProject.show_on_projects_page !== false}
+                          onChange={(e) => setEditingProject({ ...editingProject, show_on_projects_page: e.target.checked })}
+                          className="w-4 h-4 rounded text-emerald-600"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
+                      Per-Project Public Element Visibility
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        { key: 'showThumbnail', label: 'Show Thumbnail Card Image' },
+                        { key: 'showGallery', label: 'Show Gallery Screenshots' },
+                        { key: 'showVideos', label: 'Show Videos Section' },
+                        { key: 'showDocuments', label: 'Show Public Documents' },
+                        { key: 'showTechStack', label: 'Show Tech Stack Badges' },
+                        { key: 'showStatusBadge', label: 'Show Project Status Badge' },
+                        { key: 'showLinks', label: 'Show External Links' },
+                        { key: 'showCaseStudy', label: 'Show Case Study Details' },
+                      ].map((item) => {
+                        const ds = editingProject.display_settings || {
+                          showThumbnail: true,
+                          showGallery: true,
+                          showVideos: true,
+                          showDocuments: true,
+                          showTechStack: true,
+                          showStatusBadge: true,
+                          showLinks: true,
+                          showCaseStudy: true,
+                        };
+                        return (
+                          <label key={item.key} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-medium text-[#334155] cursor-pointer">
+                            <span>{item.label}</span>
+                            <input
+                              type="checkbox"
+                              checked={(ds as any)[item.key] !== false}
+                              onChange={(e) =>
+                                setEditingProject({
+                                  ...editingProject,
+                                  display_settings: { ...ds, [item.key]: e.target.checked } as any,
+                                })
+                              }
+                              className="w-4 h-4 rounded text-emerald-600"
+                            />
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
+                      Project Links Manager (GitHub, Docs, API Docs, Live Demo, Custom)
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <select
+                        value={linkForm.icon_key}
+                        onChange={(e) => setLinkForm({ ...linkForm, icon_key: e.target.value })}
+                        className="px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs"
+                      >
+                        <option value="github">GitHub</option>
+                        <option value="globe">Live Demo</option>
+                        <option value="book">Documentation</option>
+                        <option value="code">API Docs</option>
+                        <option value="film">Video Demo</option>
+                        <option value="file">Case Study</option>
+                        <option value="link">Custom Link</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Label (e.g. API Docs)"
+                        value={linkForm.label}
+                        onChange={(e) => setLinkForm({ ...linkForm, label: e.target.value })}
+                        className="px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs"
+                      />
+                      <input
+                        type="url"
+                        placeholder="https://..."
+                        value={linkForm.url}
+                        onChange={(e) => setLinkForm({ ...linkForm, url: e.target.value })}
+                        className="px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs"
+                      />
+                      <button
+                        type="button"
+                        disabled={!editingProject.id || !linkForm.label.trim() || !linkForm.url.trim()}
+                        onClick={async () => {
+                          if (!editingProject.id) return;
+                          const created = await projectsService.addProjectLink(editingProject.id, linkForm);
+                          setEditingProject({
+                            ...editingProject,
+                            links: [...(editingProject.links || []), created],
+                          });
+                          setLinkForm({ label: '', url: '', icon_key: 'github' });
+                          triggerSuccess('Project link added');
+                        }}
+                        className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Add Link
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {(editingProject.links || []).map((l) => (
+                        <div key={l.id} className="flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Link2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                            <span className="font-semibold text-[#0F172A]">{l.label}</span>
+                            <span className="text-[#64748B] truncate font-mono">{l.url}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!editingProject.id) return;
+                              await projectsService.deleteProjectLink(editingProject.id, l.id);
+                              setEditingProject({
+                                ...editingProject,
+                                links: (editingProject.links || []).filter((x) => x.id !== l.id),
+                              });
+                            }}
+                            className="p-1 text-[#64748B] hover:text-rose-600"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {drawerTab === 'overview' && (
+                <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-[#334155] mb-1">GitHub Repo URL</label>
                     <input
@@ -1094,23 +1641,12 @@ export const AdminProjectsPage: React.FC = () => {
                       className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:border-emerald-500"
                     />
                   </div>
-                  <div>
-                    <UniversalUploadField
-                      label="Demo Video / Preview"
-                      helperText="Video file (MP4, WebM) or paste URL"
-                      type="video"
-                      sectionContext="Projects"
-                      value={editingProject.demo_video_url || ''}
-                      onChange={(url) => setEditingProject({ ...editingProject, demo_video_url: url })}
-                    />
-                  </div>
                 </div>
-              </div>
 
               {/* 4. Technologies & Skills */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
-                  4. Technologies & Tools
+                  3. Technologies &amp; Tools
                 </h3>
                 <div className="flex gap-2">
                   <input
@@ -1158,7 +1694,7 @@ export const AdminProjectsPage: React.FC = () => {
               {/* 5. Key Highlights / Features */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
-                  5. Key Features & Highlights
+                  4. Key Features &amp; Highlights
                 </h3>
                 <div className="flex gap-2">
                   <input
@@ -1208,7 +1744,7 @@ export const AdminProjectsPage: React.FC = () => {
               {/* 6. Challenges & Solutions */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 border-b border-[#E2E8F0] pb-1">
-                  6. Engineering Case Study (Challenges & Solutions)
+                  5. Engineering Case Study (Challenges &amp; Solutions)
                 </h3>
                 <div>
                   <label className="block text-xs font-medium text-amber-600 mb-1">Engineering Challenges</label>
@@ -1231,40 +1767,8 @@ export const AdminProjectsPage: React.FC = () => {
                   />
                 </div>
               </div>
-
-              {/* 7. Gallery Images */}
-              <div className="space-y-4">
-                <UniversalGalleryUploader
-                  label="Project Gallery & Screenshots"
-                  sectionContext="Project Gallery"
-                  aspectRatio="16:9"
-                  items={(editingProject.images || []).map((img, idx) => ({
-                    id: img.id || `img-${idx}`,
-                    url: img.image_url,
-                    caption: img.caption || '',
-                    altText: img.alt_text || '',
-                    isCover: Boolean(img.is_cover),
-                    order: img.display_order ?? idx,
-                  }))}
-                  onChange={(items) => {
-                    const updatedImages: ProjectImage[] = items.map((item, idx) => ({
-                      id: item.id.startsWith('img-') ? crypto.randomUUID() : item.id,
-                      project_id: editingProject.id || '',
-                      image_url: item.url,
-                      alt_text: item.altText || editingProject.title || 'Project image',
-                      caption: item.caption || '',
-                      is_cover: Boolean(item.isCover),
-                      display_order: idx,
-                    }));
-                    const coverItem = items.find((i) => i.isCover);
-                    setEditingProject({
-                      ...editingProject,
-                      images: updatedImages,
-                      cover_image_url: coverItem ? coverItem.url : editingProject.cover_image_url,
-                    });
-                  }}
-                />
-              </div>
+              </>
+              )}
 
               {/* Drawer Footer Actions */}
               <div className="sticky bottom-0 bg-white border-t border-[#E2E8F0] pt-4 flex items-center justify-end gap-3">
@@ -1355,6 +1859,16 @@ export const AdminProjectsPage: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {pdfPreview && (
+        <PdfViewerModal
+          isOpen={true}
+          onClose={() => setPdfPreview(null)}
+          documentId={pdfPreview.id}
+          title={pdfPreview.title}
+          fileUrl={pdfPreview.url}
+        />
       )}
     </div>
   );

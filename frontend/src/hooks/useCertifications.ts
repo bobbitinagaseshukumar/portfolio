@@ -2,7 +2,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { certificationsService } from '../services/certificationsService';
 import type { CertificationRecord } from '../services/certificationsService';
 
-export function useCertifications(options?: { category?: string; search?: string; featured?: boolean }) {
+export function useCertifications(options?: {
+  category?: string;
+  search?: string;
+  featured?: boolean;
+  placement?: 'homepage' | 'section';
+}) {
   const [certifications, setCertifications] = useState<CertificationRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +23,7 @@ export function useCertifications(options?: { category?: string; search?: string
     } finally {
       setIsLoading(false);
     }
-  }, [options?.category, options?.search, options?.featured]);
+  }, [options?.category, options?.search, options?.featured, options?.placement]);
 
   useEffect(() => {
     fetchCertifications();

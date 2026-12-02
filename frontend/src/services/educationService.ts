@@ -13,16 +13,91 @@ export interface EducationAchievement {
   createdAt?: string;
 }
 
+export interface EducationDocumentVersion {
+  version: number;
+  fileUrl: string;
+  mimeType: string;
+  fileSize: number;
+  uploadedAt: string;
+  note?: string;
+}
+
 export interface EducationDocument {
   id: string;
   educationId: string;
+  semesterId?: string | null;
   title: string;
   fileUrl: string;
+  originalImageUrl?: string;
   fileType: string;
   fileSize: number;
+  examType?: string;
+  academicYear?: string;
+  description?: string;
   isPrivate: boolean;
+  isVisible?: boolean;
   mimeType: string;
+  versions?: EducationDocumentVersion[];
   createdAt?: string;
+}
+
+export interface SemesterSubject {
+  id: string;
+  semesterId: string;
+  educationId: string;
+  subjectName: string;
+  subjectCode?: string;
+  internalMarks: number;
+  externalMarks: number;
+  maxMarks: number;
+  obtainedMarks: number;
+  credits?: number;
+  grade?: string;
+  status: string;
+  displayOrder: number;
+}
+
+export interface AcademicSemester {
+  id: string;
+  educationId: string;
+  semesterNumber: number;
+  title: string;
+  academicYear?: string;
+  examType: string;
+  totalSubjects: number;
+  maximumMarks: number;
+  obtainedMarks: number;
+  percentage: number;
+  gpaSgpa: number;
+  resultStatus: string;
+  examDate?: string;
+  notes?: string;
+  isVisible: boolean;
+  displayOrder: number;
+  subjects: SemesterSubject[];
+}
+
+export interface EducationMediaItem {
+  id: string;
+  educationId: string;
+  title?: string;
+  caption?: string;
+  imageUrl: string;
+  originalImageUrl?: string;
+  isVisible: boolean;
+  displayOrder: number;
+}
+
+export interface EducationDisplaySettings {
+  showSection: boolean;
+  showInstitution: boolean;
+  showCgpa: boolean;
+  showSemesterMarks: boolean;
+  showSubjectMarks: boolean;
+  showMarksheets: boolean;
+  showCertificates: boolean;
+  showImages: boolean;
+  showTimeline: boolean;
 }
 
 export interface EducationRecord {
@@ -43,188 +118,108 @@ export interface EducationRecord {
   relevantSubjects: string[];
   displayOrder: number;
   isVisible: boolean;
+  showOnHomepage?: boolean;
+  showOnAbout?: boolean;
   isPublished: boolean;
   isDraft: boolean;
   isArchived: boolean;
+  displaySettings?: EducationDisplaySettings;
   achievements: EducationAchievement[];
   documents: EducationDocument[];
+  semesters?: AcademicSemester[];
+  media?: EducationMediaItem[];
   createdAt: string;
   updatedAt: string;
 }
 
 export const educationService = {
-  /**
-   * Public: Retrieve published education records
-   */
   async getPublicEducation(): Promise<EducationRecord[]> {
     const res = await apiClient.get<any>('/v1/education');
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to fetch public academic records');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to fetch public academic records');
     return res.data;
   },
 
-  /**
-   * Public: Retrieve single record
-   */
   async getPublicEducationById(id: string): Promise<EducationRecord> {
     const res = await apiClient.get<any>(`/v1/education/${id}`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to fetch academic record');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to fetch academic record');
     return res.data;
   },
 
-  /**
-   * Protected: Admin retrieve all records
-   */
   async getAdminEducation(): Promise<EducationRecord[]> {
     const res = await apiClient.get<any>('/v1/education/admin/all');
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to fetch administrative records');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to fetch administrative records');
     return res.data;
   },
 
-  /**
-   * Protected: Admin retrieve single record
-   */
   async getAdminEducationById(id: string): Promise<EducationRecord> {
     const res = await apiClient.get<any>(`/v1/education/admin/${id}`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to fetch education record');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to fetch education record');
     return res.data;
   },
 
-  /**
-   * Protected: Create new record
-   */
   async createEducation(data: Partial<EducationRecord>): Promise<EducationRecord> {
     const res = await apiClient.post<any>('/v1/education', data);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to create education record');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to create education record');
     return res.data;
   },
 
-  /**
-   * Protected: Update record
-   */
   async updateEducation(id: string, updates: Partial<EducationRecord>): Promise<EducationRecord> {
     const res = await apiClient.put<any>(`/v1/education/${id}`, updates);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to update education record');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to update education record');
     return res.data;
   },
 
-  /**
-   * Protected: Delete record
-   */
   async deleteEducation(id: string): Promise<{ id: string }> {
     const res = await apiClient.delete<any>(`/v1/education/${id}`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to delete education record');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to delete education record');
     return res.data;
   },
 
-  /**
-   * Protected: Batch reorder
-   */
   async reorderEducation(orderList: { id: string; displayOrder: number }[]): Promise<EducationRecord[]> {
     const res = await apiClient.put<any>('/v1/education/reorder', { orderList });
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to reorder education records');
-    }
+    if (!res?.data) throw new ApiError(res?.message || 'Failed to reorder education records');
     return res.data;
   },
 
-  /**
-   * Protected: Publish record
-   */
   async publishEducation(id: string): Promise<EducationRecord> {
     const res = await apiClient.post<any>(`/v1/education/${id}/publish`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to publish education record');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Unpublish record
-   */
   async unpublishEducation(id: string): Promise<EducationRecord> {
     const res = await apiClient.post<any>(`/v1/education/${id}/unpublish`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to unpublish education record');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Archive record
-   */
   async archiveEducation(id: string): Promise<EducationRecord> {
     const res = await apiClient.post<any>(`/v1/education/${id}/archive`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to archive education record');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Restore archived record
-   */
   async restoreEducation(id: string): Promise<EducationRecord> {
     const res = await apiClient.post<any>(`/v1/education/${id}/restore`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to restore archived education record');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Create achievement
-   */
   async createAchievement(educationId: string, data: Partial<EducationAchievement>): Promise<EducationAchievement> {
     const res = await apiClient.post<any>(`/v1/education/${educationId}/achievements`, data);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to add academic achievement');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Update achievement
-   */
   async updateAchievement(
     educationId: string,
     achievementId: string,
     data: Partial<EducationAchievement>
   ): Promise<EducationAchievement> {
     const res = await apiClient.put<any>(`/v1/education/${educationId}/achievements/${achievementId}`, data);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to update academic achievement');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Delete achievement
-   */
   async deleteAchievement(educationId: string, achievementId: string): Promise<{ id: string }> {
     const res = await apiClient.delete<any>(`/v1/education/${educationId}/achievements/${achievementId}`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to delete academic achievement');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Upload file asset
-   */
   async uploadFile(
     fileData: string,
     fileName: string,
@@ -237,42 +232,61 @@ export const educationService = {
       mimeType,
       fileCategory,
     });
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to upload educational file');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Create document metadata
-   */
   async createDocument(educationId: string, data: Partial<EducationDocument>): Promise<EducationDocument> {
     const res = await apiClient.post<any>(`/v1/education/${educationId}/documents`, data);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to add document metadata');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Delete document
-   */
+  async updateDocument(educationId: string, documentId: string, data: Partial<EducationDocument>): Promise<EducationDocument> {
+    const res = await apiClient.put<any>(`/v1/education/${educationId}/documents/${documentId}`, data);
+    return res.data;
+  },
+
   async deleteDocument(educationId: string, documentId: string): Promise<{ id: string }> {
     const res = await apiClient.delete<any>(`/v1/education/${educationId}/documents/${documentId}`);
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to delete document metadata');
-    }
     return res.data;
   },
 
-  /**
-   * Protected: Restore default baseline
-   */
+  async createSemester(educationId: string, data: Partial<AcademicSemester>): Promise<AcademicSemester> {
+    const res = await apiClient.post<any>(`/v1/education/${educationId}/semesters`, data);
+    return res.data;
+  },
+
+  async updateSemester(educationId: string, semesterId: string, data: Partial<AcademicSemester>): Promise<AcademicSemester> {
+    const res = await apiClient.put<any>(`/v1/education/${educationId}/semesters/${semesterId}`, data);
+    return res.data;
+  },
+
+  async deleteSemester(educationId: string, semesterId: string): Promise<{ id: string }> {
+    const res = await apiClient.delete<any>(`/v1/education/${educationId}/semesters/${semesterId}`);
+    return res.data;
+  },
+
+  async addSubject(educationId: string, semesterId: string, data: Partial<SemesterSubject>): Promise<SemesterSubject> {
+    const res = await apiClient.post<any>(`/v1/education/${educationId}/semesters/${semesterId}/subjects`, data);
+    return res.data;
+  },
+
+  async deleteSubject(educationId: string, semesterId: string, subjectId: string): Promise<{ id: string }> {
+    const res = await apiClient.delete<any>(`/v1/education/${educationId}/semesters/${semesterId}/subjects/${subjectId}`);
+    return res.data;
+  },
+
+  async addEducationMedia(educationId: string, data: Partial<EducationMediaItem>): Promise<EducationMediaItem> {
+    const res = await apiClient.post<any>(`/v1/education/${educationId}/media`, data);
+    return res.data;
+  },
+
+  async deleteEducationMedia(educationId: string, mediaId: string): Promise<{ id: string }> {
+    const res = await apiClient.delete<any>(`/v1/education/${educationId}/media/${mediaId}`);
+    return res.data;
+  },
+
   async restoreDefaults(): Promise<EducationRecord[]> {
     const res = await apiClient.post<any>('/v1/education/restore-default');
-    if (!res?.data) {
-      throw new ApiError(res?.message || 'Failed to restore baseline academic records');
-    }
     return res.data;
   },
 };

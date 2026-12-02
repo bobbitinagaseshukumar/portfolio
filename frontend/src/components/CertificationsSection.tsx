@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   ExternalLink,
   Eye,
@@ -13,13 +14,16 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { resolveSectionConfig } from '../utils/sectionOverrides';
 
 export const CertificationsSection: React.FC = () => {
+  const { pathname } = useLocation();
+  const isDedicatedPage = pathname.toLowerCase().startsWith('/certifications');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [previewCert, setPreviewCert] = useState<CertificationRecord | null>(null);
   const { certifications, isLoading } = useCertifications({
     category: selectedCategory !== 'all' ? selectedCategory : undefined,
+    placement: isDedicatedPage ? 'section' : 'homepage',
   });
   const { getSectionFont } = useAppearance();
-  const { getSection } = useSiteConfig();
+  const { getSection, isElementVisible } = useSiteConfig();
   const certFont = getSectionFont('certifications');
   const cfg = resolveSectionConfig(getSection('certifications'), { paddingClass: 'py-28' });
 
@@ -118,6 +122,7 @@ export const CertificationsSection: React.FC = () => {
                   </div>
 
                   {/* Thumbnail / Issuer icon */}
+                  {isElementVisible('certifications', 'issuerLogos') && c.display_settings?.showIssuer !== false && (
                   <div className="flex items-center gap-3.5 mb-4">
                     <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500/10 to-indigo-500/10 border border-purple-200/60 flex items-center justify-center text-purple-600 font-bold shrink-0 shadow-2xs">
                       {c.issuer_logo_url ? (
@@ -130,11 +135,20 @@ export const CertificationsSection: React.FC = () => {
                       <h4 className="text-xs font-bold text-[#64748B] uppercase tracking-wider font-mono">
                         {c.issuer_name}
                       </h4>
-                      <p className="text-[11px] text-[#94A3B8] font-mono">
-                        {c.issue_date}
-                      </p>
+                      {isElementVisible('certifications', 'issueDates') && c.display_settings?.showDate !== false && (
+                        <p className="text-[11px] text-[#94A3B8] font-mono">
+                          {c.issue_date}
+                        </p>
+                      )}
                     </div>
                   </div>
+                  )}
+
+                  {isElementVisible('certifications', 'certificateImages') && c.display_settings?.showImage !== false && c.certificate_image_url && (
+                    <div className="w-full h-36 rounded-2xl overflow-hidden mb-4 border border-[#E2E8F0] bg-[#F8FAFC]">
+                      <img src={c.certificate_image_url} alt={c.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
 
                   <h3 className="text-lg font-extrabold text-[#0F172A] mb-2.5 leading-snug group-hover:text-purple-600 transition-colors">
                     {c.title}
@@ -147,7 +161,7 @@ export const CertificationsSection: React.FC = () => {
                   )}
 
                   {/* Credential ID */}
-                  {c.credential_id && (
+                  {isElementVisible('certifications', 'verificationLinks') && c.display_settings?.showVerification !== false && c.credential_id && (
                     <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] font-mono text-[#475569] mb-4 truncate">
                       <span className="text-[#94A3B8]">ID:</span> {c.credential_id}
                     </div>
@@ -156,7 +170,9 @@ export const CertificationsSection: React.FC = () => {
 
                 {/* Bottom Actions */}
                 <div className="pt-4 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
-                  {(c.certificate_image_url || c.certificate_pdf_url || c.credential_url) && (
+                  {((isElementVisible('certifications', 'certificateImages') && c.certificate_image_url) ||
+                    (isElementVisible('certifications', 'certificatePdfs') && c.certificate_pdf_url) ||
+                    c.credential_url) && (
                     <button
                       onClick={() => setPreviewCert(c)}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] hover:text-purple-600 transition-colors cursor-pointer"
@@ -166,7 +182,7 @@ export const CertificationsSection: React.FC = () => {
                     </button>
                   )}
 
-                  {c.credential_url && (
+                  {isElementVisible('certifications', 'verificationLinks') && c.display_settings?.showVerification !== false && c.credential_url && (
                     <a
                       href={c.credential_url}
                       target="_blank"

@@ -20,16 +20,95 @@ import {
 import { appearanceService } from '../../services/appearanceService';
 import type {
   FontItem,
+  FontAssignmentConfig,
   TypographySettings,
   SectionTypographyConfig,
 } from '../../services/appearanceService';
 import { useAppearance } from '../../context/AppearanceContext';
+import { useSiteConfig } from '../../context/SiteConfigContext';
 import { loadGoogleFont } from '../../utils/fontLoader';
+
+const FONT_ASSIGNMENT_TARGETS: Array<{
+  key: string;
+  label: string;
+  description: string;
+  sampleText: string;
+}> = [
+  {
+    key: 'brand_name',
+    label: 'Website Brand / Name Font',
+    description: 'Controls your name ("Naga Seshu Kumar") independently in the Header and Hero name badge.',
+    sampleText: 'Naga Seshu Kumar',
+  },
+  {
+    key: 'hero_headline',
+    label: 'Hero Headline Font',
+    description: 'Primary H1 display headline above the fold.',
+    sampleText: 'Building digital experiences that feel different.',
+  },
+  {
+    key: 'main_heading',
+    label: 'Main Heading Font',
+    description: 'Top-level display H1/H2 headings.',
+    sampleText: 'Architecting Scalable Systems & Applied AI',
+  },
+  {
+    key: 'section_heading',
+    label: 'Section Heading Font',
+    description: 'Headings across About, Skills, Projects, Experience, and Contact.',
+    sampleText: 'Technical Stack & Architectural Competencies',
+  },
+  {
+    key: 'body',
+    label: 'Body Text Font',
+    description: 'Paragraph copy, bio descriptions, and case study reading.',
+    sampleText: 'Designing resilient web applications with clean database architecture and crisp user interfaces.',
+  },
+  {
+    key: 'navigation',
+    label: 'Navigation Font',
+    description: 'Header menu links and mobile drawer items.',
+    sampleText: 'Home  ·  About  ·  Skills  ·  Projects  ·  Experience  ·  Resume  ·  Contact',
+  },
+  {
+    key: 'button',
+    label: 'Button Font',
+    description: 'Primary CTAs, action pills, and interactive triggers.',
+    sampleText: 'Explore Projects →   Download Resume',
+  },
+  {
+    key: 'project_title',
+    label: 'Project Title Font',
+    description: 'Project cards and case study titles.',
+    sampleText: 'Autonomous Neural Decision Engine',
+  },
+  {
+    key: 'footer',
+    label: 'Footer Font',
+    description: 'Footer newsletter block, links, and legal copyright row.',
+    sampleText: '© 2026 Naga Seshu Kumar · Built with Neon PostgreSQL',
+  },
+];
+
+const CURATED_WEB_FONTS = [
+  'Inter',
+  'Plus Jakarta Sans',
+  'Poppins',
+  'Manrope',
+  'DM Sans',
+  'Space Grotesk',
+  'Outfit',
+  'Roboto',
+  'Open Sans',
+  'JetBrains Mono',
+];
 
 export const AdminFontsPage: React.FC = () => {
   const { typography, refreshAppearance, setPreviewTypography, clearPreview } = useAppearance();
+  const { refreshPublishedSite } = useSiteConfig();
 
-  const [activeTab, setActiveTab] = useState<'global' | 'sections' | 'studio' | 'library' | 'ai'>('global');
+  const [activeTab, setActiveTab] = useState<'assignments' | 'global' | 'sections' | 'studio' | 'library' | 'ai'>('assignments');
+  const [selectedAssignmentKey, setSelectedAssignmentKey] = useState<string>('brand_name');
   const [fonts, setFonts] = useState<FontItem[]>([]);
   const [, setIsLoadingFonts] = useState<boolean>(true);
   const [searchFont, setSearchFont] = useState<string>('');
@@ -59,16 +138,22 @@ export const AdminFontsPage: React.FC = () => {
     license: 'SIL Open Font License',
   });
 
-  // Load font library and presets
+  // Load font library, presets, and draft typography state
   const loadLibrary = async () => {
     setIsLoadingFonts(true);
     try {
-      const [fontsData, presetsData] = await Promise.all([
+      const [fontsData, presetsData, draftTypo] = await Promise.all([
         appearanceService.getFonts(),
         appearanceService.getPresets(),
+        appearanceService.getTypography('draft').catch(() => null),
       ]);
       setFonts(fontsData);
       setPresets(presetsData);
+      if (draftTypo) {
+        setSettings(draftTypo);
+      }
+      fontsData.forEach((f) => loadGoogleFont(f.family, f.weights));
+      CURATED_WEB_FONTS.forEach((fam) => loadGoogleFont(fam));
     } catch {
       // Fallback
     } finally {
@@ -81,10 +166,58 @@ export const AdminFontsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (typography) {
+    if (typography && !settings) {
       setSettings(JSON.parse(JSON.stringify(typography)));
     }
-  }, [typography]);
+  }, [typography, settings]);
+
+  const allAvailableFamilies = useMemo(() => {
+    const names = new Set([...CURATED_WEB_FONTS, ...fonts.map((f) => f.family).filter(Boolean)]);
+    return Array.from(names);
+  }, [fonts]);
+
+  const updateAssignment = (targetKey: string, patch: Partial<FontAssignmentConfig>) => {
+    if (!settings) return;
+    if (patch.fontFamily) {
+      loadGoogleFont(patch.fontFamily);
+    }
+    const existing = settings.assignments?.[targetKey] || {
+      fontFamily: settings.globalFontFamily || 'Inter',
+      fontWeight: targetKey === 'body' || targetKey === 'footer' ? 400 : 700,
+      fontSize: targetKey === 'hero_headline' ? '56px' : targetKey === 'brand_name' ? '18px' : '16px',
+      lineHeight: '1.3',
+      letterSpacing: '0em',
+      textTransform: 'none' as const,
+      textColor: targetKey === 'button' ? '#FFFFFF' : '#0F172A',
+    };
+    const nextAssignments = {
+      ...(settings.assignments || {}),
+      [targetKey]: { ...existing, ...patch },
+    };
+    const patchTop: Partial<TypographySettings> = { assignments: nextAssignments };
+    if (targetKey === 'main_heading' && patch.fontFamily) patchTop.fontFamilyHeading = patch.fontFamily;
+    if (targetKey === 'body' && patch.fontFamily) patchTop.fontFamilyBody = patch.fontFamily;
+    if (targetKey === 'button' && patch.fontFamily) patchTop.buttonFontFamily = patch.fontFamily;
+    handleUpdate(patchTop);
+  };
+
+  const handleSaveDraft = async () => {
+    if (!settings) return;
+    setIsSaving(true);
+    setStatusMessage(null);
+    try {
+      const saved = await appearanceService.updateTypography(settings, false);
+      setSettings(saved);
+      setStatusMessage({
+        type: 'success',
+        text: 'Typography draft saved to Neon PostgreSQL cleanly (public website unchanged until published).',
+      });
+    } catch (err: any) {
+      setStatusMessage({ type: 'error', text: err.message || 'Failed to save typography draft.' });
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   // Push draft changes to preview context in real-time
   const handleUpdate = (updated: Partial<TypographySettings>) => {
@@ -111,8 +244,9 @@ export const AdminFontsPage: React.FC = () => {
     setIsSaving(true);
     setStatusMessage(null);
     try {
-      await appearanceService.updateTypography(settings, true);
-      await refreshAppearance();
+      const published = await appearanceService.updateTypography(settings, true);
+      setSettings(published);
+      await Promise.all([refreshAppearance(), refreshPublishedSite()]);
       clearPreview();
       setStatusMessage({ type: 'success', text: 'Typography configuration published live to entire portfolio!' });
     } catch (err: any) {
@@ -255,17 +389,25 @@ export const AdminFontsPage: React.FC = () => {
         </div>
 
         {/* Global Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={handleResetToDefault}
-            className="px-4 py-2 border border-[#E8E8E8] text-[#606060] hover:text-[#111111] hover:bg-[#F7F8FA] rounded-xl text-sm font-medium transition flex items-center gap-2"
+            className="px-4 py-2 border border-[#E8E8E8] text-[#606060] hover:text-[#111111] hover:bg-[#F7F8FA] rounded-xl text-sm font-medium transition flex items-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             Reset
           </button>
           <button
+            onClick={handleSaveDraft}
+            disabled={isSaving}
+            className="px-4 py-2 border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:border-indigo-400 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <Save className="w-4 h-4 text-indigo-600" />
+            Save Draft
+          </button>
+          <button
             onClick={handleSaveAsPreset}
-            className="px-4 py-2 border border-[#E8E8E8] text-[#111111] hover:bg-[#F7F8FA] rounded-xl text-sm font-medium transition flex items-center gap-2"
+            className="px-4 py-2 border border-[#E8E8E8] text-[#111111] hover:bg-[#F7F8FA] rounded-xl text-sm font-medium transition flex items-center gap-2 cursor-pointer"
           >
             <Sliders className="w-4 h-4" />
             Save Preset
@@ -273,7 +415,7 @@ export const AdminFontsPage: React.FC = () => {
           <button
             onClick={handleSaveAndPublish}
             disabled={isSaving}
-            className="px-5 py-2 bg-[#315EFB] hover:bg-[#2249D4] text-white rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2 disabled:opacity-50"
+            className="px-5 py-2 bg-[#315EFB] hover:bg-[#2249D4] text-white rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {isSaving ? (
               <>
@@ -316,6 +458,17 @@ export const AdminFontsPage: React.FC = () => {
       {/* Tabs Navigation */}
       <div className="flex border-b border-[#E8E8E8] space-x-1 sm:space-x-4 overflow-x-auto">
         <button
+          onClick={() => setActiveTab('assignments')}
+          className={`pb-3.5 px-3 font-semibold text-sm transition-all border-b-2 flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === 'assignments'
+              ? 'border-[#315EFB] text-[#315EFB]'
+              : 'border-transparent text-[#606060] hover:text-[#111111]'
+          }`}
+        >
+          <Type className="w-4 h-4" />
+          Font Assignments (Name, Headings, Body)
+        </button>
+        <button
           onClick={() => setActiveTab('global')}
           className={`pb-3.5 px-3 font-semibold text-sm transition-all border-b-2 flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'global'
@@ -323,7 +476,7 @@ export const AdminFontsPage: React.FC = () => {
               : 'border-transparent text-[#606060] hover:text-[#111111]'
           }`}
         >
-          <Type className="w-4 h-4" />
+          <Sliders className="w-4 h-4" />
           Global Website Font
         </button>
         <button
@@ -371,6 +524,197 @@ export const AdminFontsPage: React.FC = () => {
           AI Font Generator
         </button>
       </div>
+
+      {/* TAB 0: 9 INDEPENDENT FONT ASSIGNMENTS + REAL-TIME LIVE SAMPLE PREVIEW */}
+      {activeTab === 'assignments' && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* Left: 9 Assignment Selector + Detailed Properties (7 cols) */}
+          <div className="xl:col-span-7 space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {FONT_ASSIGNMENT_TARGETS.map((t) => {
+                const conf = settings.assignments?.[t.key];
+                const isSelected = selectedAssignmentKey === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setSelectedAssignmentKey(t.key)}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#EFF6FF] border-[#315EFB] shadow-2xs ring-1 ring-[#315EFB]/25'
+                        : 'bg-white border-[#E2E8F0] hover:border-indigo-300'
+                    }`}
+                  >
+                    <div className="text-xs font-extrabold text-[#0F172A] truncate">{t.label}</div>
+                    <div className="text-[11px] font-mono text-[#315EFB] mt-1 truncate">
+                      {conf?.fontFamily || settings.globalFontFamily}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {(() => {
+              const target =
+                FONT_ASSIGNMENT_TARGETS.find((t) => t.key === selectedAssignmentKey) || FONT_ASSIGNMENT_TARGETS[0];
+              const currentConf: FontAssignmentConfig = settings.assignments?.[target.key] || {
+                fontFamily: settings.globalFontFamily || 'Inter',
+                fontWeight: target.key === 'body' ? 400 : 700,
+                fontSize: target.key === 'hero_headline' ? '56px' : target.key === 'brand_name' ? '18px' : '16px',
+                lineHeight: '1.3',
+                letterSpacing: '0em',
+                textTransform: 'none',
+                textColor: target.key === 'button' ? '#FFFFFF' : '#0F172A',
+              };
+              return (
+                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4 shadow-2xs">
+                  <div className="border-b border-[#F1F5F9] pb-3">
+                    <h2 className="text-base font-extrabold text-[#0F172A]">{target.label}</h2>
+                    <p className="text-xs text-[#64748B] mt-0.5">{target.description}</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-[#475569] mb-1">Font Family</label>
+                      <select
+                        value={currentConf.fontFamily}
+                        onChange={(e) => updateAssignment(target.key, { fontFamily: e.target.value })}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-bold text-[#0F172A]"
+                      >
+                        {allAvailableFamilies.map((fam) => (
+                          <option key={fam} value={fam}>
+                            {fam}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#475569] mb-1">Font Weight</label>
+                      <select
+                        value={currentConf.fontWeight}
+                        onChange={(e) => updateAssignment(target.key, { fontWeight: Number(e.target.value) })}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-bold text-[#0F172A]"
+                      >
+                        {[300, 400, 500, 600, 700, 800].map((w) => (
+                          <option key={w} value={w}>
+                            {w} {w === 400 ? '(Regular)' : w === 600 ? '(SemiBold)' : w === 700 ? '(Bold)' : w === 800 ? '(ExtraBold)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#475569] mb-1">Font Size (e.g. 18px, 56px)</label>
+                      <input
+                        type="text"
+                        value={currentConf.fontSize}
+                        onChange={(e) => updateAssignment(target.key, { fontSize: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#475569] mb-1">Line Height (e.g. 1.25)</label>
+                      <input
+                        type="text"
+                        value={currentConf.lineHeight}
+                        onChange={(e) => updateAssignment(target.key, { lineHeight: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#475569] mb-1">Letter Spacing (e.g. -0.02em)</label>
+                      <input
+                        type="text"
+                        value={currentConf.letterSpacing}
+                        onChange={(e) => updateAssignment(target.key, { letterSpacing: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#475569] mb-1">Text Transform</label>
+                      <select
+                        value={currentConf.textTransform}
+                        onChange={(e) => updateAssignment(target.key, { textTransform: e.target.value as any })}
+                        className="w-full px-3 py-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-xs font-bold"
+                      >
+                        <option value="none">None</option>
+                        <option value="uppercase">UPPERCASE</option>
+                        <option value="capitalize">Capitalize</option>
+                        <option value="lowercase">lowercase</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#475569] mb-1">Text Color</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={/^#[0-9A-Fa-f]{6}$/.test(currentConf.textColor) ? currentConf.textColor : '#0F172A'}
+                        onChange={(e) => updateAssignment(target.key, { textColor: e.target.value })}
+                        className="w-9 h-9 rounded-xl border border-[#CBD5E1] cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={currentConf.textColor}
+                        onChange={(e) => updateAssignment(target.key, { textColor: e.target.value })}
+                        className="flex-1 px-3 py-2 rounded-xl border border-[#CBD5E1] text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Right: Live Multi-Element Typography Preview Card (5 cols) */}
+          <div className="xl:col-span-5 bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-5 shadow-sm sticky top-6">
+            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
+              <span className="text-xs font-mono font-bold uppercase text-indigo-600">
+                Real-Time Font Preview Canvas
+              </span>
+              <span className="text-[11px] font-mono text-[#64748B]">Updates immediately</span>
+            </div>
+
+            {(['brand_name', 'navigation', 'hero_headline', 'section_heading', 'body', 'project_title', 'button', 'footer'] as const).map(
+              (k) => {
+                const t = FONT_ASSIGNMENT_TARGETS.find((x) => x.key === k)!;
+                const c = settings.assignments?.[k];
+                const fam = c?.fontFamily || settings.globalFontFamily;
+                return (
+                  <div key={k} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B]">
+                      <span>{t.label}</span>
+                      <span className="font-bold text-indigo-600">{fam}</span>
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: `'${fam}', system-ui, sans-serif`,
+                        fontWeight: c?.fontWeight || 600,
+                        fontSize: k === 'hero_headline' ? '26px' : k === 'section_heading' ? '20px' : c?.fontSize || '15px',
+                        lineHeight: c?.lineHeight || '1.35',
+                        letterSpacing: c?.letterSpacing || '0em',
+                        textTransform: c?.textTransform || 'none',
+                        color: k === 'button' ? '#FFFFFF' : c?.textColor || '#0F172A',
+                        backgroundColor: k === 'button' ? '#315EFB' : 'transparent',
+                        display: k === 'button' ? 'inline-block' : 'block',
+                        padding: k === 'button' ? '8px 16px' : '0px',
+                        borderRadius: k === 'button' ? '10px' : '0px',
+                      }}
+                    >
+                      {t.sampleText}
+                    </div>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: GLOBAL WEBSITE FONT */}
       {activeTab === 'global' && (
@@ -1104,6 +1448,43 @@ export const AdminFontsPage: React.FC = () => {
                   value={newFont.weights}
                   onChange={(e) => setNewFont({ ...newFont, weights: e.target.value })}
                   className="w-full px-3.5 py-2 bg-[#F7F8FA] border border-[#E8E8E8] rounded-xl text-sm focus:outline-none focus:border-[#315EFB]"
+                />
+              </div>
+
+              <div className="space-y-1 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <label className="text-xs font-semibold text-[#475569] block">
+                  Optional: Upload Custom Webfont Binary (.woff2, .woff, .ttf, .otf)
+                </label>
+                <input
+                  type="file"
+                  accept=".woff2,.woff,.ttf,.otf"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = async () => {
+                      try {
+                        const famName = newFont.family.trim() || file.name.replace(/\.[^/.]+$/, '');
+                        const uploaded = await appearanceService.uploadCustomFont({
+                          family: famName,
+                          category: newFont.category,
+                          fileName: file.name,
+                          fileData: reader.result as string,
+                          mimeType: file.type || 'font/woff2',
+                        });
+                        setFonts((prev) => [uploaded, ...prev]);
+                        setIsAddFontOpen(false);
+                        setStatusMessage({
+                          type: 'success',
+                          text: `Custom font file "${uploaded.family}" uploaded cleanly to Neon Object Store.`,
+                        });
+                      } catch (err: any) {
+                        setStatusMessage({ type: 'error', text: err?.message || 'Custom font upload failed.' });
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                  className="text-xs w-full"
                 />
               </div>
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Sliders,
   Globe,
@@ -14,7 +15,16 @@ import { websiteSettingsService } from '../../services/websiteSettingsService';
 import type { SiteGeneralSettings } from '../../services/websiteSettingsService';
 
 export const AdminWebsiteSettingsPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'general' | 'seo' | 'accessibility'>('general');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'general' | 'seo' | 'accessibility'>(
+    tabParam === 'seo' || tabParam === 'accessibility' ? tabParam : 'general'
+  );
+  useEffect(() => {
+    if (tabParam === 'seo' || tabParam === 'accessibility' || tabParam === 'general') {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
   const [settings, setSettings] = useState<SiteGeneralSettings | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSaving, setIsSaving] = useState<boolean>(false);

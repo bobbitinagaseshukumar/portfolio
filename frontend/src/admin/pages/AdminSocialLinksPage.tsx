@@ -23,14 +23,20 @@ import { customLinksService } from '../../services/customLinksService';
 import type { SocialLinkRecord, LinkCategory } from '../../services/customLinksService';
 import { useCustomLinks } from '../../context/CustomLinksContext';
 
-export const AdminSocialLinksPage: React.FC = () => {
+export const AdminSocialLinksPage: React.FC<{ initialCategory?: string }> = ({
+  initialCategory = 'all',
+}) => {
   const { refreshLinks: refreshPublicContext } = useCustomLinks();
 
   const [links, setLinks] = useState<SocialLinkRecord[]>([]);
   const [categories, setCategories] = useState<LinkCategory[]>([]);
   const [, setIsLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+
+  useEffect(() => {
+    setSelectedCategory(initialCategory || 'all');
+  }, [initialCategory]);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Link Edit / Create Modal state
@@ -236,22 +242,46 @@ export const AdminSocialLinksPage: React.FC = () => {
 
   // Quick platform presets helper
   const PLATFORMS_PRESETS = [
-    { name: 'GitHub', icon: 'github', defaultUrl: 'https://github.com/username', cat: 'developer-profiles' },
-    { name: 'LinkedIn', icon: 'linkedin', defaultUrl: 'https://linkedin.com/in/username', cat: 'professional-networks' },
-    { name: 'LeetCode', icon: 'code', defaultUrl: 'https://leetcode.com/u/username', cat: 'coding-platforms' },
-    { name: 'CodeChef', icon: 'award', defaultUrl: 'https://codechef.com/users/username', cat: 'coding-platforms' },
-    { name: 'HackerRank', icon: 'terminal', defaultUrl: 'https://hackerrank.com/profile/username', cat: 'coding-platforms' },
-    { name: 'Codeforces', icon: 'award', defaultUrl: 'https://codeforces.com/profile/username', cat: 'coding-platforms' },
-    { name: 'GeeksforGeeks', icon: 'code', defaultUrl: 'https://auth.geeksforgeeks.org/user/username', cat: 'coding-platforms' },
-    { name: 'Email', icon: 'mail', defaultUrl: 'mailto:name@example.com', cat: 'direct-contact' },
-    { name: 'Phone', icon: 'phone', defaultUrl: 'tel:+919876543210', cat: 'direct-contact' },
-    { name: 'WhatsApp', icon: 'message-circle', defaultUrl: 'https://wa.me/919390249195', cat: 'direct-contact' },
-    { name: 'X / Twitter', icon: 'share-2', defaultUrl: 'https://x.com/username', cat: 'social-media' },
-    { name: 'YouTube', icon: 'play', defaultUrl: 'https://youtube.com/@channel', cat: 'social-media' },
-    { name: 'Instagram', icon: 'camera', defaultUrl: 'https://instagram.com/username', cat: 'social-media' },
-    { name: 'Personal Website', icon: 'globe', defaultUrl: 'https://yoursite.com', cat: 'personal-projects' },
-    { name: 'Resume Dossier', icon: 'file-text', defaultUrl: '/assets/resume.pdf', cat: 'personal-projects' },
+    { name: 'GitHub', icon: 'github', defaultUrl: 'https://github.com/username', cat: 'social-profiles' },
+    { name: 'LinkedIn', icon: 'linkedin', defaultUrl: 'https://linkedin.com/in/username', cat: 'social-profiles' },
+    { name: 'Instagram', icon: 'camera', defaultUrl: 'https://instagram.com/username', cat: 'social-profiles' },
+    { name: 'X / Twitter', icon: 'share-2', defaultUrl: 'https://x.com/username', cat: 'social-profiles' },
+    { name: 'LeetCode', icon: 'code', defaultUrl: 'https://leetcode.com/u/username', cat: 'coding-profiles' },
+    { name: 'CodeChef', icon: 'award', defaultUrl: 'https://codechef.com/users/username', cat: 'coding-profiles' },
+    { name: 'HackerRank', icon: 'terminal', defaultUrl: 'https://hackerrank.com/profile/username', cat: 'coding-profiles' },
+    { name: 'GeeksforGeeks', icon: 'code', defaultUrl: 'https://auth.geeksforgeeks.org/user/username', cat: 'coding-profiles' },
+    { name: 'GitHub Repository', icon: 'github', defaultUrl: 'https://github.com/username/repo', cat: 'project-links' },
+    { name: 'Live Demo', icon: 'globe', defaultUrl: 'https://demo.example.com', cat: 'project-links' },
+    { name: 'Email', icon: 'mail', defaultUrl: 'mailto:name@example.com', cat: 'contact-links' },
+    { name: 'Phone', icon: 'phone', defaultUrl: 'tel:+919876543210', cat: 'contact-links' },
+    { name: 'Custom Link', icon: 'globe', defaultUrl: 'https://yoursite.com', cat: 'custom-links' },
   ];
+
+  const getUrlValidationWarning = (urlVal?: string): string | null => {
+    if (!urlVal || !urlVal.trim()) return null;
+    const t = urlVal.trim().toLowerCase();
+    if (t.startsWith('javascript:') || t.startsWith('data:') || t.startsWith('vbscript:')) {
+      return 'Unsafe protocol blocked (javascript:, data:, vbscript: are disallowed).';
+    }
+    if (!t.startsWith('https://') && !t.startsWith('http://') && !t.startsWith('mailto:') && !t.startsWith('tel:')) {
+      return 'URL should start with https://, http://, mailto:, or tel:';
+    }
+    return null;
+  };
+
+  const handlePublishAllLinks = async () => {
+    try {
+      const res = await customLinksService.publishLinks();
+      await loadAllData();
+      await refreshPublicContext();
+      setStatusMessage({
+        type: 'success',
+        text: `Published ${res.publishedCount} staged link update(s) live to public website!`,
+      });
+    } catch (err: any) {
+      setStatusMessage({ type: 'error', text: err.message || 'Failed to publish links.' });
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-[#111111]">
@@ -272,17 +302,24 @@ export const AdminSocialLinksPage: React.FC = () => {
         </div>
 
         {/* Global Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className="px-4 py-2 border border-[#E8E8E8] text-[#606060] hover:text-[#111111] hover:bg-[#F7F8FA] rounded-xl text-sm font-medium transition flex items-center gap-2"
+            className="px-4 py-2 border border-[#E8E8E8] text-[#606060] hover:text-[#111111] hover:bg-[#F7F8FA] rounded-xl text-sm font-medium transition flex items-center gap-2 cursor-pointer"
           >
             <FolderPlus className="w-4 h-4" />
             Categories ({categories.length})
           </button>
           <button
+            onClick={handlePublishAllLinks}
+            className="px-4 py-2 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            Publish Link Drafts
+          </button>
+          <button
             onClick={() => handleOpenLinkModal()}
-            className="px-5 py-2 bg-[#315EFB] hover:bg-[#2249D4] text-white rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2"
+            className="px-5 py-2 bg-[#315EFB] hover:bg-[#2249D4] text-white rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Add New Link
@@ -672,20 +709,39 @@ export const AdminSocialLinksPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* URL */}
+              {/* URL + Validation + Live Test */}
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-[#606060]">Destination URL *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="https://... or mailto:... or tel:..."
-                  value={editingLink.url || ''}
-                  onChange={(e) => setEditingLink({ ...editingLink, url: e.target.value })}
-                  className="w-full px-3.5 py-2 bg-[#F7F8FA] border border-[#E8E8E8] rounded-xl text-sm font-mono focus:outline-none focus:border-[#315EFB]"
-                />
-                <p className="text-[11px] text-[#8A8A8A]">
-                  Supported protocols: https://, http://, mailto:, tel:, and WhatsApp wa.me links. Dangerous protocols like javascript: are strictly forbidden.
-                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="https://... or mailto:... or tel:..."
+                    value={editingLink.url || ''}
+                    onChange={(e) => setEditingLink({ ...editingLink, url: e.target.value })}
+                    className="flex-1 px-3.5 py-2 bg-[#F7F8FA] border border-[#E8E8E8] rounded-xl text-sm font-mono focus:outline-none focus:border-[#315EFB]"
+                  />
+                  {editingLink.url && !getUrlValidationWarning(editingLink.url) && (
+                    <a
+                      href={editingLink.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2 rounded-xl border border-[#CBD5E1] bg-white text-xs font-bold text-[#0F172A] hover:border-[#315EFB] flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-[#315EFB]" />
+                      Test
+                    </a>
+                  )}
+                </div>
+                {getUrlValidationWarning(editingLink.url) ? (
+                  <p className="text-[11px] font-semibold text-rose-600">
+                    {getUrlValidationWarning(editingLink.url)}
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-[#8A8A8A]">
+                    Supported protocols: https://, http://, mailto:, tel:. Unsafe schemes like javascript: are rejected.
+                  </p>
+                )}
               </div>
 
               {/* Category & Icon */}
@@ -814,7 +870,25 @@ export const AdminSocialLinksPage: React.FC = () => {
                     onChange={(e) => setEditingLink({ ...editingLink, isVisible: e.target.checked })}
                     className="rounded border-[#E8E8E8] text-[#315EFB] focus:ring-0"
                   />
-                  Visible on Live Website
+                  Visible on Website
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-[#111111] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editingLink.isFeatured ?? false}
+                    onChange={(e) => setEditingLink({ ...editingLink, isFeatured: e.target.checked })}
+                    className="rounded border-[#E8E8E8] text-[#315EFB] focus:ring-0"
+                  />
+                  Featured Link
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-amber-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editingLink.isDraft ?? false}
+                    onChange={(e) => setEditingLink({ ...editingLink, isDraft: e.target.checked })}
+                    className="rounded border-amber-300 text-amber-600 focus:ring-0"
+                  />
+                  Save as Draft (hide from live site until published)
                 </label>
               </div>
 

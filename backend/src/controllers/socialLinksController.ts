@@ -138,6 +138,20 @@ export const socialLinksController = {
     }
   },
 
+  publishLinks: async (_req: Request, res: Response): Promise<void> => {
+    try {
+      const publishedCount = await customLinksService.publishAllLinks();
+      await auditService.log({
+        action: 'LINKS_PUBLISHED_LIVE',
+        resourceType: 'custom_links',
+        details: { publishedCount },
+      });
+      sendSuccess(res, { publishedCount }, `Published ${publishedCount} link update(s) live`);
+    } catch (err: any) {
+      sendError(res, err.message || 'Failed to publish links', 'PUBLISH_LINKS_FAILED', 500);
+    }
+  },
+
   /**
    * POST /api/v1/social-links/:id/click
    * Public: Records a link click without tracking PII.

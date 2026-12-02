@@ -1,5 +1,14 @@
 import crypto from 'crypto';
-import { getSupabaseAdminClient } from '../database/client';
+import { Pool } from 'pg';
+import { getPgPool } from '../database/client';
+import { env } from '../config/env';
+
+function getActivePgPool(): Pool | null {
+  if (env.NODE_ENV === 'test' && !process.env.RUN_PG_TESTS) {
+    return null;
+  }
+  return getPgPool();
+}
 
 export interface AnalyticsEvent {
   id: string;
@@ -88,11 +97,46 @@ export interface MonitoringAlert {
   created_at: string;
 }
 
-// Resilient in-memory fallback stores for offline testing / development
+export interface AnalyticsQueryOptions {
+  timeRange?: string;
+  startDate?: string;
+  endDate?: string;
+  device?: string;
+  source?: string;
+  eventType?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+// Resilient in-memory fallback stores strictly for offline/test execution
 const memoryEvents: AnalyticsEvent[] = [];
 const memoryPerformance: PerformanceMetric[] = [];
 const memoryErrors: SystemError[] = [];
 const memoryAlerts: MonitoringAlert[] = [];
+
+// Short-lived response cache (30s TTL) invalidated immediately on writes
+const RESPONSE_CACHE_TTL_MS = 30_000;
+const responseCache = new Map<string, { value: any; expiresAt: number }>();
+
+function getCached<T>(key: string): T | null {
+  const entry = responseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    responseCache.delete(key);
+    return null;
+  }
+  return entry.value as T;
+}
+
+function setCached(key: string, value: any): void {
+  if (responseCache.size > 100) responseCache.clear();
+  responseCache.set(key, { value, expiresAt: Date.now() + RESPONSE_CACHE_TTL_MS });
+}
+
+function invalidateAnalyticsCache(): void {
+  responseCache.clear();
+}
 
 let memorySettings: AnalyticsSettings = {
   id: 'primary_settings',
@@ -110,21 +154,15 @@ let memorySettings: AnalyticsSettings = {
   updated_at: new Date().toISOString(),
 };
 
-/**
- * Sanitizes input text by redacting sensitive secrets (passwords, tokens, API keys, etc.)
- */
 export const sanitizeDiagnosticText = (text: string | null | undefined): string => {
   if (!text) return '';
   return text
-    .replace(/(?:password|passcode|token|key|secret|authorization|bearer)\s*[:=]\s*['"]?[^\s,'"]+['"]?/gi, '$1=[REDACTED]')
+    .replace(/(?:password|passcode|otp|token|key|secret|authorization|bearer|cookie)\s*[:=]\s*['"]?[^\s,'"]+['"]?/gi, '$1=[REDACTED]')
     .replace(/ey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, '[REDACTED_JWT]')
     .replace(/xkeysib-[a-f0-9]{64}-[a-zA-Z0-9]+/g, '[REDACTED_BREVO_KEY]')
     .replace(/postgresql:\/\/[^@]+@/gi, 'postgresql://[REDACTED_USER_INFO]@');
 };
 
-/**
- * Parses user agent string to extract device category, browser family, and operating system.
- */
 export const parseUserAgent = (
   uaString: string | undefined
 ): { device_type: 'desktop' | 'mobile' | 'tablet' | 'unknown'; browser: string; os: string } => {
@@ -134,7 +172,6 @@ export const parseUserAgent = (
 
   const ua = uaString.toLowerCase();
 
-  // 1. Device Category
   let device_type: 'desktop' | 'mobile' | 'tablet' | 'unknown' = 'desktop';
   if (/ipad|tablet|(android(?!.*mobile))/i.test(ua)) {
     device_type = 'tablet';
@@ -142,7 +179,6 @@ export const parseUserAgent = (
     device_type = 'mobile';
   }
 
-  // 2. Browser Family
   let browser = 'Other';
   if (/edg\//i.test(ua)) browser = 'Edge';
   else if (/opr\/|opera/i.test(ua)) browser = 'Opera';
@@ -150,7 +186,6 @@ export const parseUserAgent = (
   else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
   else if (/safari/i.test(ua) && !/chrome|crios/i.test(ua)) browser = 'Safari';
 
-  // 3. Operating System
   let os = 'Other';
   if (/windows/i.test(ua)) os = 'Windows';
   else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
@@ -161,9 +196,6 @@ export const parseUserAgent = (
   return { device_type, browser, os };
 };
 
-/**
- * Determines traffic source classification from referrer URL.
- */
 export const detectTrafficSource = (
   referrer: string | undefined | null
 ): 'direct' | 'search' | 'referral' | 'social' | 'internal' => {
@@ -192,35 +224,106 @@ export const detectTrafficSource = (
   return 'referral';
 };
 
-/**
- * Rates Core Web Vitals and API latency according to industry thresholds.
- */
 export const rateMetric = (
   metricType: string,
   value: number
 ): 'good' | 'needs-improvement' | 'poor' => {
   switch (metricType) {
-    case 'LCP': // Largest Contentful Paint in ms
+    case 'LCP':
       return value <= 2500 ? 'good' : value <= 4000 ? 'needs-improvement' : 'poor';
-    case 'INP': // Interaction to Next Paint in ms
+    case 'INP':
       return value <= 200 ? 'good' : value <= 500 ? 'needs-improvement' : 'poor';
-    case 'CLS': // Cumulative Layout Shift
+    case 'CLS':
       return value <= 0.1 ? 'good' : value <= 0.25 ? 'needs-improvement' : 'poor';
-    case 'FCP': // First Contentful Paint in ms
+    case 'FCP':
       return value <= 1800 ? 'good' : value <= 3000 ? 'needs-improvement' : 'poor';
-    case 'TTFB': // Time to First Byte in ms
+    case 'TTFB':
       return value <= 800 ? 'good' : value <= 1800 ? 'needs-improvement' : 'poor';
-    case 'API_LATENCY': // Backend endpoint response time in ms
+    case 'API_LATENCY':
       return value <= 600 ? 'good' : value <= 2000 ? 'needs-improvement' : 'poor';
     default:
       return value <= 1000 ? 'good' : value <= 3000 ? 'needs-improvement' : 'poor';
   }
 };
 
+function computeDateBounds(
+  timeRange: string = '7d',
+  startDate?: string,
+  endDate?: string
+): { start: Date; end: Date; isHourly: boolean } {
+  const now = new Date();
+  const end = new Date(now);
+  let start = new Date(now);
+  let isHourly = false;
+
+  if (timeRange === 'today') {
+    start.setHours(0, 0, 0, 0);
+    isHourly = true;
+  } else if (timeRange === 'yesterday') {
+    start.setDate(now.getDate() - 1);
+    start.setHours(0, 0, 0, 0);
+    end.setDate(now.getDate() - 1);
+    end.setHours(23, 59, 59, 999);
+    isHourly = true;
+  } else if (timeRange === '30d') {
+    start.setDate(now.getDate() - 30);
+  } else if (timeRange === '90d') {
+    start.setDate(now.getDate() - 90);
+  } else if (timeRange === 'custom' && startDate && endDate) {
+    const parsedStart = new Date(startDate);
+    const parsedEnd = new Date(endDate);
+    if (!Number.isNaN(parsedStart.getTime())) start = parsedStart;
+    if (!Number.isNaN(parsedEnd.getTime())) {
+      parsedEnd.setHours(23, 59, 59, 999);
+      return {
+        start,
+        end: parsedEnd,
+        isHourly: parsedEnd.getTime() - start.getTime() <= 48 * 3600 * 1000,
+      };
+    }
+  } else {
+    start.setDate(now.getDate() - 7);
+  }
+
+  return { start, end, isHourly };
+}
+
+function buildWhereClause(options: AnalyticsQueryOptions): {
+  sql: string;
+  params: any[];
+  isHourly: boolean;
+} {
+  const { start, end, isHourly } = computeDateBounds(
+    options.timeRange || '7d',
+    options.startDate,
+    options.endDate
+  );
+
+  const conditions: string[] = ['created_at >= $1', 'created_at <= $2'];
+  const params: any[] = [start.toISOString(), end.toISOString()];
+
+  if (options.device && options.device !== 'all') {
+    params.push(options.device);
+    conditions.push(`device_type = $${params.length}`);
+  }
+  if (options.source && options.source !== 'all') {
+    params.push(options.source);
+    conditions.push(`traffic_source = $${params.length}`);
+  }
+  if (options.eventType && options.eventType !== 'all') {
+    params.push(options.eventType);
+    conditions.push(`event_type = $${params.length}`);
+  }
+  if (options.search && options.search.trim()) {
+    params.push(`%${options.search.trim()}%`);
+    const idx = params.length;
+    conditions.push(`(path ILIKE $${idx} OR event_type ILIKE $${idx} OR COALESCE(entity_title, '') ILIKE $${idx})`);
+  }
+
+  return { sql: conditions.join(' AND '), params, isHourly };
+}
+
 export const analyticsService = {
-  /**
-   * Records a visitor event with automated device, browser, and traffic source resolution.
-   */
   async recordEvent(payload: {
     sessionId: string;
     visitorId: string;
@@ -236,18 +339,9 @@ export const analyticsService = {
     isAdmin?: boolean;
   }): Promise<AnalyticsEvent | null> {
     const settings = await this.getSettings();
+    if (!settings.is_enabled) return null;
+    if (settings.exclude_admin_traffic && payload.isAdmin) return null;
 
-    // Check if analytics is globally enabled
-    if (!settings.is_enabled) {
-      return null;
-    }
-
-    // Check exclusion of internal admin traffic
-    if (settings.exclude_admin_traffic && payload.isAdmin) {
-      return null;
-    }
-
-    // Check excluded routes (e.g., /admin/*)
     const normalizedPath = payload.path.toLowerCase().trim();
     for (const pattern of settings.excluded_routes) {
       if (pattern.endsWith('*')) {
@@ -258,19 +352,16 @@ export const analyticsService = {
       }
     }
 
-    // Check excluded events
-    if (settings.excluded_events.includes(payload.eventType)) {
-      return null;
-    }
+    if (settings.excluded_events.includes(payload.eventType)) return null;
 
     const { device_type, browser, os } = parseUserAgent(payload.userAgent);
     const traffic_source = detectTrafficSource(payload.referrer);
 
-    // Sanitize metadata
+    // Strip any potential PII fields from event metadata
     const cleanMetadata: Record<string, any> = {};
     if (payload.metadata && typeof payload.metadata === 'object') {
       for (const [key, val] of Object.entries(payload.metadata)) {
-        if (/password|token|key|secret|email|phone|body/i.test(key)) continue;
+        if (/password|otp|token|key|secret|email|phone|body|ip|cookie/i.test(key)) continue;
         cleanMetadata[key] = typeof val === 'string' ? sanitizeDiagnosticText(val).slice(0, 500) : val;
       }
     }
@@ -279,7 +370,7 @@ export const analyticsService = {
       id: crypto.randomUUID(),
       session_id: payload.sessionId || crypto.randomUUID(),
       visitor_id: payload.visitorId || crypto.randomUUID(),
-      event_type: payload.eventType.trim(),
+      event_type: payload.eventType.trim().slice(0, 80),
       entity_type: payload.entityType || null,
       entity_id: payload.entityId || null,
       entity_title: payload.entityTitle ? sanitizeDiagnosticText(payload.entityTitle).slice(0, 255) : null,
@@ -289,31 +380,50 @@ export const analyticsService = {
       device_type,
       browser,
       os,
-      duration_seconds: Math.max(0, Math.min(3600, payload.durationSeconds || 0)),
+      duration_seconds: Math.max(0, Math.min(3600, Number(payload.durationSeconds) || 0)),
       metadata: cleanMetadata,
       created_at: new Date().toISOString(),
     };
 
-    // Store in memory
-    memoryEvents.unshift(event);
-    if (memoryEvents.length > 5000) memoryEvents.pop();
-
-    // Persist to Neon PostgreSQL / Supabase
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        await supabase.from('analytics_events').insert([event]);
+        await pool.query(
+          `INSERT INTO public.analytics_events (
+             id, session_id, visitor_id, event_type, entity_type, entity_id, entity_title,
+             path, referrer, traffic_source, device_type, browser, os, duration_seconds, metadata, created_at
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16)`,
+          [
+            event.id,
+            event.session_id,
+            event.visitor_id,
+            event.event_type,
+            event.entity_type,
+            event.entity_id,
+            event.entity_title,
+            event.path,
+            event.referrer,
+            event.traffic_source,
+            event.device_type,
+            event.browser,
+            event.os,
+            event.duration_seconds,
+            JSON.stringify(event.metadata),
+            event.created_at,
+          ]
+        );
       } catch (err: any) {
-        console.warn('[Analytics DB Insert Warning]', err.message);
+        console.warn('[Analytics PG Insert Warning]', err.message);
       }
+    } else {
+      memoryEvents.unshift(event);
+      if (memoryEvents.length > 5000) memoryEvents.pop();
     }
 
+    invalidateAnalyticsCache();
     return event;
   },
 
-  /**
-   * Ingests Web Vitals and API performance metrics.
-   */
   async recordPerformanceMetric(payload: {
     sessionId?: string | null;
     metricType: 'LCP' | 'INP' | 'CLS' | 'FCP' | 'TTFB' | 'API_LATENCY' | 'PAGE_LOAD';
@@ -336,22 +446,33 @@ export const analyticsService = {
       created_at: new Date().toISOString(),
     };
 
-    memoryPerformance.unshift(metric);
-    if (memoryPerformance.length > 2000) memoryPerformance.pop();
-
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        await supabase.from('performance_metrics').insert([metric]);
+        await pool.query(
+          `INSERT INTO public.performance_metrics
+           (id, session_id, metric_type, value, rating, route, device_type, metadata, created_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)`,
+          [
+            metric.id,
+            metric.session_id,
+            metric.metric_type,
+            metric.value,
+            metric.rating,
+            metric.route,
+            metric.device_type,
+            JSON.stringify(metric.metadata),
+            metric.created_at,
+          ]
+        );
       } catch {}
+    } else {
+      memoryPerformance.unshift(metric);
+      if (memoryPerformance.length > 2000) memoryPerformance.pop();
     }
 
-    // Check alert threshold for slow API endpoints
     const settings = await this.getSettings();
-    if (
-      payload.metricType === 'API_LATENCY' &&
-      payload.value >= settings.alert_slow_api_threshold_ms
-    ) {
+    if (payload.metricType === 'API_LATENCY' && payload.value >= settings.alert_slow_api_threshold_ms) {
       await this.triggerAlert({
         alert_type: 'SLOW_API_RESPONSE',
         severity: payload.value > settings.alert_slow_api_threshold_ms * 2 ? 'critical' : 'warning',
@@ -365,9 +486,6 @@ export const analyticsService = {
     return metric;
   },
 
-  /**
-   * Ingests technical errors and updates frequency or triggers alerts.
-   */
   async recordSystemError(payload: {
     errorType: SystemError['error_type'];
     message: string;
@@ -391,38 +509,65 @@ export const analyticsService = {
       else severity = 'warning';
     }
 
-    // Check if existing unresolved error matches route and message (frequency increment)
+    const pool = getActivePgPool();
+    if (pool) {
+      try {
+        const existingRes = await pool.query(
+          `SELECT * FROM public.system_errors
+           WHERE route = $1 AND message = $2 AND status = 'unresolved'
+           LIMIT 1`,
+          [route, cleanMessage]
+        );
+        if (existingRes.rows.length > 0) {
+          const row = existingRes.rows[0];
+          const nextFreq = Number(row.frequency || 1) + 1;
+          const upd = await pool.query(
+            `UPDATE public.system_errors SET frequency = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
+            [nextFreq, row.id]
+          );
+          const settings = await this.getSettings();
+          if (nextFreq >= settings.alert_high_error_frequency_threshold) {
+            await this.triggerAlert({
+              alert_type: 'HIGH_ERROR_FREQUENCY',
+              severity: 'critical',
+              title: `High Error Frequency on ${route}`,
+              description: `Error "${cleanMessage.slice(0, 80)}" has occurred ${nextFreq} times.`,
+              metric_value: nextFreq,
+              threshold_value: settings.alert_high_error_frequency_threshold,
+            });
+          }
+          return upd.rows[0];
+        }
+
+        const newId = crypto.randomUUID();
+        const ins = await pool.query(
+          `INSERT INTO public.system_errors (
+             id, error_type, message, stack_trace, route, method, status_code, severity, frequency, status, metadata
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,1,'unresolved',$9::jsonb)
+           RETURNING *`,
+          [newId, payload.errorType, cleanMessage, cleanStack, route, method, statusCode, severity, JSON.stringify(payload.metadata || {})]
+        );
+        return ins.rows[0];
+      } catch {}
+    }
+
     const existing = memoryErrors.find(
       (e) => e.route === route && e.message === cleanMessage && e.status === 'unresolved'
     );
-
     if (existing) {
       existing.frequency += 1;
       existing.updated_at = new Date().toISOString();
-
-      const supabase = getSupabaseAdminClient();
-      if (supabase) {
-        try {
-          await supabase
-            .from('system_errors')
-            .update({ frequency: existing.frequency, updated_at: existing.updated_at })
-            .eq('id', existing.id);
-        } catch {}
-      }
-
-      // Check frequency threshold
       const settings = await this.getSettings();
       if (existing.frequency >= settings.alert_high_error_frequency_threshold) {
         await this.triggerAlert({
           alert_type: 'HIGH_ERROR_FREQUENCY',
           severity: 'critical',
           title: `High Error Frequency on ${route}`,
-          description: `Error "${cleanMessage.slice(0, 80)}" has occurred ${existing.frequency} times, exceeding threshold ${settings.alert_high_error_frequency_threshold}.`,
+          description: `Error "${cleanMessage.slice(0, 80)}" has occurred ${existing.frequency} times.`,
           metric_value: existing.frequency,
           threshold_value: settings.alert_high_error_frequency_threshold,
         });
       }
-
       return existing;
     }
 
@@ -441,195 +586,265 @@ export const analyticsService = {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
-
     memoryErrors.unshift(newError);
     if (memoryErrors.length > 1000) memoryErrors.pop();
-
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
-      try {
-        await supabase.from('system_errors').insert([newError]);
-      } catch {}
-    }
-
     return newError;
   },
 
-  /**
-   * Filters events by standard time range ('today' | 'yesterday' | '7d' | '30d' | '90d' | 'custom').
-   */
   filterEventsByTime(
     events: AnalyticsEvent[],
     timeRange: string = '7d',
     startDate?: string,
-    endDate?: string
+    endDate?: string,
+    device?: string,
+    source?: string,
+    eventType?: string,
+    search?: string
   ): AnalyticsEvent[] {
-    const now = new Date();
-    let minDate = new Date();
-
-    if (timeRange === 'today') {
-      minDate.setHours(0, 0, 0, 0);
-      return events.filter((e) => new Date(e.created_at) >= minDate);
-    } else if (timeRange === 'yesterday') {
-      const yesterdayStart = new Date(now);
-      yesterdayStart.setDate(now.getDate() - 1);
-      yesterdayStart.setHours(0, 0, 0, 0);
-      const yesterdayEnd = new Date(now);
-      yesterdayEnd.setDate(now.getDate() - 1);
-      yesterdayEnd.setHours(23, 59, 59, 999);
-      return events.filter((e) => {
-        const d = new Date(e.created_at);
-        return d >= yesterdayStart && d <= yesterdayEnd;
-      });
-    } else if (timeRange === '7d') {
-      minDate.setDate(now.getDate() - 7);
-    } else if (timeRange === '30d') {
-      minDate.setDate(now.getDate() - 30);
-    } else if (timeRange === '90d') {
-      minDate.setDate(now.getDate() - 90);
-    } else if (timeRange === 'custom' && startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      return events.filter((e) => {
-        const d = new Date(e.created_at);
-        return d >= start && d <= end;
-      });
-    } else {
-      minDate.setDate(now.getDate() - 7);
-    }
-
-    return events.filter((e) => new Date(e.created_at) >= minDate);
+    const { start, end } = computeDateBounds(timeRange, startDate, endDate);
+    const q = search?.trim().toLowerCase();
+    return events.filter((e) => {
+      const d = new Date(e.created_at);
+      if (d < start || d > end) return false;
+      if (device && device !== 'all' && e.device_type !== device) return false;
+      if (source && source !== 'all' && e.traffic_source !== source) return false;
+      if (eventType && eventType !== 'all' && e.event_type !== eventType) return false;
+      if (q) {
+        const hit =
+          e.path.toLowerCase().includes(q) ||
+          e.event_type.toLowerCase().includes(q) ||
+          (e.entity_title || '').toLowerCase().includes(q);
+        if (!hit) return false;
+      }
+      return true;
+    });
   },
 
-  /**
-   * Retrieves full aggregated overview report.
-   */
-  async getOverview(options: {
-    timeRange?: string;
-    startDate?: string;
-    endDate?: string;
-  } = {}): Promise<any> {
-    let events = [...memoryEvents];
+  async getOverview(options: AnalyticsQueryOptions = {}): Promise<any> {
+    const cacheKey = `overview:${JSON.stringify(options)}`;
+    const cached = getCached<any>(cacheKey);
+    if (cached) return cached;
 
-    // Try fetching from database if available
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
+      const { sql, params, isHourly } = buildWhereClause(options);
       try {
-        const { data } = await supabase
-          .from('analytics_events')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(2000);
-        if (data && data.length > 0) {
-          events = data;
-        }
-      } catch {}
+        const truncUnit = isHourly ? 'hour' : 'day';
+        const [
+          summaryRes,
+          sourcesRes,
+          devicesRes,
+          browsersRes,
+          topPagesRes,
+          topSectionsRes,
+          customEventsRes,
+          seriesRes,
+          recentRes,
+        ] = await Promise.all([
+          pool.query(
+            `SELECT
+               COUNT(*)::int AS total_events,
+               COUNT(*) FILTER (WHERE event_type = 'page_view')::int AS page_views,
+               COUNT(DISTINCT visitor_id)::int AS unique_visitors,
+               COUNT(DISTINCT session_id)::int AS total_sessions,
+               COALESCE(SUM(duration_seconds), 0)::bigint AS total_duration,
+               COUNT(*) FILTER (WHERE event_type IN ('project_click', 'project_view'))::int AS project_clicks,
+               COUNT(*) FILTER (WHERE event_type = 'resume_download')::int AS resume_downloads,
+               COUNT(*) FILTER (WHERE event_type = 'certificate_preview')::int AS certificate_views,
+               COUNT(*) FILTER (WHERE event_type IN ('contact_submit', 'email_click', 'social_click'))::int AS contact_interactions,
+               COUNT(*) FILTER (WHERE event_type = 'external_link')::int AS external_link_clicks
+             FROM public.analytics_events
+             WHERE ${sql}`,
+            params
+          ),
+          pool.query(
+            `SELECT COALESCE(traffic_source, 'direct') AS k, COUNT(*)::int AS c
+             FROM public.analytics_events WHERE ${sql} GROUP BY 1`,
+            params
+          ),
+          pool.query(
+            `SELECT COALESCE(device_type, 'desktop') AS k, COUNT(*)::int AS c
+             FROM public.analytics_events WHERE ${sql} GROUP BY 1`,
+            params
+          ),
+          pool.query(
+            `SELECT COALESCE(browser, 'Other') AS k, COUNT(*)::int AS c
+             FROM public.analytics_events WHERE ${sql} GROUP BY 1 ORDER BY c DESC LIMIT 10`,
+            params
+          ),
+          pool.query(
+            `SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT visitor_id)::int AS unique_visitors
+             FROM public.analytics_events
+             WHERE ${sql} AND event_type = 'page_view'
+             GROUP BY path
+             ORDER BY views DESC
+             LIMIT 10`,
+            params
+          ),
+          pool.query(
+            `SELECT entity_id AS section, COUNT(*)::int AS views
+             FROM public.analytics_events
+             WHERE ${sql} AND event_type = 'section_view' AND entity_id IS NOT NULL
+             GROUP BY entity_id
+             ORDER BY views DESC
+             LIMIT 10`,
+            params
+          ),
+          pool.query(
+            `SELECT event_type, COUNT(*)::int AS count, COUNT(DISTINCT visitor_id)::int AS unique_visitors
+             FROM public.analytics_events
+             WHERE ${sql} AND event_type NOT IN ('page_view', 'section_view')
+             GROUP BY event_type
+             ORDER BY count DESC
+             LIMIT 10`,
+            params
+          ),
+          pool.query(
+            `SELECT
+               DATE_TRUNC('${truncUnit}', created_at AT TIME ZONE 'UTC') AS bucket,
+               COUNT(*) FILTER (WHERE event_type = 'page_view')::int AS page_views,
+               COUNT(DISTINCT visitor_id)::int AS visitors,
+               COUNT(*)::int AS events
+             FROM public.analytics_events
+             WHERE ${sql}
+             GROUP BY 1
+             ORDER BY 1 ASC`,
+            params
+          ),
+          pool.query(
+            `SELECT id, session_id, visitor_id, event_type, entity_type, entity_id, entity_title,
+                    path, referrer, traffic_source, device_type, browser, os, duration_seconds, metadata, created_at
+             FROM public.analytics_events
+             WHERE ${sql}
+             ORDER BY created_at DESC
+             LIMIT 25`,
+            params
+          ),
+        ]);
+
+        const s = summaryRes.rows[0] || {};
+        const totalSessions = Number(s.total_sessions || 0);
+        const totalDuration = Number(s.total_duration || 0);
+        const avgEngagementSeconds = totalSessions > 0 ? Math.round(totalDuration / totalSessions) : 0;
+
+        const sourcesMap: Record<string, number> = { direct: 0, search: 0, social: 0, referral: 0, internal: 0 };
+        sourcesRes.rows.forEach((r) => {
+          sourcesMap[r.k] = Number(r.c || 0);
+        });
+
+        const devicesMap: Record<string, number> = { desktop: 0, mobile: 0, tablet: 0 };
+        devicesRes.rows.forEach((r) => {
+          devicesMap[r.k] = Number(r.c || 0);
+        });
+
+        const browsersMap: Record<string, number> = {};
+        browsersRes.rows.forEach((r) => {
+          browsersMap[r.k] = Number(r.c || 0);
+        });
+
+        const result = {
+          summary: {
+            totalVisitors: Number(s.unique_visitors || 0),
+            uniqueVisitors: Number(s.unique_visitors || 0),
+            pageViews: Number(s.page_views || 0),
+            totalSessions,
+            totalEvents: Number(s.total_events || 0),
+            avgEngagementSeconds,
+            projectClicks: Number(s.project_clicks || 0),
+            resumeDownloads: Number(s.resume_downloads || 0),
+            certificateViews: Number(s.certificate_views || 0),
+            contactInteractions: Number(s.contact_interactions || 0),
+            externalLinkClicks: Number(s.external_link_clicks || 0),
+          },
+          timeSeries: seriesRes.rows.map((r) => {
+            const iso = new Date(r.bucket).toISOString();
+            return {
+              date: isHourly ? `${iso.slice(0, 13)}:00` : iso.slice(0, 10),
+              pageViews: Number(r.page_views || 0),
+              visitors: Number(r.visitors || 0),
+              events: Number(r.events || 0),
+            };
+          }),
+          trafficSources: sourcesMap,
+          deviceDistribution: devicesMap,
+          browserDistribution: browsersMap,
+          topPages: topPagesRes.rows.map((r) => ({
+            path: r.path,
+            views: Number(r.views || 0),
+            uniqueVisitors: Number(r.unique_visitors || 0),
+          })),
+          topSections: topSectionsRes.rows.map((r) => ({
+            section: r.section,
+            views: Number(r.views || 0),
+          })),
+          customEvents: customEventsRes.rows.map((r) => ({
+            eventType: r.event_type,
+            count: Number(r.count || 0),
+            uniqueVisitors: Number(r.unique_visitors || 0),
+          })),
+          recentActivity: recentRes.rows,
+          lastUpdated: new Date().toISOString(),
+        };
+
+        setCached(cacheKey, result);
+        return result;
+      } catch (err: any) {
+        console.warn('[Analytics Overview PG Error]', err.message);
+      }
     }
 
+    // In-memory aggregation fallback (offline / tests)
     const filtered = this.filterEventsByTime(
-      events,
+      memoryEvents,
       options.timeRange || '7d',
       options.startDate,
-      options.endDate
+      options.endDate,
+      options.device,
+      options.source
     );
 
-    // Compute metrics
     const totalEvents = filtered.length;
     const pageViews = filtered.filter((e) => e.event_type === 'page_view').length;
     const uniqueVisitors = new Set(filtered.map((e) => e.visitor_id)).size;
     const totalSessions = new Set(filtered.map((e) => e.session_id)).size;
-
     const totalDuration = filtered.reduce((acc, curr) => acc + (curr.duration_seconds || 0), 0);
     const avgEngagementSeconds = totalSessions > 0 ? Math.round(totalDuration / totalSessions) : 0;
 
-    // Traffic sources
     const sourcesMap: Record<string, number> = { direct: 0, search: 0, social: 0, referral: 0, internal: 0 };
-    filtered.forEach((e) => {
-      sourcesMap[e.traffic_source] = (sourcesMap[e.traffic_source] || 0) + 1;
-    });
-
-    // Devices
     const devicesMap: Record<string, number> = { desktop: 0, mobile: 0, tablet: 0 };
-    filtered.forEach((e) => {
-      devicesMap[e.device_type] = (devicesMap[e.device_type] || 0) + 1;
-    });
-
-    // Browsers
     const browsersMap: Record<string, number> = {};
-    filtered.forEach((e) => {
-      browsersMap[e.browser] = (browsersMap[e.browser] || 0) + 1;
-    });
-
-    // Top Pages
     const pagesMap: Record<string, { views: number; visitors: Set<string> }> = {};
-    filtered
-      .filter((e) => e.event_type === 'page_view')
-      .forEach((e) => {
-        if (!pagesMap[e.path]) pagesMap[e.path] = { views: 0, visitors: new Set() };
-        pagesMap[e.path].views += 1;
-        pagesMap[e.path].visitors.add(e.visitor_id);
-      });
-
-    const topPages = Object.entries(pagesMap)
-      .map(([path, data]) => ({ path, views: data.views, uniqueVisitors: data.visitors.size }))
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 10);
-
-    // Top Sections
     const sectionsMap: Record<string, number> = {};
-    filtered
-      .filter((e) => e.event_type === 'section_view' && e.entity_id)
-      .forEach((e) => {
-        sectionsMap[e.entity_id!] = (sectionsMap[e.entity_id!] || 0) + 1;
-      });
-
-    const topSections = Object.entries(sectionsMap)
-      .map(([section, views]) => ({ section, views }))
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 10);
-
-    // Project interactions
-    const projectClicks = filtered.filter(
-      (e) => e.event_type === 'project_click' || e.event_type === 'project_view'
-    ).length;
-    const resumeDownloads = filtered.filter((e) => e.event_type === 'resume_download').length;
-    const certificateViews = filtered.filter((e) => e.event_type === 'certificate_preview').length;
-    const contactInteractions = filtered.filter(
-      (e) =>
-        e.event_type === 'contact_submit' ||
-        e.event_type === 'email_click' ||
-        e.event_type === 'social_click'
-    ).length;
-    const externalLinkClicks = filtered.filter((e) => e.event_type === 'external_link').length;
-
-    // Time series grouping (by day or hour)
-    const timeSeriesMap: Record<string, { date: string; pageViews: number; visitors: Set<string> }> = {};
+    const customEventsMap: Record<string, { count: number; visitors: Set<string> }> = {};
+    const timeSeriesMap: Record<string, { date: string; pageViews: number; visitors: Set<string>; events: number }> = {};
     const isHourly = options.timeRange === 'today' || options.timeRange === 'yesterday';
 
     filtered.forEach((e) => {
-      const d = new Date(e.created_at);
-      const key = isHourly
-        ? `${d.toISOString().slice(0, 13)}:00`
-        : d.toISOString().slice(0, 10);
+      sourcesMap[e.traffic_source] = (sourcesMap[e.traffic_source] || 0) + 1;
+      devicesMap[e.device_type] = (devicesMap[e.device_type] || 0) + 1;
+      browsersMap[e.browser] = (browsersMap[e.browser] || 0) + 1;
 
-      if (!timeSeriesMap[key]) {
-        timeSeriesMap[key] = { date: key, pageViews: 0, visitors: new Set() };
-      }
       if (e.event_type === 'page_view') {
-        timeSeriesMap[key].pageViews += 1;
+        if (!pagesMap[e.path]) pagesMap[e.path] = { views: 0, visitors: new Set() };
+        pagesMap[e.path].views += 1;
+        pagesMap[e.path].visitors.add(e.visitor_id);
+      } else if (e.event_type === 'section_view' && e.entity_id) {
+        sectionsMap[e.entity_id] = (sectionsMap[e.entity_id] || 0) + 1;
+      } else {
+        if (!customEventsMap[e.event_type]) customEventsMap[e.event_type] = { count: 0, visitors: new Set() };
+        customEventsMap[e.event_type].count += 1;
+        customEventsMap[e.event_type].visitors.add(e.visitor_id);
       }
+
+      const d = new Date(e.created_at);
+      const key = isHourly ? `${d.toISOString().slice(0, 13)}:00` : d.toISOString().slice(0, 10);
+      if (!timeSeriesMap[key]) timeSeriesMap[key] = { date: key, pageViews: 0, visitors: new Set(), events: 0 };
+      if (e.event_type === 'page_view') timeSeriesMap[key].pageViews += 1;
+      timeSeriesMap[key].events += 1;
       timeSeriesMap[key].visitors.add(e.visitor_id);
     });
 
-    const timeSeries = Object.values(timeSeriesMap)
-      .map((item) => ({
-        date: item.date,
-        pageViews: item.pageViews,
-        visitors: item.visitors.size,
-      }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-
-    return {
+    const result = {
       summary: {
         totalVisitors: uniqueVisitors,
         uniqueVisitors,
@@ -637,37 +852,166 @@ export const analyticsService = {
         totalSessions,
         totalEvents,
         avgEngagementSeconds,
-        projectClicks,
-        resumeDownloads,
-        certificateViews,
-        contactInteractions,
-        externalLinkClicks,
+        projectClicks: filtered.filter((e) => e.event_type === 'project_click' || e.event_type === 'project_view').length,
+        resumeDownloads: filtered.filter((e) => e.event_type === 'resume_download').length,
+        certificateViews: filtered.filter((e) => e.event_type === 'certificate_preview').length,
+        contactInteractions: filtered.filter((e) => ['contact_submit', 'email_click', 'social_click'].includes(e.event_type)).length,
+        externalLinkClicks: filtered.filter((e) => e.event_type === 'external_link').length,
       },
-      timeSeries,
+      timeSeries: Object.values(timeSeriesMap)
+        .map((item) => ({
+          date: item.date,
+          pageViews: item.pageViews,
+          visitors: item.visitors.size,
+          events: item.events,
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date)),
       trafficSources: sourcesMap,
       deviceDistribution: devicesMap,
       browserDistribution: browsersMap,
-      topPages,
-      topSections,
+      topPages: Object.entries(pagesMap)
+        .map(([path, data]) => ({ path, views: data.views, uniqueVisitors: data.visitors.size }))
+        .sort((a, b) => b.views - a.views)
+        .slice(0, 10),
+      topSections: Object.entries(sectionsMap)
+        .map(([section, views]) => ({ section, views }))
+        .sort((a, b) => b.views - a.views)
+        .slice(0, 10),
+      customEvents: Object.entries(customEventsMap)
+        .map(([eventType, d]) => ({ eventType, count: d.count, uniqueVisitors: d.visitors.size }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 10),
       recentActivity: filtered.slice(0, 25),
+      lastUpdated: new Date().toISOString(),
+    };
+    setCached(cacheKey, result);
+    return result;
+  },
+
+  async getEventsPaginated(options: AnalyticsQueryOptions = {}): Promise<{
+    items: AnalyticsEvent[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    const page = Math.max(1, Number(options.page || 1));
+    const limit = Math.max(1, Math.min(100, Number(options.limit || 25)));
+    const offset = (page - 1) * limit;
+
+    const pool = getActivePgPool();
+    if (pool) {
+      const { sql, params } = buildWhereClause(options);
+      try {
+        const [countRes, itemsRes] = await Promise.all([
+          pool.query(`SELECT COUNT(*)::int AS total FROM public.analytics_events WHERE ${sql}`, params),
+          pool.query(
+            `SELECT id, session_id, visitor_id, event_type, entity_type, entity_id, entity_title,
+                    path, referrer, traffic_source, device_type, browser, os, duration_seconds, metadata, created_at
+             FROM public.analytics_events
+             WHERE ${sql}
+             ORDER BY created_at DESC
+             LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+            [...params, limit, offset]
+          ),
+        ]);
+        const total = Number(countRes.rows[0]?.total || 0);
+        return {
+          items: itemsRes.rows,
+          total,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        };
+      } catch (err: any) {
+        console.warn('[Analytics Events Paginated PG Error]', err.message);
+      }
+    }
+
+    const filtered = this.filterEventsByTime(
+      memoryEvents,
+      options.timeRange || '7d',
+      options.startDate,
+      options.endDate,
+      options.device,
+      options.source,
+      options.eventType,
+      options.search
+    );
+    return {
+      items: filtered.slice(offset, offset + limit),
+      total: filtered.length,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(filtered.length / limit)),
     };
   },
 
-  /**
-   * Retrieves project-specific engagement metrics.
-   */
+  async getLiveActivity(): Promise<{
+    activeVisitors15m: number;
+    activeSessions15m: number;
+    eventsLast15m: number;
+    recentEvents: AnalyticsEvent[];
+    lastUpdated: string;
+  }> {
+    const pool = getActivePgPool();
+    if (pool) {
+      try {
+        const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+        const [statsRes, eventsRes] = await Promise.all([
+          pool.query(
+            `SELECT
+               COUNT(*)::int AS events_15m,
+               COUNT(DISTINCT visitor_id)::int AS visitors_15m,
+               COUNT(DISTINCT session_id)::int AS sessions_15m
+             FROM public.analytics_events
+             WHERE created_at >= $1`,
+            [since]
+          ),
+          pool.query(
+            `SELECT id, session_id, visitor_id, event_type, entity_type, entity_id, entity_title,
+                    path, traffic_source, device_type, browser, os, duration_seconds, created_at
+             FROM public.analytics_events
+             ORDER BY created_at DESC
+             LIMIT 15`
+          ),
+        ]);
+        const row = statsRes.rows[0] || {};
+        return {
+          activeVisitors15m: Number(row.visitors_15m || 0),
+          activeSessions15m: Number(row.sessions_15m || 0),
+          eventsLast15m: Number(row.events_15m || 0),
+          recentEvents: eventsRes.rows,
+          lastUpdated: new Date().toISOString(),
+        };
+      } catch (err: any) {
+        console.warn('[Analytics Live Activity PG Error]', err.message);
+      }
+    }
+
+    const cutoff = Date.now() - 15 * 60 * 1000;
+    const recent15 = memoryEvents.filter((e) => new Date(e.created_at).getTime() >= cutoff);
+    return {
+      activeVisitors15m: new Set(recent15.map((e) => e.visitor_id)).size,
+      activeSessions15m: new Set(recent15.map((e) => e.session_id)).size,
+      eventsLast15m: recent15.length,
+      recentEvents: memoryEvents.slice(0, 15),
+      lastUpdated: new Date().toISOString(),
+    };
+  },
+
   async getProjectAnalytics(): Promise<any[]> {
     let events = [...memoryEvents];
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        const { data } = await supabase
-          .from('analytics_events')
-          .select('*')
-          .in('event_type', ['project_click', 'project_view', 'external_link'])
-          .order('created_at', { ascending: false })
-          .limit(1000);
-        if (data && data.length > 0) events = data;
+        const res = await pool.query(
+          `SELECT * FROM public.analytics_events
+           WHERE event_type IN ('project_click', 'project_view', 'external_link')
+           ORDER BY created_at DESC
+           LIMIT 1000`
+        );
+        events = res.rows;
       } catch {}
     }
 
@@ -698,14 +1042,19 @@ export const analyticsService = {
         };
       }
 
-      if (e.event_type === 'project_view') {
-        projectsMap[pid].impressions += 1;
-      } else if (e.event_type === 'project_click') {
-        projectsMap[pid].detailViews += 1;
-      } else if (e.event_type === 'external_link') {
-        if (e.metadata?.linkType === 'demo' || e.metadata?.destination?.includes('render') || e.metadata?.destination?.includes('vercel')) {
+      if (e.event_type === 'project_view') projectsMap[pid].impressions += 1;
+      else if (e.event_type === 'project_click') projectsMap[pid].detailViews += 1;
+      else if (e.event_type === 'external_link') {
+        if (
+          e.metadata?.linkType === 'demo' ||
+          e.metadata?.destination?.includes('render') ||
+          e.metadata?.destination?.includes('vercel')
+        ) {
           projectsMap[pid].liveDemoClicks += 1;
-        } else if (e.metadata?.linkType === 'github' || e.metadata?.destination?.includes('github.com')) {
+        } else if (
+          e.metadata?.linkType === 'github' ||
+          e.metadata?.destination?.includes('github.com')
+        ) {
           projectsMap[pid].githubClicks += 1;
         }
       }
@@ -716,9 +1065,6 @@ export const analyticsService = {
     );
   },
 
-  /**
-   * Retrieves document and resume interaction metrics.
-   */
   async getDocumentAnalytics(): Promise<{
     resumeDownloads: number;
     resumePreviews: number;
@@ -727,28 +1073,21 @@ export const analyticsService = {
     recentDocumentEvents: any[];
   }> {
     let events = [...memoryEvents];
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        const { data } = await supabase
-          .from('analytics_events')
-          .select('*')
-          .in('event_type', [
-            'resume_download',
-            'resume_preview',
-            'certificate_preview',
-            'document_download',
-          ])
-          .order('created_at', { ascending: false })
-          .limit(500);
-        if (data && data.length > 0) events = data;
+        const res = await pool.query(
+          `SELECT * FROM public.analytics_events
+           WHERE event_type IN ('resume_download', 'resume_preview', 'certificate_preview', 'document_download')
+           ORDER BY created_at DESC
+           LIMIT 500`
+        );
+        events = res.rows;
       } catch {}
     }
 
     const docEvents = events.filter((e) =>
-      ['resume_download', 'resume_preview', 'certificate_preview', 'document_download'].includes(
-        e.event_type
-      )
+      ['resume_download', 'resume_preview', 'certificate_preview', 'document_download'].includes(e.event_type)
     );
 
     return {
@@ -760,9 +1099,6 @@ export const analyticsService = {
     };
   },
 
-  /**
-   * Retrieves Web Vitals performance report and slow endpoint analysis.
-   */
   async getPerformanceReport(): Promise<{
     webVitals: Record<string, { avgValue: number; rating: string; count: number }>;
     apiLatency: { avgMs: number; p95Ms: number; totalMeasuredRequests: number };
@@ -770,19 +1106,16 @@ export const analyticsService = {
     recentMetrics: PerformanceMetric[];
   }> {
     let metrics = [...memoryPerformance];
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        const { data } = await supabase
-          .from('performance_metrics')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(1000);
-        if (data && data.length > 0) metrics = data;
+        const res = await pool.query(
+          `SELECT * FROM public.performance_metrics ORDER BY created_at DESC LIMIT 1000`
+        );
+        metrics = res.rows;
       } catch {}
     }
 
-    // Group web vitals
     const vitalsTypes = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'];
     const webVitals: Record<string, { avgValue: number; rating: string; count: number }> = {};
 
@@ -791,21 +1124,12 @@ export const analyticsService = {
       if (typeMetrics.length > 0) {
         const sum = typeMetrics.reduce((acc, m) => acc + Number(m.value), 0);
         const avg = Math.round((sum / typeMetrics.length) * 100) / 100;
-        webVitals[type] = {
-          avgValue: avg,
-          rating: rateMetric(type, avg),
-          count: typeMetrics.length,
-        };
+        webVitals[type] = { avgValue: avg, rating: rateMetric(type, avg), count: typeMetrics.length };
       } else {
-        webVitals[type] = {
-          avgValue: 0,
-          rating: 'good',
-          count: 0,
-        };
+        webVitals[type] = { avgValue: 0, rating: 'good', count: 0 };
       }
     });
 
-    // Group API Latency
     const apiMetrics = metrics.filter((m) => m.metric_type === 'API_LATENCY');
     let avgMs = 0;
     let p95Ms = 0;
@@ -813,11 +1137,8 @@ export const analyticsService = {
 
     if (apiMetrics.length > 0) {
       const sorted = apiMetrics.map((m) => Number(m.value)).sort((a, b) => a - b);
-      const sum = sorted.reduce((a, b) => a + b, 0);
-      avgMs = Math.round(sum / sorted.length);
-      const p95Index = Math.floor(sorted.length * 0.95);
-      p95Ms = sorted[p95Index] || avgMs;
-
+      avgMs = Math.round(sorted.reduce((a, b) => a + b, 0) / sorted.length);
+      p95Ms = sorted[Math.floor(sorted.length * 0.95)] || avgMs;
       apiMetrics.forEach((m) => {
         if (!slowEndpointsMap[m.route]) slowEndpointsMap[m.route] = { totalMs: 0, count: 0 };
         slowEndpointsMap[m.route].totalMs += Number(m.value);
@@ -836,19 +1157,12 @@ export const analyticsService = {
 
     return {
       webVitals,
-      apiLatency: {
-        avgMs,
-        p95Ms,
-        totalMeasuredRequests: apiMetrics.length,
-      },
+      apiLatency: { avgMs, p95Ms, totalMeasuredRequests: apiMetrics.length },
       slowEndpoints,
       recentMetrics: metrics.slice(0, 25),
     };
   },
 
-  /**
-   * Retrieves system errors list with filtering and metrics.
-   */
   async getErrorsReport(filters: {
     status?: string;
     severity?: string;
@@ -861,56 +1175,57 @@ export const analyticsService = {
     totalCount: number;
   }> {
     let errors = [...memoryErrors];
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        const { data } = await supabase
-          .from('system_errors')
-          .select('*')
-          .order('updated_at', { ascending: false })
-          .limit(500);
-        if (data && data.length > 0) errors = data;
+        const res = await pool.query(
+          `SELECT * FROM public.system_errors ORDER BY updated_at DESC LIMIT 500`
+        );
+        errors = res.rows;
       } catch {}
     }
 
     let filtered = errors;
-    if (filters.status) {
-      filtered = filtered.filter((e) => e.status === filters.status);
-    }
-    if (filters.severity) {
-      filtered = filtered.filter((e) => e.severity === filters.severity);
-    }
-    if (filters.errorType) {
-      filtered = filtered.filter((e) => e.error_type === filters.errorType);
-    }
+    if (filters.status) filtered = filtered.filter((e) => e.status === filters.status);
+    if (filters.severity) filtered = filtered.filter((e) => e.severity === filters.severity);
+    if (filters.errorType) filtered = filtered.filter((e) => e.error_type === filters.errorType);
     if (filters.search) {
       const q = filters.search.toLowerCase();
-      filtered = filtered.filter((e) => e.message.toLowerCase().includes(q) || e.route.toLowerCase().includes(q));
+      filtered = filtered.filter(
+        (e) => e.message.toLowerCase().includes(q) || e.route.toLowerCase().includes(q)
+      );
     }
-
-    const unresolvedCount = errors.filter((e) => e.status === 'unresolved').length;
-    const criticalCount = errors.filter((e) => e.severity === 'critical' && e.status === 'unresolved').length;
 
     return {
       errors: filtered,
-      unresolvedCount,
-      criticalCount,
+      unresolvedCount: errors.filter((e) => e.status === 'unresolved').length,
+      criticalCount: errors.filter((e) => e.severity === 'critical' && e.status === 'unresolved').length,
       totalCount: errors.length,
     };
   },
 
-  /**
-   * Updates resolution status of a system error.
-   */
   async updateErrorStatus(
     id: string,
     status: 'unresolved' | 'investigating' | 'resolved' | 'ignored',
     resolutionNotes?: string,
     resolvedBy?: string
   ): Promise<SystemError | null> {
-    const error = memoryErrors.find((e) => e.id === id);
     const resolvedAt = status === 'resolved' ? new Date().toISOString() : null;
+    const pool = getActivePgPool();
+    if (pool) {
+      try {
+        const res = await pool.query(
+          `UPDATE public.system_errors
+           SET status = $1, resolution_notes = $2, resolved_by = $3, resolved_at = $4, updated_at = NOW()
+           WHERE id = $5
+           RETURNING *`,
+          [status, resolutionNotes || null, resolvedBy || 'Admin', resolvedAt, id]
+        );
+        if (res.rows[0]) return res.rows[0];
+      } catch {}
+    }
 
+    const error = memoryErrors.find((e) => e.id === id);
     if (error) {
       error.status = status;
       error.resolution_notes = resolutionNotes || null;
@@ -918,48 +1233,22 @@ export const analyticsService = {
       error.resolved_at = resolvedAt;
       error.updated_at = new Date().toISOString();
     }
-
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
-      try {
-        await supabase
-          .from('system_errors')
-          .update({
-            status,
-            resolution_notes: resolutionNotes || null,
-            resolved_by: resolvedBy || 'Admin',
-            resolved_at: resolvedAt,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', id);
-      } catch {}
-    }
-
     return error || null;
   },
 
-  /**
-   * Retrieves active and past monitoring alerts.
-   */
   async getAlerts(): Promise<MonitoringAlert[]> {
-    let alerts = [...memoryAlerts];
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        const { data } = await supabase
-          .from('monitoring_alerts')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(100);
-        if (data && data.length > 0) alerts = data;
+        const res = await pool.query(
+          `SELECT * FROM public.monitoring_alerts ORDER BY created_at DESC LIMIT 100`
+        );
+        return res.rows;
       } catch {}
     }
-    return alerts;
+    return [...memoryAlerts];
   },
 
-  /**
-   * Triggers or records a new monitoring alert.
-   */
   async triggerAlert(payload: {
     alert_type: string;
     severity: 'info' | 'warning' | 'critical';
@@ -982,71 +1271,79 @@ export const analyticsService = {
       created_at: new Date().toISOString(),
     };
 
-    memoryAlerts.unshift(alert);
-    if (memoryAlerts.length > 200) memoryAlerts.pop();
-
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        await supabase.from('monitoring_alerts').insert([alert]);
+        await pool.query(
+          `INSERT INTO public.monitoring_alerts
+           (id, alert_type, severity, title, description, metric_value, threshold_value, status, created_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [
+            alert.id,
+            alert.alert_type,
+            alert.severity,
+            alert.title,
+            alert.description,
+            alert.metric_value,
+            alert.threshold_value,
+            alert.status,
+            alert.created_at,
+          ]
+        );
       } catch {}
+    } else {
+      memoryAlerts.unshift(alert);
+      if (memoryAlerts.length > 200) memoryAlerts.pop();
     }
 
     return alert;
   },
 
-  /**
-   * Acknowledges or resolves a monitoring alert.
-   */
   async updateAlertStatus(
     id: string,
     status: 'active' | 'acknowledged' | 'resolved'
   ): Promise<MonitoringAlert | null> {
-    const alert = memoryAlerts.find((a) => a.id === id);
     const now = new Date().toISOString();
+    const pool = getActivePgPool();
+    if (pool) {
+      try {
+        const res = await pool.query(
+          `UPDATE public.monitoring_alerts
+           SET status = $1,
+               acknowledged_at = CASE WHEN $1 = 'acknowledged' THEN NOW() ELSE acknowledged_at END,
+               resolved_at = CASE WHEN $1 = 'resolved' THEN NOW() ELSE resolved_at END
+           WHERE id = $2
+           RETURNING *`,
+          [status, id]
+        );
+        if (res.rows[0]) return res.rows[0];
+      } catch {}
+    }
 
+    const alert = memoryAlerts.find((a) => a.id === id);
     if (alert) {
       alert.status = status;
       if (status === 'acknowledged') alert.acknowledged_at = now;
       if (status === 'resolved') alert.resolved_at = now;
     }
-
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
-      try {
-        const updates: any = { status };
-        if (status === 'acknowledged') updates.acknowledged_at = now;
-        if (status === 'resolved') updates.resolved_at = now;
-        await supabase.from('monitoring_alerts').update(updates).eq('id', id);
-      } catch {}
-    }
-
     return alert || null;
   },
 
-  /**
-   * Retrieves analytics configuration and privacy settings.
-   */
   async getSettings(): Promise<AnalyticsSettings> {
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        const { data } = await supabase
-          .from('analytics_settings')
-          .select('*')
-          .eq('id', 'primary_settings')
-          .single();
-        if (data) {
-          memorySettings = { ...memorySettings, ...data };
+        const res = await pool.query(
+          `SELECT * FROM public.analytics_settings WHERE id = 'primary_settings' LIMIT 1`
+        );
+        if (res.rows[0]) {
+          memorySettings = { ...memorySettings, ...res.rows[0] };
         }
       } catch {}
     }
     return memorySettings;
   },
 
-  /**
-   * Updates analytics configuration and privacy settings.
-   */
   async updateSettings(updates: Partial<AnalyticsSettings>): Promise<AnalyticsSettings> {
     memorySettings = {
       ...memorySettings,
@@ -1054,22 +1351,45 @@ export const analyticsService = {
       updated_at: new Date().toISOString(),
     };
 
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const pool = getActivePgPool();
+    if (pool) {
       try {
-        await supabase
-          .from('analytics_settings')
-          .update(memorySettings)
-          .eq('id', 'primary_settings');
+        await pool.query(
+          `UPDATE public.analytics_settings
+           SET is_enabled = $1,
+               anonymize_ip = $2,
+               exclude_admin_traffic = $3,
+               retention_days = $4,
+               excluded_routes = $5,
+               excluded_events = $6,
+               alert_repeated_api_failures_threshold = $7,
+               alert_slow_api_threshold_ms = $8,
+               alert_high_error_frequency_threshold = $9,
+               alert_failed_publishing_threshold = $10,
+               alert_storage_upload_threshold = $11,
+               updated_at = NOW()
+           WHERE id = 'primary_settings'`,
+          [
+            memorySettings.is_enabled,
+            memorySettings.anonymize_ip,
+            memorySettings.exclude_admin_traffic,
+            memorySettings.retention_days,
+            memorySettings.excluded_routes,
+            memorySettings.excluded_events,
+            memorySettings.alert_repeated_api_failures_threshold,
+            memorySettings.alert_slow_api_threshold_ms,
+            memorySettings.alert_high_error_frequency_threshold,
+            memorySettings.alert_failed_publishing_threshold,
+            memorySettings.alert_storage_upload_threshold,
+          ]
+        );
       } catch {}
     }
 
+    invalidateAnalyticsCache();
     return memorySettings;
   },
 
-  /**
-   * Exports data in JSON or CSV format.
-   */
   async exportData(format: 'json' | 'csv' = 'json', timeRange: string = '30d'): Promise<string> {
     const overview = await this.getOverview({ timeRange });
 
@@ -1077,7 +1397,6 @@ export const analyticsService = {
       return JSON.stringify(overview, null, 2);
     }
 
-    // Convert recent activity to CSV
     const rows = [
       ['Timestamp', 'Event Type', 'Entity Type', 'Entity Title', 'Path', 'Traffic Source', 'Device', 'Browser', 'OS', 'Duration (s)'].join(','),
     ];

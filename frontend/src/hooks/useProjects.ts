@@ -2,7 +2,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { projectsService } from '../services/projectsService';
 import type { ProjectRecord, ProjectCategory } from '../services/projectsService';
 
-export function useProjects(options?: { category?: string; search?: string; featured?: boolean }) {
+export function useProjects(options?: {
+  category?: string;
+  search?: string;
+  featured?: boolean;
+  placement?: 'homepage' | 'projects';
+}) {
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [categories, setCategories] = useState<ProjectCategory[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -23,7 +28,7 @@ export function useProjects(options?: { category?: string; search?: string; feat
     } finally {
       setIsLoading(false);
     }
-  }, [options?.category, options?.search, options?.featured]);
+  }, [options?.category, options?.search, options?.featured, options?.placement]);
 
   useEffect(() => {
     fetchProjects();

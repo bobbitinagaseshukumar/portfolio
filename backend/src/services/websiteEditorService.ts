@@ -1360,9 +1360,43 @@ export const websiteEditorService = {
         // Promote existing DB draft_fields -> published_fields directly
         await client.query(
           `UPDATE public.section_content
-           SET published_fields = published_fields || draft_fields,
+           SET published_fields = COALESCE(published_fields, '{}'::jsonb) || COALESCE(draft_fields, '{}'::jsonb),
                published_at = NOW(),
                updated_at = NOW()`
+        );
+
+        // Promote draft section configurations & elementVisibility -> published settings
+        await client.query(
+          `UPDATE public.section_configurations
+           SET layout_variant = COALESCE(draft_layout_variant, layout_variant),
+               background_type = COALESCE(draft_background_type, background_type),
+               alignment = COALESCE(draft_alignment, alignment),
+               padding_y = COALESCE(draft_padding_y, padding_y),
+               settings = COALESCE(settings, '{}'::jsonb) || COALESCE(draft_settings, '{}'::jsonb)
+                 || CASE WHEN (draft_settings ? 'displayOrder')
+                         THEN jsonb_build_object('publishedDisplayOrder', draft_settings->'displayOrder')
+                         ELSE '{}'::jsonb END,
+               updated_at = NOW()`
+        );
+
+        // Sync section-level published visibility flags from draft_settings
+        await client.query(
+          `UPDATE public.sections s
+           SET is_enabled = (sc.draft_settings->>'isVisible')::boolean,
+               updated_at = NOW()
+           FROM public.section_configurations sc
+           WHERE sc.section_id = s.id
+             AND sc.draft_settings ? 'isVisible'`
+        );
+
+        await client.query(
+          `UPDATE public.page_sections ps
+           SET is_visible = (sc.draft_settings->>'isVisible')::boolean
+           FROM public.section_configurations sc
+           WHERE ps.page_id = $1
+             AND ps.section_id = sc.section_id
+             AND sc.draft_settings ? 'isVisible'`,
+          [page.id]
         );
       }
 
@@ -1799,10 +1833,14 @@ export const websiteEditorService = {
 
     if (!pool) {
       const m = memoryStore.media.find((x) => x.id === id);
-      if (!m || !m.fileDataUrl) return null;
-      dataUrl = m.fileDataUrl;
-      mimeType = m.mimeType;
-      fileName = m.fileName;
+      if (m && m.fileDataUrl) {
+        dataUrl = m.fileDataUrl;
+        mimeType = m.mimeType;
+        fileName = m.fileName;
+      } else {
+        const { persistentObjectStorage } = await import('../storage/index.js');
+        return persistentObjectStorage.getObjectBinary(id);
+      }
     } else {
       const res = await pool.query(
         `SELECT file_data_url, mime_type, file_name FROM public.media_assets WHERE id::text = $1 LIMIT 1`,
